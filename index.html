@@ -1196,7 +1196,11 @@
               <div id="chat-scroll-box" class="flex-1 overflow-y-auto space-y-2 pr-1">
                 ${threadMsgs.length ? threadMsgs.map(msg => {
                   const mine = msg.sender_uid === myUid;
-                  return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="${mine ? 'glass-elevated' : 'glass-card'} p-3 max-w-[82%]"><div class="flex justify-between gap-4"><span class="text-[11px] font-semibold" style="color:var(--primary)">${msg.sender_name}</span>${mine || isAdmin ? `<button data-action="del-msg" data-id="${msg.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}</div><div class="text-sm mt-0.5">${msg.text}</div></div></div>`;
+                  const canDel = mine || isAdmin;
+                  const rad = mine ? '18px 18px 4px 18px' : '18px 18px 18px 4px';
+                  const bg = mine ? 'var(--primary-soft)' : 'var(--glass-elevated)';
+                  const timeTxt = msg.sent_at ? new Date(msg.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+                  return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div ${canDel ? `data-action="msg-options" data-id="${msg.id}"` : ''} style="background:${bg};border:1px solid var(--glass-border-top);border-radius:${rad}" class="px-3.5 py-2 max-w-[82%] cursor-pointer"><div class="text-sm leading-snug">${msg.text}</div><div class="flex items-center justify-end gap-1 mt-1 text-[10px]" style="color:var(--text-muted)"><span>${timeTxt}</span>${mine ? `<span style="color:${msg.is_read ? 'var(--primary)' : 'var(--text-muted)'}">${msg.is_read ? '✓✓' : '✓'}</span>` : ''}</div></div></div>`;
                 }).join('') : `<div class="h-full flex items-center justify-center text-xs opacity-60">No messages yet. Say hello!</div>`}
               </div>
               <div class="glass-elevated p-2 flex gap-2 items-center shrink-0">
@@ -1570,7 +1574,12 @@
           const pushTarget = isAdm ? targetMemberUid : state.mess.current_admin_uid;
           state.chatDraft = ''; if (draftEl) draftEl.value = ''; triggerRemotePush(pushTarget, 'Message from ' + state.userProfile.full_name, draft);
           await loadMessData(); render();
+        } else if (action === 'msg-options') {
+          const msg = state.messages.find(m => m.id === el.dataset.id);
+          if (!msg) return;
+          openModal(`<div class="font-bold mb-3">Message Options</div><div class="text-xs opacity-70 mb-3 p-2.5 rounded-xl bg-slate-500/10">${msg.text}</div><div class="flex gap-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="del-msg" data-id="${msg.id}" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Delete</button></div>`);
         } else if (action === 'del-msg') {
+          closeModal();
           await supabase.from('messages').delete().eq('id', el.dataset.id);
           await loadMessData(); render();
         } else if (action === 'ai-parse') {
