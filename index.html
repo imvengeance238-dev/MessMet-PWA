@@ -10,6 +10,19 @@
   <meta name="theme-color" content="#0F766E" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon.svg" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('messmate_prefs_v2');
+        var pr = raw ? JSON.parse(raw) : {};
+        var mode = pr.themeMode || 'SYSTEM';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (mode === 'DARK' || (mode === 'SYSTEM' && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
@@ -123,6 +136,16 @@
     .view-animate > :nth-child(4) { animation-delay: 0.12s; }
     .glass-press { transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; }
     .glass-press:active { transform: scale(0.97); }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.28); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(45, 212, 191, 0); }
+    }
+    @keyframes shimmerBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .splash-badge { animation: pulseRing 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .splash-bar { animation: shimmerBar 1.35s ease-in-out infinite; }
     .reduced-motion .view-animate,
     .reduced-motion .glass-card,
     .reduced-motion .glass-elevated { animation: none !important; transition: none !important; }
@@ -131,10 +154,16 @@
 <body>
   <div id="topbar-root"></div>
   <main id="app" class="max-w-2xl mx-auto px-4 pt-3">
-    <div style="min-height:82vh;display:flex;align-items:center;justify-content:center;">
-      <div class="glass-elevated" style="padding:28px 24px;text-align:center;max-width:320px;width:100%;">
-        <div style="font-size:20px;font-weight:700;margin-bottom:6px;">MessMate AI</div>
-        <div style="font-size:12px;opacity:0.7;">Loading workspace...</div>
+    <div style="min-height:84vh;display:flex;align-items:center;justify-content:center;">
+      <div class="glass-elevated" style="padding:32px 26px;text-align:center;max-width:300px;width:100%;border-radius:24px;">
+        <div class="splash-badge" style="width:60px;height:60px;margin:0 auto 16px;border-radius:18px;background:var(--primary-soft);border:1px solid var(--glass-border-top);display:flex;align-items:center;justify-content:center;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        </div>
+        <div style="font-size:21px;font-weight:700;letter-spacing:-0.02em;color:var(--text-primary);">MessMate AI</div>
+        <div style="font-size:12px;margin-top:4px;color:var(--text-muted);">Syncing workspace...</div>
+        <div style="margin-top:18px;height:4px;border-radius:999px;background:var(--divider);overflow:hidden;">
+          <div class="splash-bar" style="width:45%;height:100%;border-radius:999px;background:var(--primary);"></div>
+        </div>
       </div>
     </div>
   </main>
@@ -767,11 +796,16 @@
           document.getElementById('topbar-root').innerHTML = '';
           document.getElementById('bottomnav-root').innerHTML = '';
           document.getElementById('app').innerHTML = `
-            <div class="min-h-[85vh] flex items-center justify-center">
-              <div class="glass-elevated p-8 text-center">
-                <i data-lucide="utensils" class="w-10 h-10 mx-auto mb-3" style="color:var(--primary)"></i>
-                <div class="text-xl font-bold">${t.appName}</div>
-                <div class="text-xs mt-2" style="color:var(--text-muted)">Connecting...</div>
+            <div class="min-h-[84vh] flex items-center justify-center">
+              <div class="glass-elevated p-8 text-center max-w-[300px] w-full">
+                <div class="splash-badge w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center" style="background:var(--primary-soft);border:1px solid var(--glass-border-top)">
+                  <i data-lucide="utensils" class="w-7 h-7" style="color:var(--primary)"></i>
+                </div>
+                <div class="text-xl font-bold tracking-tight">${t.appName}</div>
+                <div class="text-xs mt-1" style="color:var(--text-muted)">Syncing workspace...</div>
+                <div class="mt-4 h-1 rounded-full overflow-hidden" style="background:var(--divider)">
+                  <div class="splash-bar h-full w-2/5 rounded-full" style="background:var(--primary)"></div>
+                </div>
               </div>
             </div>`;
           if (window.lucide) window.lucide.createIcons();
@@ -1113,14 +1147,19 @@
           const threadId = `${state.mess.id}_${isAdmin ? state.chatMemberUid : myUid}`;
           const threadMsgs = state.messages.filter(m => m.conversation_id === threadId);
           body += `
-            ${isAdmin ? `<div class="glass-elevated p-3 flex gap-2 overflow-x-auto">${state.members.filter(m => m.uid !== myUid).map(m => `<button data-action="select-chat" data-uid="${m.uid}" class="chip whitespace-nowrap ${state.chatMemberUid === m.uid ? 'chip-active' : ''}">${m.full_name}</button>`).join('')}</div>` : ''}
-            <div id="chat-scroll-box" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
-              ${threadMsgs.map(msg => {
-                const mine = msg.sender_uid === myUid;
-                return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="${mine ? 'glass-elevated' : 'glass-card'} p-3 max-w-[80%]"><div class="flex justify-between gap-4"><span class="text-[11px] font-semibold" style="color:var(--primary)">${msg.sender_name}</span>${mine || isAdmin ? `<button data-action="del-msg" data-id="${msg.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}</div><div class="text-sm mt-0.5">${msg.text}</div></div></div>`;
-              }).join('')}
-            </div>
-            <div class="flex gap-2 pt-2"><input id="chat-draft" type="text" placeholder="Write a private message..." class="glass-input" /><button data-action="send-msg" class="px-4 py-2 rounded-xl text-white" style="background:var(--primary)"><i data-lucide="send" class="w-4 h-4"></i></button></div>`;
+            <div id="chat-shell" style="height:calc(100dvh - 156px);display:flex;flex-direction:column;gap:10px;">
+              ${isAdmin ? `<div class="glass-elevated p-2.5 flex gap-2 overflow-x-auto shrink-0">${state.members.filter(m => m.uid !== myUid).map(m => `<button data-action="select-chat" data-uid="${m.uid}" class="chip whitespace-nowrap ${state.chatMemberUid === m.uid ? 'chip-active' : ''}">${m.full_name}</button>`).join('')}</div>` : ''}
+              <div id="chat-scroll-box" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                ${threadMsgs.length ? threadMsgs.map(msg => {
+                  const mine = msg.sender_uid === myUid;
+                  return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="${mine ? 'glass-elevated' : 'glass-card'} p-3 max-w-[82%]"><div class="flex justify-between gap-4"><span class="text-[11px] font-semibold" style="color:var(--primary)">${msg.sender_name}</span>${mine || isAdmin ? `<button data-action="del-msg" data-id="${msg.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}</div><div class="text-sm mt-0.5">${msg.text}</div></div></div>`;
+                }).join('') : `<div class="h-full flex items-center justify-center text-xs opacity-60">No messages yet. Say hello!</div>`}
+              </div>
+              <div class="glass-elevated p-2 flex gap-2 items-center shrink-0">
+                <input id="chat-draft" type="text" placeholder="Write a private message..." class="glass-input !border-0 !bg-transparent" />
+                <button data-action="send-msg" class="px-4 py-2.5 rounded-xl text-white shrink-0" style="background:var(--primary)"><i data-lucide="send" class="w-4 h-4"></i></button>
+              </div>
+            </div>`;
         } else if (state.route === 'ai') {
           body += `
             <div class="glass-elevated p-4">
@@ -1644,7 +1683,22 @@
         supabase.auth.onAuthStateChange((event, session) => {
           if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
             if (session?.user && (!state.authUser || state.authUser.id !== session.user.id || state.entryStage === 'auth')) {
-              bootstrapSession();
+              if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          const shell = document.getElementById('chat-shell');
+          const nav = document.getElementById('bottomnav-root');
+          const kbOpen = window.visualViewport.height < window.innerHeight * 0.78;
+          if (nav) nav.style.display = kbOpen ? 'none' : '';
+          if (shell) {
+            shell.style.height = kbOpen
+              ? `calc(${Math.round(window.visualViewport.height)}px - 86px)`
+              : 'calc(100dvh - 156px)';
+            const box = document.getElementById('chat-scroll-box');
+            if (box) box.scrollTop = box.scrollHeight;
+          }
+        });
+      }
+      bootstrapSession();
             }
           } else if (event === 'SIGNED_OUT') {
             resetWorkspaceState();
