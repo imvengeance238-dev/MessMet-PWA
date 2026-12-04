@@ -248,6 +248,33 @@
         if (e.target.id === 'modal-backdrop') closeModal();
       });
 
+      function cleanRedirectUrl() {
+        return window.location.origin + window.location.pathname;
+      }
+      function stripOAuthParamsFromUrl() {
+        try {
+          if (window.location.search.includes('code=') || window.location.hash.includes('access_token=')) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        } catch (_) {}
+      }
+      function resetWorkspaceState() {
+        state.authUser = null;
+        state.userProfile = null;
+        state.mess = null;
+        state.members = [];
+        state.attendance = [];
+        state.mealRequests = [];
+        state.marketPurchases = [];
+        state.otherExpenses = [];
+        state.payments = [];
+        state.closedSnapshots = {};
+        state.messages = [];
+        state.selectedMemberUid = null;
+        state.chatMemberUid = null;
+        state.route = 'dashboard';
+        state.history = [];
+      }
       const TOP_LEVEL = new Set(['dashboard', 'meals', 'market', 'bills', 'chat']);
       function navigateTo(route) {
         if (route === state.route) return;
@@ -386,6 +413,7 @@
       async function bootstrapSession() {
         if (!supabase) { state.loading = false; render(); return; }
         const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) stripOAuthParamsFromUrl();
         if (!session?.user) {
           state.authUser = null; state.entryStage = 'auth'; state.loading = false; render(); return;
         }
@@ -886,6 +914,13 @@
               <div class="divider-line"></div>
               <div class="flex items-center justify-between"><span class="text-sm">${t.notifications}</span><button data-action="enable-push" class="chip chip-active">Enable</button></div>
             </div>
+            <div class="glass-card p-4 space-y-2.5">
+              <div class="font-bold text-sm">${t.accountSecurity}</div>
+              <div class="text-[11px]" style="color:var(--text-muted)">User ID: ${(state.authUser?.id || '').slice(0, 12)}... • Linked: ${(state.authUser?.app_metadata?.providers || []).join(', ') || 'email'}</div>
+              <button data-action="open-set-password" class="w-full py-2 flex justify-between text-sm"><span>Set / Link Password Login</span><i data-lucide="key-round" class="w-4 h-4"></i></button>
+              <div class="divider-line"></div>
+              <button data-action="link-google-identity" class="w-full py-2 flex justify-between text-sm"><span>Link Google Account</span><i data-lucide="link" class="w-4 h-4"></i></button>
+            </div>
             ${isAdmin ? `
               <div class="glass-card p-4 space-y-2.5">
                 <div class="font-bold text-sm">${t.workspace}</div>
@@ -973,7 +1008,13 @@
           if (state.authMode === 'register' && !res.data.session) { showToast('Check your email to confirm your account'); render(); return; }
           await bootstrapSession();
         } else if (action === 'auth-oauth') {
-          const { error } = await supabase.auth.signInWithOAuth({ provider: el.dataset.provider, options: { redirectTo: window.location.href } });
+          const { error } = await supabase.auth.signInWithOAuth({
+            provider: el.dataset.provider,
+            options: {
+              redirectTo: cleanRedirectUrl(),
+              queryParams: { prompt: 'select_account' }
+            }
+          });
           if (error) showToast(error.message);
 
         } else if (action === 'complete-onb-profile') {
@@ -1010,8 +1051,12 @@
           await bootstrapSession();
         } else if (action === 'sign-out') {
           await supabase.auth.signOut();
-          if (realtimeChannel) supabase.removeChannel(realtimeChannel);
-          state.authUser = null; state.mess = null; state.entryStage = 'auth'; render();
+          if (realtimeChannel) { supabase.removeChannel(realtimeChannel); realtimeChannel = null; }
+          stripOAuthParamsFromUrl();
+          resetWorkspaceState();
+          state.entryStage = 'auth';
+          state.authMode = 'login';
+          render();
         } else if (action === 'nav') navigateTo(el.dataset.route);
         else if (action === 'back') navigateBack();
         else if (action === 'prev-month') shiftMonth(-1);
@@ -1208,6 +1253,32 @@
           await supabase.from('members').delete().eq('mess_id', state.mess.id).eq('uid', state.authUser.id);
           await supabase.from('users').update({ active_mess_id: null }).eq('uid', state.authUser.id);
           await bootstrapSession();
+        } else if (action === 'open-set-password') {
+          openModal(`
+            <div class="font-bold text-base mb-1">Set / Link Password</div>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Add a password to your account (${state.authUser?.email || ''}) so you can sign in with either Email+Password or Google using the same User ID.</p>
+            <input id="link-new-pass" type="password" placeholder="New Password (6+ chars)" class="glass-input mb-3" />
+            <div class="flex gap-2">
+              <button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button>
+              <button data-action="save-linked-password" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save Password</button>
+            </div>
+          `);
+        } else if (action === 'save-linked-password') {
+          const pw = document.getElementById('link-new-pass').value;
+          if (!pw || pw.length < 6) { showToast('Password must be at least 6 characters'); return; }
+          const { error } = await supabase.auth.updateUser({ password: pw });
+          if (error) { showToast(error.message); return; }
+          closeModal(); showToast('Password linked! You can now sign in with Email or Google.');
+        } else if (action === 'link-google-identity') {
+          if (supabase.auth.linkIdentity) {
+            const { error } = await supabase.auth.linkIdentity({
+              provider: 'google',
+              options: { redirectTo: cleanRedirectUrl() }
+            });
+            if (error) showToast(error.message + ' (Enable Manual Linking in Supabase Auth Settings if needed)');
+          } else {
+            showToast('Use Google Sign-In with the same verified email to link automatically.');
+          }
         } else if (action === 'enable-push') {
           if (!('Notification' in window)) { showToast('Not supported in this browser'); return; }
           const perm = await Notification.requestPermission();
@@ -1264,8 +1335,7 @@
               bootstrapSession();
             }
           } else if (event === 'SIGNED_OUT') {
-            state.authUser = null;
-            state.mess = null;
+            resetWorkspaceState();
             state.entryStage = 'auth';
             state.loading = false;
             render();
