@@ -247,7 +247,7 @@
         en: {
           appName: 'MessMate AI',
           home: 'Home', meals: 'Meals', market: 'Market', bills: 'Bills', chat: 'Chat',
-          members: 'Members', expenses: 'Expenses', payments: 'Payments', reports: 'Reports', ai: 'Bangla AI',
+          members: 'Members', expenses: 'Expenses', payments: 'Payments', reports: 'Reports', ai: 'Bangla AI (Beta)',
           settings: 'Settings', profile: 'My Profile',
           admin: 'Admin', member: 'Member', invite: 'Invite',
           quickActions: 'Quick Actions', markAllPresent: 'Mark All Present Today',
@@ -265,7 +265,7 @@
         bn: {
           appName: 'MessMate AI',
           home: 'হোম', meals: 'মিল', market: 'বাজার', bills: 'বিল', chat: 'মেসেজ',
-          members: 'মেম্বার', expenses: 'খরচ ও ভাড়া', payments: 'জমা', reports: 'রিপোর্ট', ai: 'বাংলা AI',
+          members: 'মেম্বার', expenses: 'খরচ ও ভাড়া', payments: 'জমা', reports: 'রিপোর্ট', ai: 'বাংলা AI (বেটা)',
           settings: 'সেটিংস', profile: 'আমার প্রোফাইল',
           admin: 'এডমিন', member: 'মেম্বার', invite: 'কোড',
           quickActions: 'সহজ শর্টকাট', markAllPresent: 'আজ সবার মিল চালু করুন',
@@ -1207,7 +1207,7 @@
         } else if (state.route === 'ai') {
           body += `
             <div class="glass-elevated p-4">
-              <div class="font-bold mb-1">Offline Bangla AI Parser</div>
+              <div class="flex items-center gap-2 mb-1"><span class="font-bold">Offline Bangla AI Parser</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:rgba(245,158,11,0.16);color:#f59e0b">BETA</span></div>
               <textarea id="ai-input" rows="2" class="glass-input mb-2" placeholder="যেমন: আজ ২ কেজি আলু ৮০ টাকা">${state.aiInput}</textarea>
               <button data-action="ai-parse" class="w-full py-2.5 rounded-xl text-white font-semibold text-sm" style="background:var(--primary)">Analyze Command</button>
             </div>
