@@ -348,16 +348,32 @@
         }
       });
 
+      function isCurrentRealMonth() {
+        return state.monthKey === currentMonth;
+      }
+      function isEditableMonth() {
+        return state.monthKey === currentMonth && !state.closedSnapshots[state.monthKey];
+      }
       function shiftMonth(delta) {
         const [y, m] = state.monthKey.split('-').map(Number);
         const d = new Date(y, m - 1 + delta, 1);
-        state.monthKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        const nextKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        if (nextKey > currentMonth) {
+          showToast('Future months are locked');
+          return;
+        }
+        state.monthKey = nextKey;
         loadMessData().then(render);
       }
       function shiftDay(delta) {
         const d = new Date(state.selectedDate + 'T00:00:00');
         d.setDate(d.getDate() + delta);
-        state.selectedDate = d.toISOString().slice(0, 10);
+        const nextDate = d.toISOString().slice(0, 10);
+        if (nextDate > todayIso) {
+          showToast('Cannot jump to future dates');
+          return;
+        }
+        state.selectedDate = nextDate;
         render();
       }
 
@@ -561,14 +577,16 @@
       }
 
       function monthBarHtml(isClosed) {
+        const isPast = state.monthKey < currentMonth;
+        const canGoNext = state.monthKey < currentMonth;
         return `
           <div class="glass-card px-3 py-2 flex items-center justify-between mb-3">
             <button data-action="prev-month" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
             <div class="text-center">
               <div class="text-sm font-bold">${state.monthKey}</div>
-              ${isClosed ? `<div class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">CLOSED</div>` : ''}
+              ${isPast ? `<div class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">READ-ONLY ARCHIVE</div>` : (isClosed ? `<div class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">CLOSED</div>` : '')}
             </div>
-            <button data-action="next-month" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+            <button data-action="next-month" ${canGoNext ? '' : 'disabled style="opacity:0.25;pointer-events:none"'} class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
           </div>
         `;
       }
@@ -730,6 +748,8 @@
         const isAdmin = myUid && state.mess && myUid === state.mess.current_admin_uid;
         const summary = calculateMonthlySummary();
         const isClosed = !!state.closedSnapshots[state.monthKey];
+        const canEditMonth = isEditableMonth();
+        const canEditDate = state.selectedDate.startsWith(currentMonth) && state.selectedDate <= todayIso && !state.closedSnapshots[currentMonth];
         const pendingReqs = state.mealRequests.filter(r => r.status === 'PENDING').length;
         const isTop = TOP_LEVEL.has(state.route);
 
@@ -825,7 +845,7 @@
                   <div class="text-center"><div class="font-bold text-sm">${state.selectedDate}</div><div class="text-[11px]" style="color:var(--text-muted)">0.5 / 1.0 / 0.5</div></div>
                   <button data-action="next-day" class="p-2 rounded-full"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
                 </div>
-                ${isAdmin ? `<button data-action="mark-all-present" class="w-full py-2.5 rounded-xl font-semibold text-sm text-white" style="background:var(--primary)">${t.markAllPresent}</button>` : `<button data-action="open-meal-req" class="w-full py-2.5 rounded-xl font-semibold text-sm glass-card">Request Meal Off</button>`}
+                ${!canEditDate ? `<div class="text-center text-xs font-semibold text-amber-600 dark:text-amber-400">Past month records are read-only</div>` : (isAdmin ? `<button data-action="mark-all-present" class="w-full py-2.5 rounded-xl font-semibold text-sm text-white" style="background:var(--primary)">${t.markAllPresent}</button>` : `<button data-action="open-meal-req" class="w-full py-2.5 rounded-xl font-semibold text-sm glass-card">Request Meal Off</button>`)}
               </div>
               ${state.members.filter(m => m.status === 'ACTIVE').map(m => `
                 <div class="glass-card p-4">
@@ -833,8 +853,8 @@
                   ${['BREAKFAST', 'LUNCH', 'DINNER'].map(p => {
                     const st = recMap[m.uid + '_' + p] || 'NOT_RECORDED';
                     return `<div class="flex items-center justify-between py-1 text-xs"><span>${p} (${MEAL_WEIGHTS[p]})</span><div class="flex gap-1.5">
-                      <button data-action="set-att" data-uid="${m.uid}" data-period="${p}" data-status="PRESENT" class="chip ${st === 'PRESENT' ? 'chip-active' : ''}">${t.mealOn}</button>
-                      <button data-action="set-att" data-uid="${m.uid}" data-period="${p}" data-status="ABSENT" class="chip ${st === 'ABSENT' ? 'border-rose-500 text-rose-500 bg-rose-500/10' : ''}">${t.mealOff}</button>
+                      <button data-action="set-att" ${canEditDate && isAdmin ? '' : 'disabled'} data-uid="${m.uid}" data-period="${p}" data-status="PRESENT" class="chip ${st === 'PRESENT' ? 'chip-active' : ''}">${t.mealOn}</button>
+                      <button data-action="set-att" ${canEditDate && isAdmin ? '' : 'disabled'} data-uid="${m.uid}" data-period="${p}" data-status="ABSENT" class="chip ${st === 'ABSENT' ? 'border-rose-500 text-rose-500 bg-rose-500/10' : ''}">${t.mealOff}</button>
                     </div></div>`;
                   }).join('')}
                 </div>`).join('')}`;
@@ -855,19 +875,19 @@
           body += monthBarHtml(isClosed) + `
             <div class="glass-elevated p-4 flex items-center justify-between">
               <div><div class="text-xs" style="color:var(--text-muted)">${t.market}</div><div class="text-2xl font-bold">৳${summary.totalMarket.toFixed(2)}</div></div>
-              ${isAdmin ? `<button data-action="open-add-market" class="px-4 py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">+ Add Item</button>` : ''}
+              ${isAdmin && canEditMonth ? `<button data-action="open-add-market" class="px-4 py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">+ Add Item</button>` : ''}
             </div>
             ${items.map(p => `
               <div class="glass-card p-4 flex items-center justify-between">
                 <div><div class="font-semibold">${p.item_name}</div><div class="text-xs" style="color:var(--text-muted)">${p.purchase_date_iso} • ${p.quantity} ${p.unit} × ৳${p.unit_price} • ${nameByUid[p.paid_by_uid] || ''}</div></div>
                 <div class="flex items-center gap-2"><span class="font-bold">৳${Number(p.total_price).toFixed(2)}</span>
-                ${isAdmin ? `<button data-action="del-market" data-id="${p.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}</div>
+                ${isAdmin && canEditMonth ? `<button data-action="del-market" data-id="${p.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}</div>
               </div>`).join('')}`;
         } else if (state.route === 'bills') {
           body += monthBarHtml(isClosed) + `
             <div class="glass-elevated p-4 flex items-center justify-between">
               <div><div class="font-bold">${t.mealRate}: ৳${summary.displayRate.toFixed(2)}</div><div class="text-xs" style="color:var(--text-muted)">Meals: ${summary.totalMeals} • Market: ৳${summary.totalMarket.toFixed(2)}</div></div>
-              ${isAdmin ? `<button data-action="toggle-close-month" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white" style="background:var(--primary)">${isClosed ? 'Reopen' : 'Close Month'}</button>` : ''}
+              ${isAdmin && isCurrentRealMonth() ? `<button data-action="toggle-close-month" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white" style="background:var(--primary)">${isClosed ? 'Reopen' : 'Close Month'}</button>` : ''}
             </div>
             ${summary.bills.map(b => `
               <div class="glass-card p-4">
@@ -883,18 +903,25 @@
           body += monthBarHtml(isClosed) + `
             <div class="glass-elevated p-4 flex items-center justify-between">
               <div><div class="text-xs" style="color:var(--text-muted)">${t.payments}</div><div class="text-2xl font-bold">৳${summary.totalPayments.toFixed(2)}</div></div>
-              ${isAdmin ? `<button data-action="open-add-payment" class="px-4 py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">+ Record</button>` : ''}
+              ${isAdmin && canEditMonth ? `<button data-action="open-add-payment" class="px-4 py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">+ Record</button>` : ''}
             </div>
             ${list.map(p => `<div class="glass-card p-4 flex justify-between"><div><div class="font-semibold">${nameByUid[p.member_uid] || ''}</div><div class="text-xs" style="color:var(--text-muted)">${p.payment_date_iso} • ${p.payment_method}</div></div><span class="font-bold">৳${Number(p.amount).toFixed(2)}</span></div>`).join('')}`;
         } else if (state.route === 'expenses') {
           body += monthBarHtml(isClosed) + `
             <div class="glass-elevated p-4">
               <div class="font-bold text-sm mb-2">Monthly Gas Charge (${state.monthKey})</div>
-              <div class="flex gap-2"><input id="gas-input" type="number" value="${state.gasCharge}" class="glass-input" />${isAdmin ? `<button data-action="save-gas" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button>` : ''}</div>
+              <div class="flex gap-2"><input id="gas-input" type="number" value="${state.gasCharge}" class="glass-input" />${isAdmin && canEditMonth ? `<button data-action="save-gas" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button>` : ''}</div>
             </div>
             <div class="glass-card p-4 space-y-2.5">
               <div class="font-bold text-sm">Member Rent (${state.monthKey})</div>
-              ${state.members.map(m => `<div class="flex items-center justify-between gap-2 text-sm"><span class="flex-1 truncate">${m.full_name}</span><input data-rent-uid="${m.uid}" type="number" value="${state.rents[m.uid] || 0}" class="glass-input !w-28 text-right" />${isAdmin ? `<button data-action="save-rent" data-uid="${m.uid}" class="px-3 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Update</button>` : ''}</div>`).join('')}
+              ${state.members.map(m => `<div class="flex items-center justify-between gap-2 text-sm"><span class="flex-1 truncate">${m.full_name}</span><input data-rent-uid="${m.uid}" type="number" value="${state.rents[m.uid] || 0}" class="glass-input !w-28 text-right" />${isAdmin && canEditMonth ? `<button data-action="save-rent" data-uid="${m.uid}" class="px-3 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Update</button>` : ''}</div>`).join('')}
+            </div>
+            <div class="glass-card p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm">Other Expenses (${state.otherExpenses.length})</span>
+                ${isAdmin && canEditMonth ? `<button data-action="open-add-expense" class="px-3 py-1.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">+ Add Expense</button>` : ''}
+              </div>
+              ${state.otherExpenses.length ? state.otherExpenses.map(ex => `<div class="flex justify-between text-xs py-1 border-t border-slate-500/15"><span>${ex.expense_name} (${ex.sharing_method})</span><b>৳${Number(ex.amount).toFixed(2)}</b></div>`).join('') : `<div class="text-xs" style="color:var(--text-muted)">No other expenses this month.</div>`}
             </div>`;
         } else if (state.route === 'members') {
           const q = state.memberSearch.toLowerCase();
@@ -1140,6 +1167,7 @@
           await loadMessData(); render(); showToast('All marked Present');
         } else if (action === 'set-att') {
           if (state.authUser.id !== state.mess.current_admin_uid) { showToast('Admin only'); return; }
+          if (!state.selectedDate.startsWith(currentMonth) || state.selectedDate > todayIso) { showToast('Only current month up to today can be edited'); return; }
           await supabase.from('attendance').upsert({
             id: `${state.mess.id}_${el.dataset.uid}_${state.selectedDate}_${el.dataset.period}`,
             mess_id: state.mess.id, member_uid: el.dataset.uid, date_iso: state.selectedDate,
@@ -1204,6 +1232,42 @@
             gas_charge_per_member: amt, updated_by_uid: state.authUser.id
           });
           await loadMessData(); render(); showToast('Gas updated');
+        } else if (action === 'toggle-close-month') {
+          if (!isCurrentRealMonth()) { showToast('Past months are locked'); return; }
+          if (state.mealRequests.some(r => r.status === 'PENDING' && r.date_iso.startsWith(currentMonth))) {
+            showToast('Approve or reject pending meal requests first'); return;
+          }
+          const currentlyClosed = !!state.closedSnapshots[currentMonth];
+          const s = calculateMonthlySummary();
+          await supabase.from('monthly_snapshots').upsert({
+            id: `${state.mess.id}_${currentMonth}`,
+            mess_id: state.mess.id,
+            month_key: currentMonth,
+            is_closed: !currentlyClosed,
+            total_market_expense: s.totalMarket,
+            total_weighted_meals: s.totalMeals,
+            applied_meal_rate: s.displayRate,
+            gas_charge_per_member: state.gasCharge,
+            total_other_expenses: s.totalOther,
+            total_payments: s.totalPayments,
+            closed_by_uid: !currentlyClosed ? state.authUser.id : null
+          });
+          await loadMessData(); render(); showToast(!currentlyClosed ? 'Month closed & frozen' : 'Month reopened');
+        } else if (action === 'open-add-expense') {
+          openModal(`<div class="font-bold mb-3">Add Shared Expense</div><div class="space-y-2.5"><input id="exp-name" type="text" placeholder="Expense Name (e.g. Wi-Fi, Maid) *" class="glass-input" /><input id="exp-amt" type="number" placeholder="Amount (৳) *" class="glass-input" /><select id="exp-method" class="glass-input"><option value="EQUAL">Equal (All Active Members)</option><option value="INDIVIDUAL">Individual Member</option></select><select id="exp-member" class="glass-input">${state.members.filter(m => m.status === 'ACTIVE').map(m => `<option value="${m.uid}">${m.full_name}</option>`).join('')}</select><div class="flex gap-2 pt-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="save-expense" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button></div></div>`);
+        } else if (action === 'save-expense') {
+          if (!isEditableMonth()) { showToast('Only current month can be edited'); return; }
+          const name = document.getElementById('exp-name').value.trim();
+          const amt = parseFloat(document.getElementById('exp-amt').value) || 0;
+          const method = document.getElementById('exp-method').value;
+          const singleUid = document.getElementById('exp-member').value;
+          if (!name || amt <= 0) return;
+          const assigned = method === 'INDIVIDUAL' ? [singleUid] : state.members.filter(m => m.status === 'ACTIVE').map(m => m.uid);
+          await supabase.from('expenses').insert({
+            mess_id: state.mess.id, month_key: currentMonth, expense_name: name, amount: roundHalfUp(amt),
+            date_iso: todayIso, sharing_method: method, assigned_member_uids: assigned, created_by_uid: state.authUser.id
+          });
+          closeModal(); await loadMessData(); render(); showToast('Expense saved');
         } else if (action === 'save-rent') {
           const uid = el.dataset.uid;
           const amt = parseFloat(document.querySelector(`[data-rent-uid="${uid}"]`).value) || 0;
