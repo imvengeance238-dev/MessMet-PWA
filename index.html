@@ -192,14 +192,14 @@
         return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
       }
 
-      async function registerWebPush() {
+      async function registerWebPush(silent) {
         if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-          showToast('Push notifications require Safari Home Screen app (iOS 16.4+) or modern browser');
+          if (!silent) showToast('Push notifications require Safari Home Screen app (iOS 16.4+) or modern browser');
           return;
         }
         const perm = await Notification.requestPermission();
-        if (perm !== 'granted') { showToast('Permission: ' + perm); return; }
-        if (!supabase || !state.authUser || !state.mess) { showToast('Notifications enabled locally'); return; }
+        if (perm !== 'granted') { if (!silent) showToast('Permission: ' + perm); return; }
+        if (!supabase || !state.authUser || !state.mess) { return; }
         try {
           const reg = await navigator.serviceWorker.ready;
           let sub = await reg.pushManager.getSubscription();
@@ -227,10 +227,10 @@
             ? await supabase.from('push_subscriptions').update(subRow).eq('id', existingSub.id)
             : await supabase.from('push_subscriptions').insert(subRow);
           if (subErr) { showToast('Push save error: ' + subErr.message); return; }
-          showToast('Push notifications active on this device');
+          if (!silent) showToast('Push notifications active on this device');
         } catch (err) {
           console.warn('Push subscribe failed', err);
-          showToast('Notifications enabled (background push requires Edge Function)');
+          if (!silent) showToast('Push error: ' + (err?.message || 'Could not subscribe'));
         }
       }
 
@@ -632,7 +632,7 @@
         pushRouteToBrowser(state.route, true);
         await loadMessData();
         subscribeRealtime(messRow.id);
-        if ('Notification' in window && Notification.permission === 'granted') { registerWebPush().catch(() => {}); }
+        if ('Notification' in window && Notification.permission === 'granted') { registerWebPush(true).catch(() => {}); }
         state.loading = false;
         render();
         } catch (err) {
