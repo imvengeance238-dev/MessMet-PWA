@@ -144,6 +144,56 @@
       const PREFS_KEY = 'messmate_prefs_v2';
       const SUPA_URL = 'https://tnimyagmyzpqeocirlwp.supabase.co';
       const SUPA_KEY = 'sb_publishable_GGxylwJA8BdHAARyytOk-Q_t0fh9pXk';
+      const VAPID_PUBLIC_KEY = 'BHSp5L6HHK8HiP11umD7IYMItxeyDv5yuKKf4dL8xqi3v1rZWhHLJiFr7WjdlW2-ETSUr5RrWlgbXmsDFiLGe1w';
+
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const raw = atob(base64);
+        return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+      }
+
+      async function registerWebPush() {
+        if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+          showToast('Push notifications require Safari Home Screen app (iOS 16.4+) or modern browser');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { showToast('Permission: ' + perm); return; }
+        if (!supabase || !state.authUser || !state.mess) { showToast('Notifications enabled locally'); return; }
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+            });
+          }
+          const json = sub.toJSON();
+          await supabase.from('push_subscriptions').upsert({
+            id: `${state.authUser.id}_${btoa(json.endpoint).slice(0, 24)}`,
+            user_uid: state.authUser.id,
+            mess_id: state.mess.id,
+            endpoint: json.endpoint,
+            p256dh: json.keys?.p256dh || '',
+            auth: json.keys?.auth || ''
+          });
+          showToast('Push notifications active on this device');
+        } catch (err) {
+          console.warn('Push subscribe failed', err);
+          showToast('Notifications enabled (background push requires Edge Function)');
+        }
+      }
+
+      async function triggerRemotePush(recipientUid, title, body) {
+        if (!supabase || !state.mess || !recipientUid || recipientUid === state.authUser?.id) return;
+        try {
+          await supabase.functions.invoke('send-push', {
+            body: { recipient_uid: recipientUid, mess_id: state.mess.id, title, body }
+          });
+        } catch (e) { /* non-blocking */ }
+      }
 
       const STRINGS = {
         en: {
@@ -1183,6 +1233,7 @@
             mess_id: state.mess.id, member_uid: state.authUser.id, member_name: state.userProfile.full_name,
             date_iso: state.selectedDate, meal_period: period, reason, status: 'PENDING'
           });
+          triggerRemotePush(state.mess.current_admin_uid, 'New Meal Off Request', `${state.userProfile.full_name}: ${period} on ${state.selectedDate}`);
           closeModal(); await loadMessData(); render(); showToast('Request sent');
         } else if (action === 'review-req') {
           const req = state.mealRequests.find(r => r.id === el.dataset.id);
@@ -1194,6 +1245,7 @@
               meal_period: req.meal_period, status: 'ABSENT', updated_by_uid: state.authUser.id
             });
           }
+          if (req) triggerRemotePush(req.member_uid, 'Meal Request ' + el.dataset.decision, `${req.meal_period} on ${req.date_iso}`);
           await loadMessData(); render();
         } else if (action === 'open-add-market') {
           openModal(`<div class="font-bold mb-3">Add Market Purchase</div><div class="space-y-2.5"><input id="mk-item" type="text" placeholder="Item Name *" class="glass-input" /><div class="flex gap-2"><input id="mk-qty" type="number" value="1" class="glass-input" /><input id="mk-unit" type="text" value="kg" class="glass-input" /></div><input id="mk-price" type="number" placeholder="Unit Price (৳) *" class="glass-input" /><select id="mk-payer" class="glass-input">${state.members.map(m => `<option value="${m.uid}">${m.full_name}</option>`).join('')}</select><div class="flex gap-2 pt-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="save-market" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button></div></div>`);
@@ -1298,6 +1350,8 @@
             conversation_id: convId, mess_id: state.mess.id, sender_uid: state.authUser.id,
             sender_name: state.userProfile.full_name, sender_role: isAdm ? 'ADMIN' : 'MEMBER', text: draft
           });
+          const pushTarget = isAdm ? targetMemberUid : state.mess.current_admin_uid;
+          triggerRemotePush(pushTarget, 'Message from ' + state.userProfile.full_name, draft);
           await loadMessData(); render();
         } else if (action === 'del-msg') {
           await supabase.from('messages').delete().eq('id', el.dataset.id);
@@ -1406,9 +1460,7 @@
             showToast('Use Google Sign-In with the same verified email to link automatically.');
           }
         } else if (action === 'enable-push') {
-          if (!('Notification' in window)) { showToast('Not supported in this browser'); return; }
-          const perm = await Notification.requestPermission();
-          showToast(perm === 'granted' ? 'Notifications enabled' : 'Permission: ' + perm);
+          await registerWebPush();
         } else if (action === 'export-bills-csv') {
           const s = calculateMonthlySummary();
           const lines = ['Member,Meals,Rate,MealCost,Gas,Rent,Total,Credit,Paid,Due'].concat(
