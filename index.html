@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MessMate AI</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MessMate AI" />
+  <meta name="theme-color" content="#0F766E" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <style>
+    :root {
+      --bg-top: #F3F5F9;
+      --bg-bottom: #E7ECF4;
+      --glass-surface: rgba(255, 255, 255, 0.78);
+      --glass-elevated: rgba(255, 255, 255, 0.94);
+      --glass-border-top: rgba(255, 255, 255, 0.95);
+      --glass-border-bottom: rgba(100, 116, 139, 0.22);
+      --text-primary: #0F172A;
+      --text-muted: #475569;
+      --primary: #0F766E;
+      --primary-soft: rgba(15, 118, 110, 0.12);
+      --divider: rgba(148, 163, 184, 0.25);
+      --nav-bg: rgba(255, 255, 255, 0.88);
+    }
+    html.dark {
+      --bg-top: #0B0E14;
+      --bg-bottom: #131822;
+      --glass-surface: rgba(25, 32, 43, 0.72);
+      --glass-elevated: rgba(32, 41, 56, 0.88);
+      --glass-border-top: rgba(255, 255, 255, 0.18);
+      --glass-border-bottom: rgba(148, 163, 184, 0.10);
+      --text-primary: #F8FAFC;
+      --text-muted: #94A3B8;
+      --primary: #2DD4BF;
+      --primary-soft: rgba(45, 212, 191, 0.14);
+      --divider: rgba(148, 163, 184, 0.16);
+      --nav-bg: rgba(18, 24, 34, 0.88);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      margin: 0;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--glass-border-bottom);
+      border-top-color: var(--glass-border-top);
+      border-radius: 20px;
+      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.06);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+    }
+    .glass-elevated {
+      background: var(--glass-elevated);
+      backdrop-filter: blur(26px) saturate(170%);
+      -webkit-backdrop-filter: blur(26px) saturate(170%);
+      border: 1px solid var(--glass-border-bottom);
+      border-top-color: var(--glass-border-top);
+      border-radius: 20px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+    }
+    .glass-press:active { transform: scale(0.98); }
+    .glass-nav {
+      background: var(--nav-bg);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      border-top: 1px solid var(--glass-border-bottom);
+    }
+    .glass-input {
+      background: rgba(148, 163, 184, 0.10);
+      border: 1px solid var(--divider);
+      color: var(--text-primary);
+      border-radius: 14px;
+      padding: 11px 13px;
+      width: 100%;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .glass-input:focus { border-color: var(--primary); }
+    .divider-line { height: 1px; background: var(--divider); width: 100%; }
+    .chip {
+      border: 1px solid var(--divider);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .chip-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-animate { animation: viewFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reduced-motion .view-animate,
+    .reduced-motion .glass-card,
+    .reduced-motion .glass-elevated { animation: none !important; transition: none !important; }
+  </style>
+</head>
+<body>
+  <div id="topbar-root"></div>
+  <main id="app" class="max-w-2xl mx-auto px-4 pt-3"></main>
+  <div id="bottomnav-root"></div>
+
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full text-xs font-semibold shadow-xl bg-slate-900 text-white dark:bg-teal-400 dark:text-slate-950"></div>
+
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modal-content" class="glass-elevated w-full max-w-md p-5 max-h-[88vh] overflow-y-auto"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'messmate_pwa_v2';
+      const SUPA_CFG_KEY = 'messmate_supabase_cfg_v1';
+
+      const STRINGS = {
+        en: {
+          appName: 'MessMate AI',
+          home: 'Home', meals: 'Meals', market: 'Market', bills: 'Bills', chat: 'Chat',
+          members: 'Members', expenses: 'Expenses', payments: 'Payments', reports: 'Reports', ai: 'Bangla AI',
+          settings: 'Settings', profile: 'My Profile',
+          admin: 'Admin', member: 'Member', invite: 'Invite',
+          quickActions: 'Quick Actions', markAllPresent: 'Mark All Present Today',
+          mealOn: 'On', mealOff: 'Off',
+          totalMembers: 'Members', todaysMeals: "Today's Meals", mealRate: 'Meal Rate',
+          otherExpenses: 'Expenses', paymentsLabel: 'Payments', outstanding: 'Due',
+          myMeals: 'My Meals', monthlyBill: 'Monthly Bill', myPaid: 'Paid', remainingDue: 'Balance',
+          preferences: 'Preferences', language: 'Language', theme: 'Theme',
+          themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark',
+          reducedMotion: 'Reduced Motion', notifications: 'Notifications',
+          accountSecurity: 'Account & Security', editProfile: 'Edit Profile',
+          workspace: 'Mess Workspace', adminHandover: 'Admin Handover', makeAdmin: 'Make Admin',
+          signOut: 'Sign Out', synced: 'Synced', demo: 'Demo'
+        },
+        bn: {
+          appName: 'MessMate AI',
+          home: 'হোম', meals: 'মিল', market: 'বাজার', bills: 'বিল', chat: 'মেসেজ',
+          members: 'মেম্বার', expenses: 'খরচ ও ভাড়া', payments: 'জমা', reports: 'রিপোর্ট', ai: 'বাংলা AI',
+          settings: 'সেটিংস', profile: 'আমার প্রোফাইল',
+          admin: 'এডমিন', member: 'মেম্বার', invite: 'কোড',
+          quickActions: 'সহজ শর্টকাট', markAllPresent: 'আজ সবার মিল চালু করুন',
+          mealOn: 'চালু', mealOff: 'বন্ধ',
+          totalMembers: 'মেম্বার', todaysMeals: 'আজকের মিল', mealRate: 'মিল রেট',
+          otherExpenses: 'অন্যান্য খরচ', paymentsLabel: 'জমা', outstanding: 'বকেয়া',
+          myMeals: 'আমার মিল', monthlyBill: 'মাসিক বিল', myPaid: 'আমার জমা', remainingDue: 'বাকি',
+          preferences: 'পছন্দসমূহ', language: 'ভাষা', theme: 'থিম',
+          themeSystem: 'সিস্টেম', themeLight: 'লাইট', themeDark: 'ডার্ক',
+          reducedMotion: 'সিম্পল অ্যানিমেশন', notifications: 'নোটিফিকেশন',
+          accountSecurity: 'অ্যাকাউন্ট ও নিরাপত্তা', editProfile: 'প্রোফাইল এডিট',
+          workspace: 'মেস ওয়ার্কস্পেস', adminHandover: 'এডমিন হস্তান্তর', makeAdmin: 'এডমিন বানান',
+          signOut: 'সাইন আউট', synced: 'সিঙ্কড', demo: 'ডেমো'
+        }
+      };
+
+      function safeRead(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+      function safeWrite(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const currentMonth = todayIso.slice(0, 7);
+
+      function defaultState() {
+        return {
+          entryStage: 'auth',
+          authMode: 'login',
+          route: 'dashboard',
+          history: [],
+          lang: 'en',
+          themeMode: 'SYSTEM',
+          reducedMotion: false,
+          notificationsEnabled: true,
+          monthKey: currentMonth,
+          selectedDate: todayIso,
+          mealsTab: 'daily',
+          expensesTab: 'gas_rent',
+          currentUserUid: 'u1',
+          selectedMemberUid: 'u2',
+          chatMemberUid: 'u2',
+          memberSearch: '',
+          memberStatusFilter: 'ALL',
+          mess: { id: 'mess_1', name: 'GreenView Mess', inviteCode: '2CC0BC', currentAdminUid: 'u1' },
+          allMesses: [{ id: 'mess_1', name: 'GreenView Mess', inviteCode: '2CC0BC', currentAdminUid: 'u1' }],
+          members: [
+            { uid: 'u1', fullName: 'Sahin Ahmed', phone: '01711000001', email: 'sahin@messmate.ai', role: 'ADMIN', status: 'ACTIVE', photoUrl: '' },
+            { uid: 'u2', fullName: 'Rahim Uddin', phone: '01711000002', email: 'rahim@messmate.ai', role: 'MEMBER', status: 'ACTIVE', photoUrl: '' },
+            { uid: 'u3', fullName: 'Karim Hasan', phone: '01711000003', email: 'karim@messmate.ai', role: 'MEMBER', status: 'ACTIVE', photoUrl: '' },
+            { uid: 'u4', fullName: 'Nayeem Islam', phone: '01711000004', email: 'nayeem@messmate.ai', role: 'MEMBER', status: 'ACTIVE', photoUrl: '' }
+          ],
+          attendance: [
+            { id: 'u1_' + todayIso + '_LUNCH', memberUid: 'u1', dateIso: todayIso, mealPeriod: 'LUNCH', status: 'PRESENT' },
+            { id: 'u1_' + todayIso + '_DINNER', memberUid: 'u1', dateIso: todayIso, mealPeriod: 'DINNER', status: 'PRESENT' },
+            { id: 'u2_' + todayIso + '_LUNCH', memberUid: 'u2', dateIso: todayIso, mealPeriod: 'LUNCH', status: 'PRESENT' },
+            { id: 'u2_' + todayIso + '_DINNER', memberUid: 'u2', dateIso: todayIso, mealPeriod: 'DINNER', status: 'PRESENT' },
+            { id: 'u3_' + todayIso + '_LUNCH', memberUid: 'u3', dateIso: todayIso, mealPeriod: 'LUNCH', status: 'PRESENT' },
+            { id: 'u4_' + todayIso + '_LUNCH', memberUid: 'u4', dateIso: todayIso, mealPeriod: 'LUNCH', status: 'PRESENT' }
+          ],
+          mealRequests: [
+            { id: 'req1', memberUid: 'u3', memberName: 'Karim Hasan', dateIso: todayIso, mealPeriod: 'DINNER', reason: 'Going home', status: 'PENDING' }
+          ],
+          marketPurchases: [
+            { id: 'm1', monthKey: currentMonth, dateIso: todayIso, itemName: 'রুই মাছ ও সবজি', qty: 2, unit: 'kg', unitPrice: 240, totalPrice: 480, paidByUid: 'u1' },
+            { id: 'm2', monthKey: currentMonth, dateIso: todayIso, itemName: 'চাল ও ডাল', qty: 5, unit: 'kg', unitPrice: 72, totalPrice: 360, paidByUid: 'u2' }
+          ],
+          gasCharge: 500,
+          rents: { u1: 3000, u2: 3000, u3: 3200, u4: 2800 },
+          otherExpenses: [
+            { id: 'e1', monthKey: currentMonth, name: 'Wi-Fi & Maid', amount: 1600, dateIso: todayIso, method: 'EQUAL', assignedUids: ['u1', 'u2', 'u3', 'u4'] }
+          ],
+          payments: [
+            { id: 'p1', monthKey: currentMonth, memberUid: 'u2', amount: 2500, dateIso: todayIso, method: 'bKash', ref: 'BK8921' }
+          ],
+          closedMonths: {},
+          messages: [
+            { id: 'msg1', memberUid: 'u2', senderUid: 'u2', senderName: 'Rahim Uddin', text: 'ভাই আজকে দুপুরে আমি খাবো।', sentAt: '10:15' },
+            { id: 'msg2', memberUid: 'u2', senderUid: 'u1', senderName: 'Sahin Ahmed', text: 'ঠিক আছে, এন্ট্রি করে দিয়েছি।', sentAt: '10:18' }
+          ],
+          aiInput: 'আজ ২ কেজি আলু ৮০ টাকা',
+          aiPreview: null
+        };
+      }
+
+      let state = (function () {
+        const raw = safeRead(STORAGE_KEY);
+        if (!raw) return defaultState();
+        try { return Object.assign(defaultState(), JSON.parse(raw)); } catch (_) { return defaultState(); }
+      })();
+
+      let supaCfg = (function () {
+        const defaults = {
+          url: 'https://tnimyagmyzpqeocirlwp.supabase.co',
+          anonKey: 'sb_publishable_GGxylwJA8BdHAARyytOk-Q_t0fh9pXk',
+          vapidPublicKey: ''
+        };
+        const raw = safeRead(SUPA_CFG_KEY);
+        if (!raw) return defaults;
+        try {
+          const parsed = JSON.parse(raw);
+          return {
+            url: parsed.url || defaults.url,
+            anonKey: parsed.anonKey || defaults.anonKey,
+            vapidPublicKey: parsed.vapidPublicKey || ''
+          };
+        } catch (_) { return defaults; }
+      })();
+
+      let supabaseClient = null;
+      function initSupabase() {
+        if (supaCfg.url && supaCfg.anonKey && window.supabase) {
+          try { supabaseClient = window.supabase.createClient(supaCfg.url, supaCfg.anonKey); } catch (_) { supabaseClient = null; }
+        } else {
+          supabaseClient = null;
+        }
+      }
+
+      function saveState() { safeWrite(STORAGE_KEY, JSON.stringify(state)); }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        setTimeout(() => el.classList.add('hidden'), 2500);
+      }
+      function openModal(html) {
+        document.getElementById('modal-content').innerHTML = html;
+        document.getElementById('modal-backdrop').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+      function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+
+      const TOP_LEVEL = new Set(['dashboard', 'meals', 'market', 'bills', 'chat']);
+      function navigateTo(route) {
+        if (route === state.route) return;
+        if (TOP_LEVEL.has(route)) {
+          state.history = [];
+        } else {
+          state.history.push(state.route);
+        }
+        state.route = route;
+        saveState(); render();
+        window.scrollTo({ top: 0, behavior: state.reducedMotion ? 'auto' : 'smooth' });
+      }
+      function navigateBack() {
+        state.route = state.history.pop() || 'dashboard';
+        saveState(); render();
+      }
+
+      function shiftMonth(delta) {
+        const [y, m] = state.monthKey.split('-').map(Number);
+        const d = new Date(y, m - 1 + delta, 1);
+        state.monthKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        saveState(); render();
+      }
+      function shiftDay(delta) {
+        const d = new Date(state.selectedDate + 'T00:00:00');
+        d.setDate(d.getDate() + delta);
+        state.selectedDate = d.toISOString().slice(0, 10);
+        saveState(); render();
+      }
+
+      const MEAL_WEIGHTS = { BREAKFAST: 0.5, LUNCH: 1.0, DINNER: 0.5 };
+      function roundHalfUp(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+
+      function calculateMonthlySummary() {
+        const mk = state.monthKey;
+        const monthPurchases = state.marketPurchases.filter(p => p.monthKey === mk);
+        const totalMarket = roundHalfUp(monthPurchases.reduce((s, p) => s + Number(p.totalPrice || 0), 0));
+        const monthAtt = state.attendance.filter(a => a.dateIso.startsWith(mk) && a.status === 'PRESENT');
+        const mealsByMember = {};
+        let todayMeals = 0;
+        for (const a of monthAtt) {
+          const w = MEAL_WEIGHTS[a.mealPeriod] || 0;
+          mealsByMember[a.memberUid] = (mealsByMember[a.memberUid] || 0) + w;
+          if (a.dateIso === todayIso) todayMeals += w;
+        }
+        const totalMeals = Object.values(mealsByMember).reduce((s, v) => s + v, 0);
+        const rawRate = totalMeals > 0 && totalMarket > 0 ? totalMarket / totalMeals : 0;
+        const displayRate = roundHalfUp(rawRate);
+
+        const exactCosts = {}, mealCosts = {};
+        for (const m of state.members) {
+          const wm = mealsByMember[m.uid] || 0;
+          if (wm > 0 && totalMeals > 0) {
+            exactCosts[m.uid] = wm * rawRate;
+            mealCosts[m.uid] = roundHalfUp(exactCosts[m.uid]);
+          } else { exactCosts[m.uid] = 0; mealCosts[m.uid] = 0; }
+        }
+        if (totalMeals > 0 && totalMarket > 0) {
+          const targetCents = Math.round(totalMarket * 100);
+          const allocCents = Object.values(mealCosts).reduce((s, v) => s + Math.round(v * 100), 0);
+          let rem = targetCents - allocCents;
+          const participants = state.members.filter(m => (mealsByMember[m.uid] || 0) > 0)
+            .sort((a, b) => ((exactCosts[b.uid] - mealCosts[b.uid]) - (exactCosts[a.uid] - mealCosts[a.uid])) || a.uid.localeCompare(b.uid));
+          let idx = 0;
+          while (rem !== 0 && participants.length > 0) {
+            const uid = participants[idx % participants.length].uid;
+            mealCosts[uid] = roundHalfUp(mealCosts[uid] + (rem > 0 ? 0.01 : -0.01));
+            rem += rem > 0 ? -1 : 1;
+            idx++;
+          }
+        }
+
+        const otherByMember = {};
+        const monthExpenses = state.otherExpenses.filter(e => e.monthKey === mk);
+        for (const exp of monthExpenses) {
+          const targets = (exp.assignedUids || []).slice().sort();
+          if (!targets.length) continue;
+          const totalCents = Math.round(Number(exp.amount || 0) * 100);
+          const base = Math.floor(totalCents / targets.length);
+          let rem = totalCents - base * targets.length;
+          targets.forEach((uid, i) => {
+            otherByMember[uid] = roundHalfUp((otherByMember[uid] || 0) + (base + (i < rem ? 1 : 0)) / 100);
+          });
+        }
+
+        const creditByMember = {};
+        monthPurchases.forEach(p => { creditByMember[p.paidByUid] = roundHalfUp((creditByMember[p.paidByUid] || 0) + Number(p.totalPrice || 0)); });
+        const paidByMember = {};
+        const monthPayments = state.payments.filter(p => p.monthKey === mk);
+        monthPayments.forEach(p => { paidByMember[p.memberUid] = roundHalfUp((paidByMember[p.memberUid] || 0) + Number(p.amount || 0)); });
+
+        const bills = state.members.map(m => {
+          const wm = mealsByMember[m.uid] || 0;
+          const mc = mealCosts[m.uid] || 0;
+          const gas = m.status === 'ACTIVE' || wm > 0 ? Number(state.gasCharge || 0) : 0;
+          const rent = Number(state.rents[m.uid] || 0);
+          const other = otherByMember[m.uid] || 0;
+          const totalCharges = roundHalfUp(mc + gas + rent + other);
+          const credit = creditByMember[m.uid] || 0;
+          const paid = paidByMember[m.uid] || 0;
+          const netPayable = roundHalfUp(totalCharges - credit);
+          const remaining = roundHalfUp(netPayable - paid);
+          return { uid: m.uid, name: m.fullName, weightedMeals: wm, mealRate: displayRate, mealCost: mc, gasCharge: gas, rentCharge: rent, otherShare: other, totalCharges, marketCredit: credit, paidTotal: paid, netPayable, remaining };
+        });
+
+        return {
+          totalMarket, totalMeals, todayMeals, displayRate,
+          totalPayments: roundHalfUp(monthPayments.reduce((s, p) => s + Number(p.amount || 0), 0)),
+          totalOther: roundHalfUp(monthExpenses.reduce((s, e) => s + Number(e.amount || 0), 0)),
+          totalDue: roundHalfUp(bills.reduce((s, b) => s + Math.max(0, b.remaining), 0)),
+          bills
+        };
+      }
+
+      function parseBanglaCommand(raw) {
+        const bnMap = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
+        const norm = raw.trim().replace(/[০-৯]/g, d => bnMap[d] || d);
+        if (!norm) return { valid: false, error: 'Command cannot be empty.' };
+        const lower = norm.toLowerCase();
+        const isPay = ['পেমেন্ট', 'জমা', 'payment', 'paid'].some(k => lower.includes(k));
+        const priceMatch = norm.match(/(\d+(?:\.\d+)?)\s*(?:টাকার|টাকা|tk|bdt|৳)/i);
+        const amount = priceMatch ? parseFloat(priceMatch[1]) : null;
+        const matchedMember = state.members.find(m => {
+          const first = m.fullName.split(' ')[0].toLowerCase();
+          return lower.includes(first) || (norm.includes('রহিম') && m.fullName.includes('Rahim'));
+        });
+        const qtyMatch = norm.match(/(\d+(?:\.\d+)?)\s*(কেজি|kg|লিটার|পিস|pcs)/i);
+        const qty = qtyMatch ? parseFloat(qtyMatch[1]) : 1;
+        const unit = qtyMatch ? (qtyMatch[2] === 'কেজি' ? 'kg' : qtyMatch[2]) : 'lot';
+        if (isPay) {
+          if (!matchedMember || !amount) return { valid: false, error: 'Member or payment amount not detected.' };
+          return { valid: true, type: 'PAYMENT', memberUid: matchedMember.uid, memberName: matchedMember.fullName, amount, dateIso: todayIso };
+        }
+        if (!amount) return { valid: false, error: 'Price in Taka not detected.' };
+        const item = norm
+          .replace(/(\d+(?:\.\d+)?)\s*(কেজি|kg|লিটার|পিস|pcs)/gi, '')
+          .replace(/(\d+(?:\.\d+)?)\s*(?:টাকার|টাকা|tk|bdt|৳)/gi, '')
+          .replace(/(আজ|গতকাল|যোগ করো|যোগ কর|যোগ)/g, '').trim() || 'দৈনন্দিন বাজার';
+        return { valid: true, type: 'MARKET', itemName: item, qty, unit, amount, unitPrice: roundHalfUp(amount / qty), paidByUid: matchedMember?.uid || state.currentUserUid, dateIso: todayIso };
+      }
+
+      function avatarHtml(member, sizePx) {
+        const initial = (member?.fullName || 'M').trim().charAt(0).toUpperCase();
+        if (member?.photoUrl) {
+          return `<img src="${member.photoUrl}" alt="${member.fullName}" style="width:${sizePx}px;height:${sizePx}px" class="rounded-full object-cover shrink-0 border border-white/30" />`;
+        }
+        return `<div style="width:${sizePx}px;height:${sizePx}px;background:var(--primary-soft);color:var(--primary)" class="rounded-full flex items-center justify-center font-bold shrink-0">${initial}</div>`;
+      }
+
+      function monthBarHtml(isClosed) {
+        return `
+          <div class="glass-card px-3 py-2 flex items-center justify-between mb-3">
+            <button data-action="prev-month" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+            <div class="text-center">
+              <div class="text-sm font-bold">${state.monthKey}</div>
+              ${isClosed ? `<div class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">CLOSED</div>` : ''}
+            </div>
+            <button data-action="next-month" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+          </div>
+        `;
+      }
+
+      function applyTheme() {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = state.themeMode === 'DARK' || (state.themeMode === 'SYSTEM' && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.body.classList.toggle('reduced-motion', !!state.reducedMotion);
+      }
+
+      function render() {
+        applyTheme();
+        const t = STRINGS[state.lang] || STRINGS.en;
+        const me = state.members.find(m => m.uid === state.currentUserUid) || state.members[0];
+        const isAdmin = me.uid === state.mess.currentAdminUid;
+        const summary = calculateMonthlySummary();
+        const isClosed = !!state.closedMonths[state.monthKey];
+        const pendingReqs = state.mealRequests.filter(r => r.status === 'PENDING').length;
+        const isTop = TOP_LEVEL.has(state.route);
+
+        const titles = {
+          dashboard: t.appName, meals: t.meals, market: t.market, bills: t.bills, chat: t.chat,
+          members: t.members, member_details: t.members, expenses: t.expenses, payments: t.payments,
+          reports: t.reports, ai: t.ai, settings: t.settings, profile: t.profile
+        };
+
+        if (state.entryStage === 'auth') {
+          document.getElementById('topbar-root').innerHTML = '';
+          document.getElementById('bottomnav-root').innerHTML = '';
+          const isReg = state.authMode === 'register';
+          document.getElementById('app').innerHTML = `
+            <div class="min-h-[88vh] flex flex-col justify-center view-animate py-6">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h1 class="text-2xl font-bold tracking-tight">${t.appName}</h1>
+                  <p class="text-xs mt-0.5" style="color:var(--text-muted)">${isReg ? (state.lang === 'bn' ? 'নতুন অ্যাকাউন্ট তৈরি করুন' : 'Create your account') : (state.lang === 'bn' ? 'আপনার মেসে সাইন ইন করুন' : 'Sign in to your mess')}</p>
+                </div>
+                <div class="flex gap-1.5">
+                  <button data-action="set-lang" data-lang="en" class="chip ${state.lang === 'en' ? 'chip-active' : ''}">EN</button>
+                  <button data-action="set-lang" data-lang="bn" class="chip ${state.lang === 'bn' ? 'chip-active' : ''}">বাংলা</button>
+                </div>
+              </div>
+              <div class="glass-elevated p-5 space-y-3">
+                <input id="auth-email" type="email" placeholder="${state.lang === 'bn' ? 'ইমেইল' : 'Email Address'}" class="glass-input" />
+                <input id="auth-pass" type="password" placeholder="${state.lang === 'bn' ? 'পাসওয়ার্ড' : 'Password'}" class="glass-input" />
+                <button data-action="auth-email-submit" class="w-full py-3 rounded-xl text-white font-semibold text-sm" style="background:var(--primary)">
+                  ${isReg ? (state.lang === 'bn' ? 'অ্যাকাউন্ট খুলুন' : 'Create Account') : (state.lang === 'bn' ? 'সাইন ইন' : 'Sign In')}
+                </button>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button data-action="auth-oauth" data-provider="google" class="glass-card py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <i data-lucide="chrome" class="w-4 h-4"></i> Google
+                  </button>
+                  <button data-action="auth-oauth" data-provider="apple" class="glass-card py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i> Apple ID
+                  </button>
+                </div>
+                <div class="flex items-center justify-between text-xs pt-1">
+                  <button data-action="toggle-auth-mode" class="font-semibold" style="color:var(--primary)">
+                    ${isReg ? (state.lang === 'bn' ? 'অ্যাকাউন্ট আছে? লগইন' : 'Already have an account?') : (state.lang === 'bn' ? 'নতুন? রেজিস্টার করুন' : 'New here? Register')}
+                  </button>
+                  <button data-action="auth-forgot" style="color:var(--text-muted)">${state.lang === 'bn' ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot Password?'}</button>
+                </div>
+                <div class="divider-line"></div>
+                <button data-action="enter-demo" class="w-full py-2.5 rounded-xl bg-slate-500/15 text-xs font-semibold flex items-center justify-center gap-1.5">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i> ${state.lang === 'bn' ? 'ডেমো মোডে দেখুন (লগইন ছাড়াই)' : 'Preview in Demo Mode'}
+                </button>
+              </div>
+            </div>
+          `;
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+
+        if (state.entryStage === 'profile') {
+          document.getElementById('topbar-root').innerHTML = '';
+          document.getElementById('bottomnav-root').innerHTML = '';
+          document.getElementById('app').innerHTML = `
+            <div class="min-h-[88vh] flex flex-col justify-center view-animate py-6">
+              <h1 class="text-2xl font-bold mb-4">${state.lang === 'bn' ? 'প্রোফাইল সম্পন্ন করুন' : 'Complete Profile'}</h1>
+              <div class="glass-elevated p-5 space-y-3">
+                <div class="flex flex-col items-center gap-2">
+                  ${avatarHtml(me, 80)}
+                  <label class="chip cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="camera" class="w-3.5 h-3.5"></i> Choose Photo
+                    <input id="profile-photo-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+                <input id="onb-name" type="text" value="${me.fullName}" placeholder="Full Name *" class="glass-input" />
+                <input id="onb-email" type="email" value="${me.email}" placeholder="Email *" class="glass-input" />
+                <input id="onb-phone" type="tel" value="${me.phone}" placeholder="Phone *" class="glass-input" />
+                <button data-action="complete-onb-profile" class="w-full py-3 rounded-xl text-white font-semibold text-sm" style="background:var(--primary)">Save & Continue</button>
+              </div>
+            </div>
+          `;
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+
+        if (state.entryStage === 'workspace') {
+          document.getElementById('topbar-root').innerHTML = '';
+          document.getElementById('bottomnav-root').innerHTML = '';
+          document.getElementById('app').innerHTML = `
+            <div class="min-h-[88vh] flex flex-col justify-center view-animate py-6 space-y-3">
+              <div>
+                <h1 class="text-2xl font-bold">Welcome, ${me.fullName}</h1>
+                <p class="text-xs mt-0.5" style="color:var(--text-muted)">Create a mess as Admin, or join with a 6-character code.</p>
+              </div>
+              <div class="glass-elevated p-5 space-y-2.5">
+                <div class="font-bold text-sm">New Mess</div>
+                <input id="ws-mess-name" type="text" placeholder="Mess Name (e.g. GreenView Mess)" class="glass-input" />
+                <button data-action="create-ws-mess" class="w-full py-2.5 rounded-xl text-white font-semibold text-sm" style="background:var(--primary)">Create as Admin</button>
+              </div>
+              <div class="glass-card p-5 space-y-2.5">
+                <div class="font-bold text-sm">Join Mess</div>
+                <input id="ws-invite-code" type="text" placeholder="6-Character Invite Code" class="glass-input uppercase" />
+                <button data-action="join-ws-mess" class="w-full py-2.5 rounded-xl bg-slate-500/15 font-semibold text-sm">Join as Member</button>
+              </div>
+            </div>
+          `;
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+
+        // TopAppBar matching Android MessMateNavHost
+        document.getElementById('topbar-root').innerHTML = `
+          <header class="sticky top-0 z-30 glass-nav !border-t-0 border-b border-slate-500/15">
+            <div class="max-w-2xl mx-auto px-3 h-14 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                ${!isTop ? `<button data-action="back" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>` : ''}
+                <span class="text-lg font-bold tracking-tight">${titles[state.route] || t.appName}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 border border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300">
+                  <i data-lucide="${supabaseClient ? 'cloud-check' : 'database'}" class="w-3.5 h-3.5"></i>
+                  ${supabaseClient ? t.synced : t.demo}
+                </span>
+                ${state.route !== 'reports' ? `<button data-action="nav" data-route="reports" class="p-2 rounded-full hover:bg-slate-500/10" title="${t.reports}"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></button>` : ''}
+                ${state.route !== 'settings' ? `<button data-action="nav" data-route="settings" class="p-2 rounded-full hover:bg-slate-500/10" title="${t.settings}"><i data-lucide="settings" class="w-5 h-5"></i></button>` : ''}
+                ${state.route !== 'profile' ? `<button data-action="nav" data-route="profile" class="ml-0.5 rounded-full" title="${t.profile}">${avatarHtml(me, 32)}</button>` : ''}
+              </div>
+            </div>
+          </header>
+        `;
+
+        let body = '<div class="view-animate space-y-3">';
+
+        if (state.route === 'dashboard') {
+          const myBill = summary.bills.find(b => b.uid === me.uid) || summary.bills[0];
+          body += `
+            <div class="glass-elevated p-4 flex items-center justify-between">
+              <div>
+                <div class="text-lg font-bold">${state.mess.name}</div>
+                <div class="text-xs flex items-center gap-1.5 mt-0.5" style="color:var(--text-muted)">
+                  <span>${isAdmin ? t.admin : t.member} • ${t.invite}: <b>${state.mess.inviteCode}</b></span>
+                  ${isAdmin ? `<button data-action="copy-code" class="p-1 rounded hover:bg-slate-500/15" style="color:var(--primary)"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
+              </div>
+              <button data-action="nav" data-route="settings" class="chip chip-active flex items-center gap-1">
+                <i data-lucide="${isAdmin ? 'shield-check' : 'user'}" class="w-3.5 h-3.5"></i>
+                ${isAdmin ? t.admin : t.member}
+              </button>
+            </div>
+
+            ${monthBarHtml(isClosed)}
+
+            <div class="glass-elevated p-4">
+              <div class="text-sm font-bold mb-2.5">${t.quickActions}</div>
+              <div class="grid grid-cols-3 gap-2.5">
+                ${[
+                  ['meals', 'utensils', t.meals],
+                  ['market', 'shopping-basket', t.market],
+                  ['payments', 'credit-card', t.payments],
+                  ['members', 'users', t.members],
+                  ['expenses', 'receipt-text', t.expenses],
+                  [isAdmin ? 'ai' : 'reports', isAdmin ? 'sparkles' : 'bar-chart-3', isAdmin ? t.ai : t.reports]
+                ].map(([r, ic, lbl]) => `
+                  <button data-action="nav" data-route="${r}" class="glass-card glass-press p-3 flex flex-col items-center justify-center gap-1.5">
+                    <i data-lucide="${ic}" class="w-5 h-5" style="color:var(--primary)"></i>
+                    <span class="text-xs font-semibold truncate max-w-full">${lbl}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              ${isAdmin ? `
+                <div class="glass-card p-4">
+                  <div class="flex items-center gap-2 text-xs" style="color:var(--text-muted)">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="users" class="w-4 h-4"></i></span>
+                    ${t.totalMembers}
+                  </div>
+                  <div class="text-2xl font-bold mt-2">${state.members.filter(m => m.status === 'ACTIVE').length}</div>
+                </div>
+                <div class="glass-card p-4">
+                  <div class="flex items-center gap-2 text-xs" style="color:var(--text-muted)">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="utensils" class="w-4 h-4"></i></span>
+                    ${t.todaysMeals}
+                  </div>
+                  <div class="text-2xl font-bold mt-2">${summary.todayMeals}</div>
+                  <div class="text-xs" style="color:var(--text-muted)">∑ ${summary.totalMeals}</div>
+                </div>
+                <div class="glass-card p-4">
+                  <div class="flex items-center gap-2 text-xs" style="color:var(--text-muted)">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="calculator" class="w-4 h-4"></i></span>
+                    ${t.mealRate}
+                  </div>
+                  <div class="text-2xl font-bold mt-2">৳${summary.displayRate.toFixed(2)}</div>
+                  <div class="text-xs" style="color:var(--text-muted)">৳${summary.totalMarket.toFixed(0)}</div>
+                </div>
+                <div class="glass-card p-4">
+                  <div class="flex items-center gap-2 text-xs" style="color:var(--text-muted)">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="receipt-text" class="w-4 h-4"></i></span>
+                    ${t.otherExpenses}
+                  </div>
+                  <div class="text-2xl font-bold mt-2">৳${summary.totalOther.toFixed(2)}</div>
+                </div>
+                <div class="glass-card p-4">
+                  <div class="flex items-center gap-2 text-xs" style="color:var(--text-muted)">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+                    ${t.paymentsLabel}
+                  </div>
+                  <div class="text-2xl font-bold mt-2">৳${summary.totalPayments.toFixed(2)}</div>
+                </div>
+                <div class="glass-card p-4">
+                  <div class="flex items-center gap-2 text-xs" style="color:var(--text-muted)">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center bg-amber-500/15 text-amber-600 dark:text-amber-400"><i data-lucide="circle-alert" class="w-4 h-4"></i></span>
+                    ${t.outstanding}
+                  </div>
+                  <div class="text-2xl font-bold mt-2">৳${summary.totalDue.toFixed(2)}</div>
+                  ${pendingReqs > 0 ? `<div class="text-xs text-amber-600 dark:text-amber-400">${pendingReqs} req</div>` : ''}
+                </div>
+              ` : `
+                <div class="glass-card p-4">
+                  <div class="text-xs" style="color:var(--text-muted)">${t.myMeals}</div>
+                  <div class="text-2xl font-bold mt-1">${myBill.weightedMeals}</div>
+                  <div class="text-xs" style="color:var(--text-muted)">৳${summary.displayRate.toFixed(2)}</div>
+                </div>
+                <div class="glass-card p-4">
+                  <div class="text-xs" style="color:var(--text-muted)">${t.monthlyBill}</div>
+                  <div class="text-2xl font-bold mt-1">৳${myBill.netPayable.toFixed(2)}</div>
+                </div>
+                <div class="glass-card p-4">
+                  <div class="text-xs" style="color:var(--text-muted)">${t.myPaid}</div>
+                  <div class="text-2xl font-bold mt-1">৳${myBill.paidTotal.toFixed(2)}</div>
+                </div>
+                <div class="glass-card p-4">
+                  <div class="text-xs" style="color:var(--text-muted)">${t.remainingDue}</div>
+                  <div class="text-2xl font-bold mt-1">৳${myBill.remaining.toFixed(2)}</div>
+                </div>
+              `}
+            </div>
+          `;
+        } else if (state.route === 'meals') {
+          const recMap = {};
+          state.attendance.filter(a => a.dateIso === state.selectedDate).forEach(a => { recMap[a.memberUid + '_' + a.mealPeriod] = a.status; });
+          body += `
+            <div class="flex gap-2">
+              <button data-action="meals-tab" data-tab="daily" class="flex-1 py-2.5 rounded-xl text-xs font-bold ${state.mealsTab === 'daily' ? 'chip-active glass-elevated' : 'glass-card'}">${t.meals}</button>
+              <button data-action="meals-tab" data-tab="requests" class="flex-1 py-2.5 rounded-xl text-xs font-bold ${state.mealsTab === 'requests' ? 'chip-active glass-elevated' : 'glass-card'}">Requests ${pendingReqs > 0 ? '(' + pendingReqs + ')' : ''}</button>
+            </div>
+          `;
+          if (state.mealsTab === 'daily') {
+            body += `
+              <div class="glass-elevated p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <button data-action="prev-day" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+                  <div class="text-center">
+                    <div class="font-bold text-sm">${state.selectedDate}</div>
+                    <div class="text-[11px]" style="color:var(--text-muted)">0.5 / 1.0 / 0.5</div>
+                  </div>
+                  <button data-action="next-day" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+                </div>
+                ${isAdmin ? `
+                  <button data-action="mark-all-present" class="w-full py-2.5 rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-2" style="background:var(--primary)">
+                    <i data-lucide="check-check" class="w-4 h-4"></i> ${t.markAllPresent}
+                  </button>
+                ` : `
+                  <button data-action="open-meal-req" class="w-full py-2.5 rounded-xl font-semibold text-sm glass-card flex items-center justify-center gap-2">
+                    <i data-lucide="calendar-off" class="w-4 h-4"></i> Request Meal Off
+                  </button>
+                `}
+              </div>
+              ${state.members.filter(m => m.status === 'ACTIVE').map(m => `
+                <div class="glass-card p-4">
+                  <div class="flex items-center gap-2.5 mb-2.5">
+                    ${avatarHtml(m, 34)}
+                    <span class="font-semibold">${m.fullName}</span>
+                  </div>
+                  ${['BREAKFAST', 'LUNCH', 'DINNER'].map(p => {
+                    const st = recMap[m.uid + '_' + p] || 'NOT_RECORDED';
+                    return `
+                      <div class="flex items-center justify-between py-1.5 text-xs">
+                        <span>${p} (${MEAL_WEIGHTS[p]})</span>
+                        <div class="flex gap-1.5">
+                          <button data-action="set-att" data-uid="${m.uid}" data-period="${p}" data-status="PRESENT" class="chip ${st === 'PRESENT' ? 'chip-active' : ''}">${t.mealOn}</button>
+                          <button data-action="set-att" data-uid="${m.uid}" data-period="${p}" data-status="ABSENT" class="chip ${st === 'ABSENT' ? 'border-rose-500 text-rose-500 bg-rose-500/10' : ''}">${t.mealOff}</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `).join('')}
+            `;
+          } else {
+            body += state.mealRequests.map(r => `
+              <div class="glass-card p-4">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold">${r.memberName}</span>
+                  <span class="text-xs font-bold">${r.status}</span>
+                </div>
+                <div class="text-xs mt-1" style="color:var(--text-muted)">${r.dateIso} • ${r.mealPeriod} — ${r.reason}</div>
+                ${isAdmin && r.status === 'PENDING' ? `
+                  <div class="flex gap-2 mt-3">
+                    <button data-action="review-req" data-id="${r.id}" data-decision="APPROVED" class="flex-1 py-2 rounded-xl text-xs font-semibold text-white" style="background:var(--primary)">Approve</button>
+                    <button data-action="review-req" data-id="${r.id}" data-decision="REJECTED" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-rose-600/15 text-rose-500">Reject</button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('');
+          }
+        } else if (state.route === 'market') {
+          const items = state.marketPurchases.filter(p => p.monthKey === state.monthKey);
+          const nameByUid = Object.fromEntries(state.members.map(m => [m.uid, m.fullName]));
+          body += monthBarHtml(isClosed) + `
+            <div class="glass-elevated p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs" style="color:var(--text-muted)">${t.marketTotal}</div>
+                <div class="text-2xl font-bold">৳${summary.totalMarket.toFixed(2)}</div>
+              </div>
+              ${isAdmin ? `<button data-action="open-add-market" class="px-4 py-2.5 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5" style="background:var(--primary)"><i data-lucide="plus" class="w-4 h-4"></i> Add Item</button>` : ''}
+            </div>
+            ${items.map(p => `
+              <div class="glass-card p-4 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold">${p.itemName}</div>
+                  <div class="text-xs mt-0.5" style="color:var(--text-muted)">${p.dateIso} • ${p.qty} ${p.unit} × ৳${p.unitPrice}</div>
+                  <div class="text-xs font-medium mt-0.5" style="color:var(--primary)">Paid by ${nameByUid[p.paidByUid] || p.paidByUid}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold">৳${Number(p.totalPrice).toFixed(2)}</span>
+                  ${isAdmin ? `<button data-action="del-market" data-id="${p.id}" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          `;
+        } else if (state.route === 'bills') {
+          body += monthBarHtml(isClosed) + `
+            <div class="glass-elevated p-4 flex items-center justify-between">
+              <div>
+                <div class="font-bold">${t.mealRate}: ৳${summary.displayRate.toFixed(2)}</div>
+                <div class="text-xs" style="color:var(--text-muted)">${t.totalMeals}: ${summary.totalMeals} • ${t.market}: ৳${summary.totalMarket.toFixed(2)}</div>
+              </div>
+              ${isAdmin ? `<button data-action="toggle-close-month" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white" style="background:var(--primary)">${isClosed ? 'Reopen' : 'Close Month'}</button>` : ''}
+            </div>
+            ${summary.bills.map(b => `
+              <div class="glass-card p-4">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold">${b.name}</span>
+                  <span class="font-bold ${b.remaining > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-teal-600 dark:text-teal-400'}">Due: ৳${b.remaining.toFixed(2)}</span>
+                </div>
+                <div class="text-xs space-y-0.5" style="color:var(--text-muted)">
+                  <div>Meals (${b.weightedMeals}): ৳${b.mealCost.toFixed(2)} • Gas: ৳${b.gasCharge.toFixed(2)} • Rent: ৳${b.rentCharge.toFixed(2)} • Other: ৳${b.otherShare.toFixed(2)}</div>
+                  <div>Total: ৳${b.totalCharges.toFixed(2)} | Credit: -৳${b.marketCredit.toFixed(2)} | Paid: -৳${b.paidTotal.toFixed(2)}</div>
+                </div>
+              </div>
+            `).join('')}
+          `;
+        } else if (state.route === 'payments') {
+          const nameByUid = Object.fromEntries(state.members.map(m => [m.uid, m.fullName]));
+          const list = state.payments.filter(p => p.monthKey === state.monthKey);
+          body += monthBarHtml(isClosed) + `
+            <div class="glass-elevated p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs" style="color:var(--text-muted)">${t.paymentsLabel}</div>
+                <div class="text-2xl font-bold">৳${summary.totalPayments.toFixed(2)}</div>
+              </div>
+              ${isAdmin ? `<button data-action="open-add-payment" class="px-4 py-2.5 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5" style="background:var(--primary)"><i data-lucide="plus" class="w-4 h-4"></i> Record</button>` : ''}
+            </div>
+            ${list.map(p => `
+              <div class="glass-card p-4 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold">${nameByUid[p.memberUid] || p.memberUid}</div>
+                  <div class="text-xs" style="color:var(--text-muted)">${p.dateIso} • ${p.method} ${p.ref || ''}</div>
+                </div>
+                <span class="font-bold text-emerald-600 dark:text-emerald-400">৳${Number(p.amount).toFixed(2)}</span>
+              </div>
+            `).join('')}
+          `;
+        } else if (state.route === 'expenses') {
+          body += monthBarHtml(isClosed) + `
+            <div class="glass-elevated p-4">
+              <div class="font-bold text-sm mb-2">Monthly Gas Charge (${state.monthKey})</div>
+              <div class="flex gap-2">
+                <input id="gas-input" type="number" value="${state.gasCharge}" class="glass-input" />
+                ${isAdmin ? `<button data-action="save-gas" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button>` : ''}
+              </div>
+            </div>
+            <div class="glass-card p-4 space-y-2.5">
+              <div class="font-bold text-sm">Member Rent (${state.monthKey})</div>
+              ${state.members.map(m => `
+                <div class="flex items-center justify-between gap-2 text-sm">
+                  <span class="flex-1 truncate">${m.fullName}</span>
+                  <input data-rent-uid="${m.uid}" type="number" value="${state.rents[m.uid] || 0}" class="glass-input !w-28 text-right" />
+                  ${isAdmin ? `<button data-action="save-rent" data-uid="${m.uid}" class="px-3 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Update</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (state.route === 'members') {
+          const q = state.memberSearch.toLowerCase();
+          const filtered = state.members.filter(m =>
+            (state.memberStatusFilter === 'ALL' || m.status === state.memberStatusFilter) &&
+            (!q || m.fullName.toLowerCase().includes(q) || m.phone.includes(q))
+          );
+          body += `
+            <div class="glass-elevated p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold">${t.members} (${filtered.length})</span>
+                ${isAdmin ? `<button data-action="open-add-member" class="px-3.5 py-2 rounded-xl text-white text-xs font-semibold flex items-center gap-1" style="background:var(--primary)"><i data-lucide="user-plus" class="w-4 h-4"></i> Add</button>` : ''}
+              </div>
+              <input id="member-search-inp" type="text" value="${state.memberSearch}" placeholder="Search name or phone..." class="glass-input text-xs" />
+              <div class="flex gap-2">
+                ${['ALL', 'ACTIVE', 'INACTIVE'].map(st => `<button data-action="mem-filter" data-status="${st}" class="chip ${state.memberStatusFilter === st ? 'chip-active' : ''}">${st}</button>`).join('')}
+              </div>
+            </div>
+            ${filtered.map(m => `
+              <div data-action="open-member-detail" data-uid="${m.uid}" class="glass-card glass-press p-4 flex items-center gap-3 cursor-pointer">
+                ${avatarHtml(m, 44)}
+                <div class="flex-1 min-w-0">
+                  <div class="font-semibold truncate">${m.fullName}</div>
+                  <div class="text-xs" style="color:var(--text-muted)">${m.phone}</div>
+                </div>
+                <div class="text-right">
+                  <span class="chip">${m.role}</span>
+                  <div class="text-[11px] mt-1 font-semibold" style="color:var(--primary)">${m.status}</div>
+                </div>
+              </div>
+            `).join('')}
+          `;
+        } else if (state.route === 'member_details') {
+          const target = state.members.find(m => m.uid === state.selectedMemberUid) || state.members[0];
+          const b = summary.bills.find(x => x.uid === target.uid);
+          body += `
+            <div class="glass-elevated p-4">
+              <div class="flex items-center gap-3.5">
+                ${avatarHtml(target, 56)}
+                <div class="flex-1">
+                  <div class="text-lg font-bold">${target.fullName}</div>
+                  <div class="text-xs font-semibold" style="color:var(--primary)">${target.role} • ${target.status}</div>
+                  <div class="text-xs mt-0.5" style="color:var(--text-muted)">${target.phone}</div>
+                </div>
+              </div>
+              ${isAdmin ? `
+                <div class="flex gap-2 mt-3">
+                  <button data-action="open-edit-member" data-uid="${target.uid}" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Edit</button>
+                  ${target.role !== 'ADMIN' ? `<button data-action="remove-member" data-uid="${target.uid}" class="flex-1 py-2 rounded-xl bg-rose-600/15 text-rose-500 text-xs font-semibold">Remove</button>` : ''}
+                </div>
+              ` : ''}
+            </div>
+            ${b ? `
+              <div class="glass-card p-4 text-xs space-y-1">
+                <div class="font-bold text-sm mb-1">Current Month Bill</div>
+                <div>Weighted Meals: ${b.weightedMeals} × ৳${b.mealRate.toFixed(2)} = ৳${b.mealCost.toFixed(2)}</div>
+                <div>Gas: ৳${b.gasCharge.toFixed(2)} • Rent: ৳${b.rentCharge.toFixed(2)} • Other: ৳${b.otherShare.toFixed(2)}</div>
+                <div class="font-bold pt-1" style="color:var(--primary)">Remaining Balance: ৳${b.remaining.toFixed(2)}</div>
+              </div>
+            ` : ''}
+          `;
+        } else if (state.route === 'chat') {
+          const threadMsgs = state.messages.filter(m => m.memberUid === state.chatMemberUid);
+          body += `
+            ${isAdmin ? `
+              <div class="glass-elevated p-3 flex gap-2 overflow-x-auto">
+                ${state.members.filter(m => m.uid !== state.mess.currentAdminUid).map(m => `
+                  <button data-action="select-chat" data-uid="${m.uid}" class="chip whitespace-nowrap ${state.chatMemberUid === m.uid ? 'chip-active' : ''}">${m.fullName}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+            <div class="space-y-2">
+              ${threadMsgs.map(msg => {
+                const mine = msg.senderUid === state.currentUserUid;
+                return `
+                  <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+                    <div class="${mine ? 'glass-elevated' : 'glass-card'} p-3 max-w-[80%]">
+                      <div class="flex items-center justify-between gap-4">
+                        <span class="text-[11px] font-semibold" style="color:var(--primary)">${msg.senderName}</span>
+                        ${mine || isAdmin ? `<button data-action="del-msg" data-id="${msg.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                      </div>
+                      <div class="text-sm mt-0.5">${msg.text}</div>
+                      <div class="text-[10px] mt-1" style="color:var(--text-muted)">${msg.sentAt}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex gap-2 pt-2">
+              <input id="chat-draft" type="text" placeholder="Write a private message..." class="glass-input" />
+              <button data-action="send-msg" class="px-4 py-2 rounded-xl text-white flex items-center justify-center" style="background:var(--primary)"><i data-lucide="send" class="w-4 h-4"></i></button>
+            </div>
+          `;
+        } else if (state.route === 'ai') {
+          body += `
+            <div class="glass-elevated p-4">
+              <div class="font-bold mb-1">Offline Bangla AI Parser</div>
+              <p class="text-xs mb-3" style="color:var(--text-muted)">Works 100% offline. Always asks for Admin confirmation.</p>
+              <textarea id="ai-input" rows="2" class="glass-input mb-2">${state.aiInput}</textarea>
+              <div class="flex gap-2 mb-3">
+                <button data-action="ai-chip" data-text="আজ ২ কেজি আলু ৮০ টাকা" class="chip">২ কেজি আলু</button>
+                <button data-action="ai-chip" data-text="রহিমের ১০০০ টাকা পেমেন্ট যোগ করো" class="chip">রহিম ১০০০৳</button>
+              </div>
+              <button data-action="ai-parse" class="w-full py-2.5 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2" style="background:var(--primary)">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Analyze Command
+              </button>
+            </div>
+            ${state.aiPreview ? `
+              <div class="glass-elevated p-4">
+                <div class="font-bold mb-1">Confirmation Preview</div>
+                ${state.aiPreview.valid ? `
+                  <div class="text-sm space-y-1 mb-3">
+                    <div>Type: <b>${state.aiPreview.type}</b></div>
+                    ${state.aiPreview.itemName ? `<div>Item: ${state.aiPreview.itemName} (${state.aiPreview.qty} ${state.aiPreview.unit})</div>` : ''}
+                    ${state.aiPreview.memberName ? `<div>Member: ${state.aiPreview.memberName}</div>` : ''}
+                    <div>Amount: <b>৳${state.aiPreview.amount}</b></div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button data-action="ai-cancel" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button>
+                    <button data-action="ai-confirm" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Confirm & Save</button>
+                  </div>
+                ` : `<div class="text-sm text-rose-500">${state.aiPreview.error}</div>`}
+              </div>
+            ` : ''}
+          `;
+        } else if (state.route === 'reports') {
+          body += monthBarHtml(isClosed) + `
+            <div class="glass-elevated p-4 space-y-2">
+              <div class="font-bold text-sm">Export CSV (${state.monthKey})</div>
+              <button data-action="export-bills-csv" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold flex items-center justify-center gap-2" style="background:var(--primary)">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Monthly Bills CSV
+              </button>
+            </div>
+            <div class="glass-card p-4 text-xs space-y-1">
+              <div class="font-bold text-sm mb-1">Monthly Summary</div>
+              <div>Market Total: ৳${summary.totalMarket.toFixed(2)}</div>
+              <div>Total Weighted Meals: ${summary.totalMeals} (Rate: ৳${summary.displayRate.toFixed(2)})</div>
+              <div>Other Expenses: ৳${summary.totalOther.toFixed(2)}</div>
+              <div>Payments Collected: ৳${summary.totalPayments.toFixed(2)}</div>
+            </div>
+          `;
+        } else if (state.route === 'profile') {
+          body += `
+            <div class="glass-elevated p-5 text-center space-y-3">
+              <div class="flex justify-center">${avatarHtml(me, 84)}</div>
+              <div>
+                <div class="text-lg font-bold">${me.fullName}</div>
+                <div class="text-xs font-semibold" style="color:var(--primary)">${isAdmin ? t.admin : t.member} • ${state.mess.name}</div>
+              </div>
+              <div class="flex justify-center gap-2">
+                <label class="chip cursor-pointer flex items-center gap-1.5">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i> Choose Photo
+                  <input id="profile-photo-file" type="file" accept="image/*" class="hidden" />
+                </label>
+                ${me.photoUrl ? `<button data-action="remove-my-photo" class="chip text-rose-500">Remove</button>` : ''}
+              </div>
+            </div>
+            <div class="glass-card p-4 space-y-2.5">
+              <div class="font-bold text-sm">${t.editProfile}</div>
+              <input id="prof-name" type="text" value="${me.fullName}" placeholder="Full Name" class="glass-input" />
+              <input id="prof-phone" type="text" value="${me.phone}" placeholder="Phone" class="glass-input" />
+              <input id="prof-email" type="email" value="${me.email}" placeholder="Email" class="glass-input" />
+              <button data-action="save-my-profile" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold" style="background:var(--primary)">Save Changes</button>
+            </div>
+          `;
+        } else if (state.route === 'settings') {
+          body += `
+            <div data-action="nav" data-route="profile" class="glass-elevated glass-press p-4 flex items-center gap-3.5 cursor-pointer">
+              ${avatarHtml(me, 52)}
+              <div class="flex-1 min-w-0">
+                <div class="font-bold truncate">${me.fullName}</div>
+                <div class="text-xs truncate" style="color:var(--text-muted)">${me.email}</div>
+                <div class="text-xs font-semibold mt-0.5" style="color:var(--primary)">${isAdmin ? t.admin : t.member} • ${state.mess.name}</div>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5" style="color:var(--text-muted)"></i>
+            </div>
+
+            <div class="glass-card p-4 space-y-3">
+              <div class="font-bold text-sm">${t.preferences}</div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl flex items-center justify-center" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="languages" class="w-4 h-4"></i></span>
+                  <span class="text-sm font-medium">${t.language}</span>
+                </div>
+                <div class="flex gap-1.5">
+                  <button data-action="set-lang" data-lang="en" class="chip ${state.lang === 'en' ? 'chip-active' : ''}">English</button>
+                  <button data-action="set-lang" data-lang="bn" class="chip ${state.lang === 'bn' ? 'chip-active' : ''}">বাংলা</button>
+                </div>
+              </div>
+              <div class="divider-line"></div>
+              <div>
+                <div class="flex items-center gap-2.5 mb-2">
+                  <span class="w-8 h-8 rounded-xl flex items-center justify-center" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="palette" class="w-4 h-4"></i></span>
+                  <span class="text-sm font-medium">${t.theme}</span>
+                </div>
+                <div class="flex gap-1.5">
+                  ${[['SYSTEM', t.themeSystem], ['LIGHT', t.themeLight], ['DARK', t.themeDark]].map(([m, lbl]) => `
+                    <button data-action="set-theme" data-mode="${m}" class="chip flex-1 ${state.themeMode === m ? 'chip-active' : ''}">${lbl}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="divider-line"></div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl flex items-center justify-center" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="zap" class="w-4 h-4"></i></span>
+                  <span class="text-sm font-medium">${t.reducedMotion}</span>
+                </div>
+                <input type="checkbox" id="toggle-motion" ${state.reducedMotion ? 'checked' : ''} class="w-4 h-4 accent-teal-600" />
+              </div>
+              <div class="divider-line"></div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl flex items-center justify-center" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="bell" class="w-4 h-4"></i></span>
+                  <span class="text-sm font-medium">${t.notifications}</span>
+                </div>
+                <button data-action="enable-push" class="chip chip-active">Enable</button>
+              </div>
+            </div>
+
+            <div class="glass-card p-4 space-y-2.5">
+              <div class="font-bold text-sm">${t.workspace}</div>
+              ${isAdmin ? `
+                <button data-action="open-rename-mess" class="w-full py-2 flex items-center justify-between text-sm">
+                  <span class="flex items-center gap-2.5"><i data-lucide="pencil" class="w-4 h-4" style="color:var(--primary)"></i> Rename Mess (${state.mess.name})</span>
+                  <i data-lucide="chevron-right" class="w-4 h-4" style="color:var(--text-muted)"></i>
+                </button>
+                <div class="divider-line"></div>
+              ` : ''}
+              <button data-action="open-supa-modal" class="w-full py-2 flex items-center justify-between text-sm">
+                <span class="flex items-center gap-2.5"><i data-lucide="database" class="w-4 h-4" style="color:var(--primary)"></i> Supabase & Web Push Config</span>
+                <i data-lucide="chevron-right" class="w-4 h-4" style="color:var(--text-muted)"></i>
+              </button>
+            </div>
+
+            ${isAdmin ? `
+              <div class="glass-card p-4 space-y-2">
+                <div class="font-bold text-sm">${t.adminHandover}</div>
+                ${state.members.filter(m => m.status === 'ACTIVE' && m.uid !== state.mess.currentAdminUid).map(m => `
+                  <div class="flex items-center justify-between py-1">
+                    <span class="text-sm">${m.fullName}</span>
+                    <button data-action="make-admin" data-uid="${m.uid}" class="chip chip-active">${t.makeAdmin}</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="glass-card p-4 space-y-2">
+              <button data-action="sign-out" class="w-full py-2 text-rose-500 font-semibold text-sm flex items-center justify-center gap-2">
+                <i data-lucide="log-out" class="w-4 h-4"></i> ${t.signOut}
+              </button>
+              <div class="divider-line"></div>
+              <button data-action="reset-demo" class="w-full py-2 text-xs font-semibold flex items-center justify-center gap-2" style="color:var(--text-muted)">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Local Demo Data
+              </button>
+            </div>
+          `;
+        }
+
+        body += '</div>';
+        document.getElementById('app').innerHTML = body;
+
+        // Bottom Navigation Bar matching Android
+        const navItems = [
+          ['dashboard', 'layout-dashboard', t.home],
+          ['meals', 'utensils', t.meals],
+          ['market', 'shopping-basket', t.market],
+          ['bills', 'receipt', t.bills],
+          ['chat', 'messages-square', t.chat]
+        ];
+        document.getElementById('bottomnav-root').innerHTML = `
+          <nav class="fixed bottom-0 left-0 right-0 z-30 glass-nav">
+            <div class="max-w-2xl mx-auto px-2 py-2 flex justify-around">
+              ${navItems.map(([id, icon, lbl]) => {
+                const active = state.route === id;
+                return `
+                  <button data-action="nav" data-route="${id}" class="flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-semibold" style="color:${active ? 'var(--primary)' : 'var(--text-muted)'}">
+                    <i data-lucide="${icon}" class="w-5 h-5 mb-0.5"></i>
+                    <span>${lbl}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </nav>
+        `;
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      document.addEventListener('click', async (e) => {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const action = el.dataset.action;
+
+        if (action === 'toggle-auth-mode') {
+          state.authMode = state.authMode === 'login' ? 'register' : 'login';
+          saveState(); render();
+        } else if (action === 'enter-demo') {
+          state.entryStage = 'app'; state.route = 'dashboard';
+          saveState(); render();
+        } else if (action === 'auth-email-submit') {
+          const email = document.getElementById('auth-email').value.trim();
+          const pass = document.getElementById('auth-pass').value;
+          if (!email || pass.length < 6) { showToast('Enter valid email & 6+ char password'); return; }
+          if (supabaseClient) {
+            const fn = state.authMode === 'register'
+              ? supabaseClient.auth.signUp({ email, password: pass })
+              : supabaseClient.auth.signInWithPassword({ email, password: pass });
+            const { error } = await fn;
+            if (error) { showToast(error.message); return; }
+          }
+          const me = state.members.find(m => m.uid === state.currentUserUid);
+          if (me) me.email = email;
+          state.entryStage = 'profile'; saveState(); render();
+        } else if (action === 'auth-oauth') {
+          const prov = el.dataset.provider;
+          if (supabaseClient) {
+            const { error } = await supabaseClient.auth.signInWithOAuth({ provider: prov, options: { redirectTo: window.location.href } });
+            if (error) showToast(error.message);
+            return;
+          }
+          showToast(prov.toUpperCase() + ' Sign-In ready when Supabase URL is configured (opening Profile)');
+          state.entryStage = 'profile'; saveState(); render();
+        } else if (action === 'auth-forgot') {
+          const email = document.getElementById('auth-email').value.trim();
+          if (!email) { showToast('Enter email first'); return; }
+          if (supabaseClient) await supabaseClient.auth.resetPasswordForEmail(email);
+          showToast('Password reset link sent to ' + email);
+        } else if (action === 'complete-onb-profile') {
+          const n = document.getElementById('onb-name').value.trim();
+          const em = document.getElementById('onb-email').value.trim();
+          const ph = document.getElementById('onb-phone').value.trim();
+          if (!n || !em || !ph) { showToast('Name, email & phone required'); return; }
+          const me = state.members.find(m => m.uid === state.currentUserUid);
+          if (me) { me.fullName = n; me.email = em; me.phone = ph; }
+          if (supabaseClient) {
+            const { data: uData } = await supabaseClient.auth.getUser();
+            const uid = uData?.user?.id;
+            if (uid) {
+              state.currentUserUid = uid;
+              if (me) me.uid = uid;
+              await supabaseClient.from('users').upsert({
+                uid, full_name: n, email: em, phone_number: ph,
+                photo_url: me?.photoUrl || null, profile_completed: true
+              });
+            }
+          }
+          state.entryStage = 'workspace'; saveState(); render();
+        } else if (action === 'create-ws-mess') {
+          const name = document.getElementById('ws-mess-name').value.trim();
+          if (!name) return;
+          if (supabaseClient) {
+            const { data: uData } = await supabaseClient.auth.getUser();
+            const uid = uData?.user?.id;
+            if (uid) {
+              const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+              const { data: messRow, error: mErr } = await supabaseClient
+                .from('messes')
+                .insert({ name, current_admin_uid: uid, invite_code: code })
+                .select()
+                .single();
+              if (mErr) { showToast(mErr.message); return; }
+              const me = state.members.find(m => m.uid === state.currentUserUid) || {};
+              const { error: memErr } = await supabaseClient.from('members').insert({
+                id: messRow.id + '_' + uid,
+                mess_id: messRow.id,
+                uid,
+                full_name: me.fullName || 'Admin',
+                email: me.email || '',
+                phone_number: me.phone || '',
+                role: 'ADMIN',
+                status: 'ACTIVE'
+              });
+              if (memErr) { showToast(memErr.message); return; }
+              await supabaseClient.from('users').update({ active_mess_id: messRow.id }).eq('uid', uid);
+              state.mess = { id: messRow.id, name: messRow.name, inviteCode: messRow.invite_code, currentAdminUid: uid };
+            }
+          } else {
+            state.mess.name = name;
+          }
+          state.entryStage = 'app'; state.route = 'dashboard'; saveState(); render();
+        } else if (action === 'join-ws-mess') {
+          const code = document.getElementById('ws-invite-code').value.trim().toUpperCase();
+          if (!code) return;
+          if (supabaseClient) {
+            const { data: messRow, error } = await supabaseClient.rpc('join_mess_by_invite_code', { p_invite_code: code });
+            if (error) { showToast(error.message); return; }
+            if (messRow) {
+              state.mess = { id: messRow.id, name: messRow.name, inviteCode: messRow.invite_code, currentAdminUid: messRow.current_admin_uid };
+            }
+          } else {
+            state.mess.inviteCode = code;
+          }
+          state.entryStage = 'app'; state.route = 'dashboard'; saveState(); render();
+        } else if (action === 'sign-out') {
+          if (supabaseClient) await supabaseClient.auth.signOut();
+          state.entryStage = 'auth'; saveState(); render();
+        } else if (action === 'nav') navigateTo(el.dataset.route);
+        else if (action === 'back') navigateBack();
+        else if (action === 'prev-month') shiftMonth(-1);
+        else if (action === 'next-month') shiftMonth(1);
+        else if (action === 'prev-day') shiftDay(-1);
+        else if (action === 'next-day') shiftDay(1);
+        else if (action === 'meals-tab') { state.mealsTab = el.dataset.tab; saveState(); render(); }
+        else if (action === 'set-lang') { state.lang = el.dataset.lang; saveState(); render(); }
+        else if (action === 'set-theme') { state.themeMode = el.dataset.mode; saveState(); render(); }
+        else if (action === 'copy-code') {
+          try { await navigator.clipboard.writeText(state.mess.inviteCode); } catch (_) {
+            const ta = document.createElement('textarea'); ta.value = state.mess.inviteCode;
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          }
+          showToast('Invite code copied');
+        } else if (action === 'mark-all-present') {
+          for (const m of state.members) {
+            for (const p of ['BREAKFAST', 'LUNCH', 'DINNER']) {
+              const id = m.uid + '_' + state.selectedDate + '_' + p;
+              const idx = state.attendance.findIndex(a => a.id === id);
+              const rec = { id, memberUid: m.uid, dateIso: state.selectedDate, mealPeriod: p, status: 'PRESENT' };
+              if (idx >= 0) state.attendance[idx] = rec; else state.attendance.push(rec);
+            }
+          }
+          saveState(); render(); showToast('All marked Present');
+        } else if (action === 'set-att') {
+          const id = el.dataset.uid + '_' + state.selectedDate + '_' + el.dataset.period;
+          const idx = state.attendance.findIndex(a => a.id === id);
+          const rec = { id, memberUid: el.dataset.uid, dateIso: state.selectedDate, mealPeriod: el.dataset.period, status: el.dataset.status };
+          if (idx >= 0) state.attendance[idx] = rec; else state.attendance.push(rec);
+          saveState(); render();
+        } else if (action === 'review-req') {
+          const req = state.mealRequests.find(r => r.id === el.dataset.id);
+          if (req) {
+            req.status = el.dataset.decision;
+            if (req.status === 'APPROVED') {
+              const id = req.memberUid + '_' + req.dateIso + '_' + req.mealPeriod;
+              const idx = state.attendance.findIndex(a => a.id === id);
+              const rec = { id, memberUid: req.memberUid, dateIso: req.dateIso, mealPeriod: req.mealPeriod, status: 'ABSENT' };
+              if (idx >= 0) state.attendance[idx] = rec; else state.attendance.push(rec);
+            }
+            saveState(); render();
+          }
+        } else if (action === 'open-add-market') {
+          openModal(`
+            <div class="font-bold text-base mb-3">Add Market Purchase</div>
+            <div class="space-y-2.5">
+              <input id="mk-item" type="text" placeholder="Item Name *" class="glass-input" />
+              <div class="flex gap-2">
+                <input id="mk-qty" type="number" value="1" class="glass-input" />
+                <input id="mk-unit" type="text" value="kg" class="glass-input" />
+              </div>
+              <input id="mk-price" type="number" placeholder="Unit Price (৳) *" class="glass-input" />
+              <select id="mk-payer" class="glass-input">${state.members.map(m => `<option value="${m.uid}">${m.fullName}</option>`).join('')}</select>
+              <div class="flex gap-2 pt-2">
+                <button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button>
+                <button data-action="save-market" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button>
+              </div>
+            </div>
+          `);
+        } else if (action === 'save-market') {
+          const itemName = document.getElementById('mk-item').value.trim();
+          const qty = parseFloat(document.getElementById('mk-qty').value) || 1;
+          const unitPrice = parseFloat(document.getElementById('mk-price').value) || 0;
+          const unit = document.getElementById('mk-unit').value.trim() || 'pcs';
+          const paidByUid = document.getElementById('mk-payer').value;
+          if (!itemName || unitPrice <= 0) { showToast('Enter item name and price'); return; }
+          state.marketPurchases.unshift({ id: 'm_' + Date.now(), monthKey: state.monthKey, dateIso: todayIso, itemName, qty, unit, unitPrice, totalPrice: roundHalfUp(qty * unitPrice), paidByUid });
+          closeModal(); saveState(); render();
+        } else if (action === 'del-market') {
+          state.marketPurchases = state.marketPurchases.filter(p => p.id !== el.dataset.id);
+          saveState(); render();
+        } else if (action === 'open-add-payment') {
+          openModal(`
+            <div class="font-bold text-base mb-3">Record Payment</div>
+            <div class="space-y-2.5">
+              <select id="pay-member" class="glass-input">${state.members.map(m => `<option value="${m.uid}">${m.fullName}</option>`).join('')}</select>
+              <input id="pay-amount" type="number" placeholder="Amount (৳) *" class="glass-input" />
+              <select id="pay-method" class="glass-input"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option></select>
+              <input id="pay-ref" type="text" placeholder="Reference" class="glass-input" />
+              <div class="flex gap-2 pt-2">
+                <button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button>
+                <button data-action="save-payment" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button>
+              </div>
+            </div>
+          `);
+        } else if (action === 'save-payment') {
+          const memberUid = document.getElementById('pay-member').value;
+          const amount = parseFloat(document.getElementById('pay-amount').value) || 0;
+          const method = document.getElementById('pay-method').value;
+          const ref = document.getElementById('pay-ref').value.trim();
+          if (amount <= 0) { showToast('Enter valid amount'); return; }
+          state.payments.unshift({ id: 'p_' + Date.now(), monthKey: state.monthKey, memberUid, amount: roundHalfUp(amount), dateIso: todayIso, method, ref });
+          closeModal(); saveState(); render();
+        } else if (action === 'save-gas') {
+          state.gasCharge = parseFloat(document.getElementById('gas-input').value) || 0;
+          saveState(); render(); showToast('Gas updated');
+        } else if (action === 'save-rent') {
+          const uid = el.dataset.uid;
+          state.rents[uid] = parseFloat(document.querySelector(`[data-rent-uid="${uid}"]`).value) || 0;
+          saveState(); render(); showToast('Rent updated');
+        } else if (action === 'toggle-close-month') {
+          if (state.mealRequests.some(r => r.status === 'PENDING')) { showToast('Resolve pending requests first'); return; }
+          state.closedMonths[state.monthKey] = !state.closedMonths[state.monthKey];
+          saveState(); render();
+        } else if (action === 'mem-filter') {
+          state.memberStatusFilter = el.dataset.status; saveState(); render();
+        } else if (action === 'open-member-detail') {
+          state.selectedMemberUid = el.dataset.uid; navigateTo('member_details');
+        } else if (action === 'open-add-member') {
+          openModal(`
+            <div class="font-bold text-base mb-3">Add Member</div>
+            <div class="space-y-2.5">
+              <input id="mem-name" type="text" placeholder="Full Name *" class="glass-input" />
+              <input id="mem-phone" type="text" placeholder="Phone *" class="glass-input" />
+              <div class="flex gap-2 pt-2">
+                <button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button>
+                <button data-action="save-member" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Add</button>
+              </div>
+            </div>
+          `);
+        } else if (action === 'save-member') {
+          const fullName = document.getElementById('mem-name').value.trim();
+          const phone = document.getElementById('mem-phone').value.trim();
+          if (!fullName || !phone) return;
+          state.members.push({ uid: 'u_' + Date.now(), fullName, phone, email: '', role: 'MEMBER', status: 'ACTIVE', photoUrl: '' });
+          closeModal(); saveState(); render();
+        } else if (action === 'remove-member') {
+          state.members = state.members.filter(m => m.uid !== el.dataset.uid);
+          navigateBack();
+        } else if (action === 'select-chat') {
+          state.chatMemberUid = el.dataset.uid; saveState(); render();
+        } else if (action === 'send-msg') {
+          const draft = document.getElementById('chat-draft').value.trim();
+          if (!draft) return;
+          const sender = state.members.find(m => m.uid === state.currentUserUid) || state.members[0];
+          state.messages.push({ id: 'msg_' + Date.now(), memberUid: state.chatMemberUid, senderUid: sender.uid, senderName: sender.fullName, text: draft, sentAt: new Date().toTimeString().slice(0, 5) });
+          saveState(); render();
+        } else if (action === 'del-msg') {
+          state.messages = state.messages.filter(m => m.id !== el.dataset.id);
+          saveState(); render();
+        } else if (action === 'ai-chip') {
+          state.aiInput = el.dataset.text; render();
+        } else if (action === 'ai-parse') {
+          state.aiInput = document.getElementById('ai-input').value;
+          state.aiPreview = parseBanglaCommand(state.aiInput);
+          render();
+        } else if (action === 'ai-cancel') {
+          state.aiPreview = null; render();
+        } else if (action === 'ai-confirm') {
+          const pv = state.aiPreview;
+          if (pv && pv.valid) {
+            if (pv.type === 'MARKET') state.marketPurchases.unshift({ id: 'm_' + Date.now(), monthKey: state.monthKey, dateIso: pv.dateIso, itemName: pv.itemName, qty: pv.qty, unit: pv.unit, unitPrice: pv.unitPrice, totalPrice: pv.amount, paidByUid: pv.paidByUid });
+            else if (pv.type === 'PAYMENT') state.payments.unshift({ id: 'p_' + Date.now(), monthKey: state.monthKey, memberUid: pv.memberUid, amount: pv.amount, dateIso: pv.dateIso, method: 'Cash', ref: 'AI' });
+            state.aiPreview = null; state.aiInput = ''; saveState(); render(); showToast('Saved via Bangla AI');
+          }
+        } else if (action === 'export-bills-csv') {
+          const s = calculateMonthlySummary();
+          const lines = ['Member,Meals,Rate,MealCost,Gas,Rent,Other,Total,Credit,Paid,Due'].concat(
+            s.bills.map(b => `"${b.name}",${b.weightedMeals},${b.mealRate},${b.mealCost},${b.gasCharge},${b.rentCharge},${b.otherShare},${b.totalCharges},${b.marketCredit},${b.paidTotal},${b.remaining}`)
+          );
+          const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+          a.download = `messmate_bills_${state.monthKey}.csv`; a.click();
+        } else if (action === 'save-my-profile') {
+          const me = state.members.find(m => m.uid === state.currentUserUid);
+          if (me) {
+            me.fullName = document.getElementById('prof-name').value.trim() || me.fullName;
+            me.phone = document.getElementById('prof-phone').value.trim() || me.phone;
+            me.email = document.getElementById('prof-email').value.trim();
+            saveState(); render(); showToast('Profile saved');
+          }
+        } else if (action === 'remove-my-photo') {
+          const me = state.members.find(m => m.uid === state.currentUserUid);
+          if (me) { me.photoUrl = ''; saveState(); render(); }
+        } else if (action === 'open-rename-mess') {
+          openModal(`
+            <div class="font-bold text-base mb-3">Rename Mess</div>
+            <input id="new-mess-name" type="text" value="${state.mess.name}" class="glass-input mb-3" />
+            <div class="flex gap-2">
+              <button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button>
+              <button data-action="save-rename-mess" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button>
+            </div>
+          `);
+        } else if (action === 'save-rename-mess') {
+          const n = document.getElementById('new-mess-name').value.trim();
+          if (n) { state.mess.name = n; closeModal(); saveState(); render(); }
+        } else if (action === 'open-supa-modal') {
+          openModal(`
+            <div class="font-bold text-base mb-3">Supabase & Push Config</div>
+            <div class="space-y-2.5">
+              <input id="supa-url" type="text" placeholder="SUPABASE_URL" value="${supaCfg.url || ''}" class="glass-input text-xs" />
+              <input id="supa-key" type="text" placeholder="SUPABASE_ANON_KEY" value="${supaCfg.anonKey || ''}" class="glass-input text-xs" />
+              <input id="supa-vapid" type="text" placeholder="VAPID_PUBLIC_KEY" value="${supaCfg.vapidPublicKey || ''}" class="glass-input text-xs" />
+              <div class="flex gap-2 pt-2">
+                <button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button>
+                <button data-action="save-supa" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button>
+              </div>
+            </div>
+          `);
+        } else if (action === 'save-supa') {
+          supaCfg = {
+            url: document.getElementById('supa-url').value.trim(),
+            anonKey: document.getElementById('supa-key').value.trim(),
+            vapidPublicKey: document.getElementById('supa-vapid').value.trim()
+          };
+          safeWrite(SUPA_CFG_KEY, JSON.stringify(supaCfg));
+          initSupabase(); closeModal(); render(); showToast('Supabase config saved');
+        } else if (action === 'enable-push') {
+          if (!('Notification' in window)) { showToast('Push not supported in preview'); return; }
+          const perm = await Notification.requestPermission();
+          showToast(perm === 'granted' ? 'Notifications enabled' : 'Status: ' + perm);
+        } else if (action === 'make-admin') {
+          state.members.forEach(m => { m.role = m.uid === el.dataset.uid ? 'ADMIN' : 'MEMBER'; });
+          state.mess.currentAdminUid = el.dataset.uid;
+          saveState(); render(); showToast('Admin transferred');
+        } else if (action === 'reset-demo') {
+          state = defaultState(); saveState(); render(); showToast('Demo reset');
+        } else if (action === 'close-modal') {
+          closeModal();
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'member-search-inp') {
+          state.memberSearch = e.target.value;
+          render();
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.id === 'toggle-motion') {
+          state.reducedMotion = e.target.checked;
+          saveState(); render();
+        } else if (e.target.id === 'profile-photo-file') {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            if (supabaseClient) {
+              supabaseClient.auth.getUser().then(async ({ data }) => {
+                const uid = data?.user?.id;
+                if (uid) {
+                  const path = uid + '/avatar.jpg';
+                  const { error } = await supabaseClient.storage.from('avatars').upload(path, file, { upsert: true });
+                  if (!error) {
+                    const { data: pub } = supabaseClient.storage.from('avatars').getPublicUrl(path);
+                    const me = state.members.find(m => m.uid === state.currentUserUid);
+                    if (me && pub?.publicUrl) {
+                      me.photoUrl = pub.publicUrl + '?t=' + Date.now();
+                      saveState(); render();
+                      return;
+                    }
+                  }
+                }
+              });
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              const me = state.members.find(m => m.uid === state.currentUserUid);
+              if (me) { me.photoUrl = reader.result; saveState(); render(); }
+            };
+            reader.readAsDataURL(file);
+          }
+        }
+      });
+
+      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      initSupabase();
+      render();
+    })();
+  </script>
+</body>
+</html>

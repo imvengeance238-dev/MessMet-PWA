@@ -1,0 +1,19 @@
+{
+  "name": "MessMate AI",
+  "short_name": "MessMate",
+  "description": "Smart Mess Management & Fair Accounting (Android, iOS PWA & Web)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0E14",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
