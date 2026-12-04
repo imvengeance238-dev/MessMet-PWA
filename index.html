@@ -210,7 +210,7 @@
             });
           }
           const json = sub.toJSON();
-          await supabase.from('push_subscriptions').upsert({
+          const { error: subErr } = await supabase.from('push_subscriptions').upsert({
             id: `${state.authUser.id}_${btoa(json.endpoint).slice(0, 24)}`,
             user_uid: state.authUser.id,
             mess_id: state.mess.id,
@@ -218,6 +218,7 @@
             p256dh: json.keys?.p256dh || '',
             auth: json.keys?.auth || ''
           });
+          if (subErr) { showToast('Push save error: ' + subErr.message); return; }
           showToast('Push notifications active on this device');
         } catch (err) {
           console.warn('Push subscribe failed', err);
@@ -623,6 +624,7 @@
         pushRouteToBrowser(state.route, true);
         await loadMessData();
         subscribeRealtime(messRow.id);
+        if ('Notification' in window && Notification.permission === 'granted') { registerWebPush().catch(() => {}); }
         state.loading = false;
         render();
         } catch (err) {
@@ -647,7 +649,13 @@
       function notifyInBrowser(title, body) {
         showToast(title + ': ' + body);
         if ('Notification' in window && Notification.permission === 'granted') {
-          try { new Notification(title, { body, icon: './icon.svg' }); } catch (_) {}
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready.then(reg => {
+              reg.showNotification(title, { body, icon: './icon.svg', badge: './icon.svg' }).catch(() => {});
+            }).catch(() => {});
+          } else {
+            try { new Notification(title, { body, icon: './icon.svg' }); } catch (_) {}
+          }
         }
       }
 
