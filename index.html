@@ -1251,7 +1251,26 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
       if (window.supabase) {
-        supabase = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+        supabase = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
+          auth: {
+            detectSessionInUrl: true,
+            persistSession: true,
+            autoRefreshToken: true
+          }
+        });
+        supabase.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+            if (session?.user && (!state.authUser || state.authUser.id !== session.user.id || state.entryStage === 'auth')) {
+              bootstrapSession();
+            }
+          } else if (event === 'SIGNED_OUT') {
+            state.authUser = null;
+            state.mess = null;
+            state.entryStage = 'auth';
+            state.loading = false;
+            render();
+          }
+        });
       }
       bootstrapSession();
     })();
