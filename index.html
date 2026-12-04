@@ -282,7 +282,13 @@
         closedSnapshots: {},
         messages: [],
         aiInput: '',
-        aiPreview: null
+        aiPreview: null,
+        chatDraft: '',
+        showPw: false,
+        unreadChatCount: 0,
+        _seededIds: false,
+        _seenMsgIds: new Set(),
+        _seenReqIds: new Set()
       };
 
       let supabase = null;
@@ -326,7 +332,7 @@
         state.otherExpenses = [];
         state.payments = [];
         state.closedSnapshots = {};
-        state.messages = [];
+        state.messages = []; state._seededIds = false; state._seenMsgIds = new Set(); state._seenReqIds = new Set(); state.unreadChatCount = 0; state.chatDraft = '';
         state.selectedMemberUid = null;
         state.chatMemberUid = null;
         state.route = 'dashboard';
@@ -598,6 +604,21 @@
         }
       }
 
+      function dbOk(res, fallbackMsg) {
+        if (res && res.error) {
+          showToast(res.error.message || fallbackMsg || 'Action failed');
+          return false;
+        }
+        return true;
+      }
+
+      function notifyInBrowser(title, body) {
+        showToast(title + ': ' + body);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try { new Notification(title, { body, icon: './icon.svg' }); } catch (_) {}
+        }
+      }
+
       async function loadMessData() {
         if (!supabase || !state.mess) return;
         const messId = state.mess.id;
@@ -625,22 +646,81 @@
         state.otherExpenses = expRes.data || [];
         state.payments = payRes.data || [];
         if (snapRes.data?.is_closed) state.closedSnapshots[mk] = snapRes.data; else delete state.closedSnapshots[mk];
-        state.messages = msgRes.data || [];
+        const newMsgs = msgRes.data || [];
+        const newReqs = state.mealRequests || [];
+        const myUid = state.authUser?.id;
+        const isAdm = myUid && myUid === state.mess.current_admin_uid;
+
+        if (!state._seededIds) {
+          newMsgs.forEach(m => state._seenMsgIds.add(m.id));
+          newReqs.forEach(r => state._seenReqIds.add(r.id));
+          state._seededIds = true;
+        } else {
+          newMsgs.forEach(m => {
+            if (!state._seenMsgIds.has(m.id)) {
+              state._seenMsgIds.add(m.id);
+              const threadMemberUid = (m.conversation_id || '').replace(state.mess.id + '_', '');
+              if (myUid && m.sender_uid !== myUid && (isAdm || threadMemberUid === myUid)) {
+                if (state.route !== 'chat') state.unreadChatCount += 1;
+                notifyInBrowser('Message from ' + (m.sender_name || 'Member'), m.text || '');
+              }
+            }
+          });
+          newReqs.forEach(r => {
+            if (!state._seenReqIds.has(r.id)) {
+              state._seenReqIds.add(r.id);
+              if (isAdm && r.member_uid !== myUid && r.status === 'PENDING') {
+                notifyInBrowser('New Meal Off Request', `${r.member_name}: ${r.meal_period} on ${r.date_iso}`);
+              }
+            }
+          });
+        }
+
+        state.messages = newMsgs;
+        if (state.route === 'chat') state.unreadChatCount = 0;
         if (!state.chatMemberUid) {
           const firstMember = state.members.find(m => m.uid !== state.mess.current_admin_uid);
           if (firstMember) state.chatMemberUid = firstMember.uid;
         }
       }
 
+      let pollTimer = null;
+      let isRefreshing = false;
+      async function refreshLiveMessData() {
+        if (isRefreshing || !state.mess || state.entryStage !== 'app') return;
+        isRefreshing = true;
+        try {
+          await loadMessData();
+          render();
+        } finally {
+          isRefreshing = false;
+        }
+      }
+
       function subscribeRealtime(messId) {
         if (!supabase) return;
         if (realtimeChannel) supabase.removeChannel(realtimeChannel);
-        realtimeChannel = supabase.channel('mess_' + messId)
-          .on('postgres_changes', { event: '*', schema: 'public', filter: `mess_id=eq.${messId}` }, () => {
-            loadMessData().then(render);
-          })
-          .subscribe();
+        if (pollTimer) clearInterval(pollTimer);
+        const ch = supabase.channel('mess_live_' + messId);
+        ['messages', 'meal_requests', 'attendance', 'market_purchases', 'payments', 'members', 'gas_configs', 'rent_configs', 'expenses', 'monthly_snapshots'].forEach(tbl => {
+          ch.on('postgres_changes', { event: '*', schema: 'public', table: tbl, filter: `mess_id=eq.${messId}` }, () => {
+            refreshLiveMessData();
+          });
+        });
+        realtimeChannel = ch.subscribe();
+        pollTimer = setInterval(() => {
+          if (!document.hidden && state.mess && state.mess.id === messId) {
+            refreshLiveMessData();
+          }
+        }, 5000);
       }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.entryStage === 'app' && state.mess) refreshLiveMessData();
+      });
+      window.addEventListener('focus', () => {
+        if (state.entryStage === 'app' && state.mess) refreshLiveMessData();
+      });
 
       function avatarHtml(name, photoUrl, sizePx) {
         const initial = (name || 'M').trim().charAt(0).toUpperCase();
@@ -674,6 +754,12 @@
 
       function render() {
         try {
+        const activeId = document.activeElement?.id;
+        const activeSelStart = document.activeElement?.selectionStart;
+        const prevChatEl = document.getElementById('chat-draft');
+        if (prevChatEl) state.chatDraft = prevChatEl.value;
+        const prevAiEl = document.getElementById('ai-input');
+        if (prevAiEl) state.aiInput = prevAiEl.value;
         applyTheme();
         const t = STRINGS[prefs.lang] || STRINGS.en;
 
@@ -1028,7 +1114,7 @@
           const threadMsgs = state.messages.filter(m => m.conversation_id === threadId);
           body += `
             ${isAdmin ? `<div class="glass-elevated p-3 flex gap-2 overflow-x-auto">${state.members.filter(m => m.uid !== myUid).map(m => `<button data-action="select-chat" data-uid="${m.uid}" class="chip whitespace-nowrap ${state.chatMemberUid === m.uid ? 'chip-active' : ''}">${m.full_name}</button>`).join('')}</div>` : ''}
-            <div class="space-y-2">
+            <div id="chat-scroll-box" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
               ${threadMsgs.map(msg => {
                 const mine = msg.sender_uid === myUid;
                 return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="${mine ? 'glass-elevated' : 'glass-card'} p-3 max-w-[80%]"><div class="flex justify-between gap-4"><span class="text-[11px] font-semibold" style="color:var(--primary)">${msg.sender_name}</span>${mine || isAdmin ? `<button data-action="del-msg" data-id="${msg.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}</div><div class="text-sm mt-0.5">${msg.text}</div></div></div>`;
@@ -1131,14 +1217,29 @@
         document.getElementById('bottomnav-root').innerHTML = `
           <nav class="fixed bottom-0 left-0 right-0 z-30 glass-nav">
             <div class="max-w-2xl mx-auto px-2 py-2 flex justify-around">
-              ${navItems.map(([id, icon, lbl]) => `
-                <button data-action="nav" data-route="${id}" class="flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-semibold" style="color:${state.route === id ? 'var(--primary)' : 'var(--text-muted)'}">
+              ${navItems.map(([id, icon, lbl]) => {
+                const badge = id === 'chat' ? state.unreadChatCount : (id === 'meals' && isAdmin ? state.mealRequests.filter(r => r.status === 'PENDING').length : 0);
+                return `
+                <button data-action="nav" data-route="${id}" class="relative flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-semibold" style="color:${state.route === id ? 'var(--primary)' : 'var(--text-muted)'}">
                   <i data-lucide="${icon}" class="w-5 h-5 mb-0.5"></i><span>${lbl}</span>
-                </button>`).join('')}
+                  ${badge > 0 ? `<span class="absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center text-white" style="background:#ef4444">${badge}</span>` : ''}
+                </button>`;
+              }).join('')}
             </div>
           </nav>`;
 
         if (window.lucide) window.lucide.createIcons();
+        const chatBox = document.getElementById('chat-scroll-box');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+        const newChatEl = document.getElementById('chat-draft');
+        if (newChatEl && state.chatDraft) newChatEl.value = state.chatDraft;
+        if (activeId && document.getElementById(activeId)) {
+          const elFocus = document.getElementById(activeId);
+          elFocus.focus();
+          if (typeof activeSelStart === 'number' && elFocus.setSelectionRange) {
+            try { elFocus.setSelectionRange(activeSelStart, activeSelStart); } catch (_) {}
+          }
+        }
         } catch (err) {
           console.error('Render error:', err);
           const appEl = document.getElementById('app');
@@ -1269,7 +1370,7 @@
           closeModal(); await loadMessData(); render(); showToast('Request sent');
         } else if (action === 'review-req') {
           const req = state.mealRequests.find(r => r.id === el.dataset.id);
-          await supabase.from('meal_requests').update({ status: el.dataset.decision, reviewed_by_uid: state.authUser.id }).eq('id', el.dataset.id);
+          const rUpd = await supabase.from('meal_requests').update({ status: el.dataset.decision, reviewed_by_uid: state.authUser.id }).eq('id', el.dataset.id); if (!dbOk(rUpd, 'Could not update request')) return;
           if (el.dataset.decision === 'APPROVED' && req) {
             await supabase.from('attendance').upsert({
               id: `${state.mess.id}_${req.member_uid}_${req.date_iso}_${req.meal_period}`,
@@ -1368,7 +1469,7 @@
         } else if (action === 'select-chat') {
           state.chatMemberUid = el.dataset.uid; render();
         } else if (action === 'send-msg') {
-          const draft = document.getElementById('chat-draft').value.trim();
+          const draftEl = document.getElementById('chat-draft'); const draft = draftEl.value.trim();
           if (!draft) return;
           const isAdm = state.authUser.id === state.mess.current_admin_uid;
           const targetMemberUid = isAdm ? state.chatMemberUid : state.authUser.id;
@@ -1378,12 +1479,13 @@
             id: convId, mess_id: state.mess.id, member_uid: targetMemberUid,
             member_name: targetMem?.full_name || 'Member', last_message_text: draft
           });
-          await supabase.from('messages').insert({
+          const mIns = await supabase.from('messages').insert({
             conversation_id: convId, mess_id: state.mess.id, sender_uid: state.authUser.id,
             sender_name: state.userProfile.full_name, sender_role: isAdm ? 'ADMIN' : 'MEMBER', text: draft
           });
+          if (!dbOk(mIns, 'Could not send message')) return;
           const pushTarget = isAdm ? targetMemberUid : state.mess.current_admin_uid;
-          triggerRemotePush(pushTarget, 'Message from ' + state.userProfile.full_name, draft);
+          state.chatDraft = ''; if (draftEl) draftEl.value = ''; triggerRemotePush(pushTarget, 'Message from ' + state.userProfile.full_name, draft);
           await loadMessData(); render();
         } else if (action === 'del-msg') {
           await supabase.from('messages').delete().eq('id', el.dataset.id);
