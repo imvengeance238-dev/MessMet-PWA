@@ -1637,10 +1637,25 @@
           closeModal(); await loadMessData(); render(); showToast('Member removed');
         } else if (action === 'make-admin') {
           const targetUid = el.dataset.uid;
-          await supabase.from('members').update({ role: 'ADMIN' }).eq('mess_id', state.mess.id).eq('uid', targetUid);
-          await supabase.from('messes').update({ current_admin_uid: targetUid }).eq('id', state.mess.id);
-          await supabase.from('members').update({ role: 'MEMBER' }).eq('mess_id', state.mess.id).eq('uid', state.authUser.id);
-          await bootstrapSession(); showToast('Admin transferred');
+          const targetMem = state.members.find(m => m.uid === targetUid);
+          openModal(`
+            <div class="font-bold text-base mb-2">Confirm Admin Handover</div>
+            <p class="text-xs mb-4" style="color:var(--text-muted)">Transfer Admin responsibility to <b>${targetMem?.full_name || 'this member'}</b>? Your role will immediately become Member.</p>
+            <div class="flex gap-2">
+              <button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button>
+              <button data-action="exec-make-admin" data-uid="${targetUid}" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Confirm</button>
+            </div>
+          `);
+        } else if (action === 'exec-make-admin') {
+          const targetUid = el.dataset.uid;
+          closeModal();
+          const rpcRes = await supabase.rpc('transfer_mess_admin', { p_mess_id: state.mess.id, p_target_uid: targetUid });
+          if (rpcRes.error) {
+            showToast(rpcRes.error.message || 'Admin handover failed');
+            return;
+          }
+          await bootstrapSession();
+          showToast('Admin transferred successfully');
         } else if (action === 'confirm-delete-mess') {
           openModal(`
             <div class="font-bold text-base mb-2">Delete '${state.mess.name}'?</div>
