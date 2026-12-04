@@ -276,18 +276,77 @@
         state.history = [];
       }
       const TOP_LEVEL = new Set(['dashboard', 'meals', 'market', 'bills', 'chat']);
+      const ALL_ROUTES = new Set(['dashboard', 'meals', 'market', 'bills', 'chat', 'members', 'member_details', 'expenses', 'payments', 'reports', 'ai', 'settings', 'profile']);
+
+      function pushRouteToBrowser(route, replace) {
+        try {
+          const targetHash = '#/' + route;
+          if (replace) {
+            window.history.replaceState({ messmateRoute: route }, '', targetHash);
+          } else if (window.location.hash !== targetHash) {
+            window.history.pushState({ messmateRoute: route }, '', targetHash);
+          }
+        } catch (_) {}
+      }
+
       function navigateTo(route) {
-        if (route === state.route) return;
-        if (TOP_LEVEL.has(route)) state.history = [];
-        else state.history.push(state.route);
-        state.route = route;
+        if (!ALL_ROUTES.has(route)) route = 'dashboard';
+        if (route === state.route) {
+          window.scrollTo({ top: 0, behavior: prefs.reducedMotion ? 'auto' : 'smooth' });
+          return;
+        }
+        if (route === 'dashboard') {
+          state.history = [];
+          state.route = 'dashboard';
+          pushRouteToBrowser('dashboard', true);
+        } else if (TOP_LEVEL.has(route)) {
+          state.history = ['dashboard'];
+          state.route = route;
+          pushRouteToBrowser(route, false);
+        } else {
+          if (state.history[state.history.length - 1] !== state.route) {
+            state.history.push(state.route);
+          }
+          state.route = route;
+          pushRouteToBrowser(route, false);
+        }
         render();
         window.scrollTo({ top: 0, behavior: prefs.reducedMotion ? 'auto' : 'smooth' });
       }
+
       function navigateBack() {
-        state.route = state.history.pop() || 'dashboard';
+        const modalEl = document.getElementById('modal-backdrop');
+        if (modalEl && !modalEl.classList.contains('hidden')) {
+          closeModal();
+          return;
+        }
+        if (state.history.length > 0) {
+          state.route = state.history.pop();
+        } else if (state.route !== 'dashboard') {
+          state.route = 'dashboard';
+        }
+        pushRouteToBrowser(state.route, true);
         render();
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
+
+      window.addEventListener('popstate', (e) => {
+        if (state.entryStage !== 'app') return;
+        const modalEl = document.getElementById('modal-backdrop');
+        if (modalEl && !modalEl.classList.contains('hidden')) {
+          closeModal();
+          pushRouteToBrowser(state.route, false);
+          return;
+        }
+        const hashRoute = (window.location.hash || '').replace(/^#\/?/, '');
+        const nextRoute = (e.state && e.state.messmateRoute) || (ALL_ROUTES.has(hashRoute) ? hashRoute : null);
+        if (nextRoute && nextRoute !== state.route) {
+          state.route = nextRoute;
+          render();
+        } else if (state.route !== 'dashboard') {
+          navigateBack();
+        }
+      });
 
       function shiftMonth(delta) {
         const [y, m] = state.monthKey.split('-').map(Number);
@@ -440,6 +499,9 @@
         }
         state.mess = messRow;
         state.entryStage = 'app';
+        const initialHash = (window.location.hash || '').replace(/^#\/?/, '');
+        state.route = ALL_ROUTES.has(initialHash) ? initialHash : 'dashboard';
+        pushRouteToBrowser(state.route, true);
         await loadMessData();
         subscribeRealtime(messRow.id);
         state.loading = false;
