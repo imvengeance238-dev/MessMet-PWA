@@ -210,14 +210,22 @@
             });
           }
           const json = sub.toJSON();
-          const { error: subErr } = await supabase.from('push_subscriptions').upsert({
-            id: `${state.authUser.id}_${btoa(json.endpoint).slice(0, 24)}`,
+          const subRow = {
             user_uid: state.authUser.id,
             mess_id: state.mess.id,
             endpoint: json.endpoint,
             p256dh: json.keys?.p256dh || '',
             auth: json.keys?.auth || ''
-          });
+          };
+          const { data: existingSub } = await supabase
+            .from('push_subscriptions')
+            .select('id')
+            .eq('user_uid', state.authUser.id)
+            .eq('endpoint', json.endpoint)
+            .maybeSingle();
+          const { error: subErr } = existingSub?.id
+            ? await supabase.from('push_subscriptions').update(subRow).eq('id', existingSub.id)
+            : await supabase.from('push_subscriptions').insert(subRow);
           if (subErr) { showToast('Push save error: ' + subErr.message); return; }
           showToast('Push notifications active on this device');
         } catch (err) {
