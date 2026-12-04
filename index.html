@@ -149,6 +149,9 @@
     .reduced-motion .view-animate,
     .reduced-motion .glass-card,
     .reduced-motion .glass-elevated { animation: none !important; transition: none !important; }
+    .no-reanimate .view-animate,
+    .no-reanimate .view-animate > .glass-card,
+    .no-reanimate .view-animate > .glass-elevated { animation: none !important; }
   </style>
 </head>
 <body>
@@ -711,16 +714,39 @@
           const firstMember = state.members.find(m => m.uid !== state.mess.current_admin_uid);
           if (firstMember) state.chatMemberUid = firstMember.uid;
         }
+        if (!isRefreshing) lastDataSig = computeDataSig();
       }
 
       let pollTimer = null;
       let isRefreshing = false;
+      let lastDataSig = '';
+      function computeDataSig() {
+        return JSON.stringify([
+          state.members.length,
+          state.attendance.map(a => a.id + ':' + a.status),
+          state.mealRequests.map(r => r.id + ':' + r.status),
+          state.marketPurchases.length,
+          state.gasCharge,
+          Object.entries(state.rents),
+          state.otherExpenses.length,
+          state.payments.length,
+          Object.keys(state.closedSnapshots),
+          state.messages.map(m => m.id + ':' + m.text + ':' + m.is_read),
+          state.unreadChatCount
+        ]);
+      }
+
       async function refreshLiveMessData() {
         if (isRefreshing || !state.mess || state.entryStage !== 'app') return;
         isRefreshing = true;
         try {
+          if (!lastDataSig) lastDataSig = computeDataSig();
           await loadMessData();
-          render();
+          const nextSig = computeDataSig();
+          if (nextSig !== lastDataSig) {
+            lastDataSig = nextSig;
+            render(true);
+          }
         } finally {
           isRefreshing = false;
         }
@@ -781,8 +807,10 @@
         document.body.classList.toggle('reduced-motion', !!prefs.reducedMotion);
       }
 
-      function render() {
+      function render(silent) {
         try {
+        const appRoot = document.getElementById('app');
+        if (appRoot) appRoot.classList.toggle('no-reanimate', !!silent);
         const activeId = document.activeElement?.id;
         const activeSelStart = document.activeElement?.selectionStart;
         const prevChatEl = document.getElementById('chat-draft');
