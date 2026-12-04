@@ -55,11 +55,11 @@
       --divider: rgba(148, 163, 184, 0.16);
       --nav-bg: rgba(18, 24, 34, 0.88);
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body, button, a, input, select, textarea { touch-action: manipulation; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      background-attachment: fixed;
       color: var(--text-primary);
       min-height: 100vh;
       margin: 0;
@@ -69,8 +69,8 @@
     }
     .glass-card {
       background: var(--glass-surface);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(10px) saturate(135%);
+      -webkit-backdrop-filter: blur(10px) saturate(135%);
       border: 1px solid var(--glass-border-bottom);
       border-top-color: var(--glass-border-top);
       border-radius: 20px;
@@ -121,20 +121,20 @@
       color: var(--primary);
     }
     @keyframes viewFadeIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(4px); }
-      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     @keyframes cardSlideUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
-    .view-animate { animation: viewFadeIn 0.34s cubic-bezier(0.16, 1, 0.3, 1); }
+    .view-animate { animation: viewFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, opacity; }
     .view-animate > .glass-card,
-    .view-animate > .glass-elevated { animation: cardSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-    .view-animate > :nth-child(2) { animation-delay: 0.04s; }
-    .view-animate > :nth-child(3) { animation-delay: 0.08s; }
-    .view-animate > :nth-child(4) { animation-delay: 0.12s; }
-    .glass-press { transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; }
+    .view-animate > .glass-elevated { animation: cardSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .view-animate > :nth-child(2) { animation-delay: 0.02s; }
+    .view-animate > :nth-child(3) { animation-delay: 0.04s; }
+    .view-animate > :nth-child(4) { animation-delay: 0.06s; }
+    .glass-press { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
     .glass-press:active { transform: scale(0.97); }
     @keyframes pulseRing {
       0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.28); }
