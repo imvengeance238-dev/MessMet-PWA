@@ -671,7 +671,8 @@
         if (!supabase || !state.mess) return;
         const messId = state.mess.id;
         const mk = state.monthKey;
-        const [memRes, attRes, reqRes, mkRes, gasRes, rentRes, expRes, payRes, snapRes, msgRes] = await Promise.all([
+        const [messRes, memRes, attRes, reqRes, mkRes, gasRes, rentRes, expRes, payRes, snapRes, msgRes] = await Promise.all([
+          supabase.from('messes').select('*').eq('id', messId).maybeSingle(),
           supabase.from('members').select('*').eq('mess_id', messId).order('full_name'),
           supabase.from('attendance').select('*').eq('mess_id', messId).like('date_iso', mk + '%'),
           supabase.from('meal_requests').select('*').eq('mess_id', messId).order('created_at', { ascending: false }),
@@ -683,6 +684,13 @@
           supabase.from('monthly_snapshots').select('*').eq('mess_id', messId).eq('month_key', mk).maybeSingle(),
           supabase.from('messages').select('*').eq('mess_id', messId).order('sent_at', { ascending: true })
         ]);
+        if (messRes.data) {
+          const prevAdmin = state.mess?.current_admin_uid;
+          state.mess = messRes.data;
+          if (prevAdmin && prevAdmin !== messRes.data.current_admin_uid && messRes.data.current_admin_uid === state.authUser?.id) {
+            notifyInBrowser('Admin Handover', 'You are now the Mess Admin');
+          }
+        }
         state.members = memRes.data || [];
         state.attendance = attRes.data || [];
         state.mealRequests = reqRes.data || [];
@@ -725,7 +733,22 @@
         }
 
         state.messages = newMsgs;
-        if (state.route === 'chat') state.unreadChatCount = 0;
+        if (state.route === 'chat' && myUid) {
+          state.unreadChatCount = 0;
+          const activeThreadId = `${messId}_${isAdm ? state.chatMemberUid : myUid}`;
+          const hasUnread = newMsgs.some(m => m.conversation_id === activeThreadId && m.sender_uid !== myUid && !m.is_read);
+          if (hasUnread) {
+            supabase.from('messages').update({ is_read: true })
+              .eq('conversation_id', activeThreadId)
+              .neq('sender_uid', myUid)
+              .eq('is_read', false)
+              .then(() => {
+                state.messages.forEach(m => {
+                  if (m.conversation_id === activeThreadId && m.sender_uid !== myUid) m.is_read = true;
+                });
+              });
+          }
+        }
         if (!state.chatMemberUid) {
           const firstMember = state.members.find(m => m.uid !== state.mess.current_admin_uid);
           if (firstMember) state.chatMemberUid = firstMember.uid;
@@ -738,6 +761,7 @@
       let lastDataSig = '';
       function computeDataSig() {
         return JSON.stringify([
+          state.mess?.current_admin_uid, state.mess?.name,
           state.members.length,
           state.attendance.map(a => a.id + ':' + a.status),
           state.mealRequests.map(r => r.id + ':' + r.status),
@@ -773,6 +797,9 @@
         if (realtimeChannel) supabase.removeChannel(realtimeChannel);
         if (pollTimer) clearInterval(pollTimer);
         const ch = supabase.channel('mess_live_' + messId);
+        ch.on('postgres_changes', { event: '*', schema: 'public', table: 'messes', filter: `id=eq.${messId}` }, () => {
+          refreshLiveMessData();
+        });
         ['messages', 'meal_requests', 'attendance', 'market_purchases', 'payments', 'members', 'gas_configs', 'rent_configs', 'expenses', 'monthly_snapshots'].forEach(tbl => {
           ch.on('postgres_changes', { event: '*', schema: 'public', table: tbl, filter: `mess_id=eq.${messId}` }, () => {
             refreshLiveMessData();
