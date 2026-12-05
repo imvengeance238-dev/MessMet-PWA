@@ -55,7 +55,8 @@
       --divider: rgba(148, 163, 184, 0.16);
       --nav-bg: rgba(18, 24, 34, 0.88);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+    input, textarea, select { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
     html, body, button, a, input, select, textarea { touch-action: manipulation; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
@@ -1324,11 +1325,10 @@
               <div id="chat-scroll-box" class="flex-1 overflow-y-auto space-y-2 pr-1">
                 ${threadMsgs.length ? threadMsgs.map(msg => {
                   const mine = msg.sender_uid === myUid;
-                  const canDel = mine || isAdmin;
                   const rad = mine ? '18px 18px 4px 18px' : '18px 18px 18px 4px';
                   const bg = mine ? 'var(--primary-soft)' : 'var(--glass-elevated)';
                   const timeTxt = msg.sent_at ? new Date(msg.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-                  return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div ${canDel ? `data-action="msg-options" data-id="${msg.id}"` : ''} style="background:${bg};border:1px solid var(--glass-border-top);border-radius:${rad}" class="px-3.5 py-2 max-w-[82%] cursor-pointer"><div class="text-sm leading-snug">${msg.text}</div><div class="flex items-center justify-end gap-1 mt-1 text-[10px]" style="color:var(--text-muted)"><span>${timeTxt}</span>${mine ? `<span style="color:${msg.is_read ? 'var(--primary)' : 'var(--text-muted)'}">${msg.is_read ? '✓✓' : '✓'}</span>` : ''}</div></div></div>`;
+                  return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div data-msg-id="${msg.id}" style="background:${bg};border:1px solid var(--glass-border-top);border-radius:${rad}" class="msg-bubble px-3.5 py-2 max-w-[82%]"><div class="text-sm leading-snug">${msg.text}</div><div class="flex items-center justify-end gap-1 mt-1 text-[10px]" style="color:var(--text-muted)"><span>${timeTxt}</span>${mine ? `<span style="color:${msg.is_read ? 'var(--primary)' : 'var(--text-muted)'}">${msg.is_read ? '✓✓' : '✓'}</span>` : ''}</div></div></div>`;
                 }).join('') : `<div class="h-full flex items-center justify-center text-xs opacity-60">No messages yet. Say hello!</div>`}
               </div>
               <div class="glass-elevated p-2 flex gap-2 items-center shrink-0">
@@ -1720,14 +1720,28 @@
           const pushTarget = isAdm ? targetMemberUid : state.mess.current_admin_uid;
           state.chatDraft = ''; if (draftEl) draftEl.value = ''; triggerRemotePush(pushTarget, 'Message from ' + state.userProfile.full_name, draft);
           await loadMessData(); render();
-        } else if (action === 'msg-options') {
+        } else if (action === 'copy-msg') {
+          const msg = state.messages.find(m => m.id === el.dataset.id);
+          if (msg && navigator.clipboard) {
+            navigator.clipboard.writeText(msg.text || '').then(() => showToast('Copied')).catch(() => {});
+          }
+          closeModal();
+        } else if (action === 'open-edit-msg') {
           const msg = state.messages.find(m => m.id === el.dataset.id);
           if (!msg) return;
-          openModal(`<div class="font-bold mb-3">Message Options</div><div class="text-xs opacity-70 mb-3 p-2.5 rounded-xl bg-slate-500/10">${msg.text}</div><div class="flex gap-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="del-msg" data-id="${msg.id}" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Delete</button></div>`);
+          openModal(`<div class="font-bold mb-3">Edit Message</div><input id="edit-msg-inp" type="text" value="${(msg.text || '').replace(/"/g, '&quot;')}" class="glass-input mb-3" /><div class="flex gap-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="save-edit-msg" data-id="${msg.id}" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button></div>`);
+        } else if (action === 'save-edit-msg') {
+          const txt = document.getElementById('edit-msg-inp')?.value.trim();
+          if (!txt) return;
+          closeModal();
+          const upd = await supabase.from('messages').update({ text: txt }).eq('id', el.dataset.id);
+          if (!dbOk(upd, 'Could not edit message')) return;
+          await loadMessData(); render(true);
         } else if (action === 'del-msg') {
           closeModal();
-          await supabase.from('messages').delete().eq('id', el.dataset.id);
-          await loadMessData(); render();
+          const del = await supabase.from('messages').delete().eq('id', el.dataset.id);
+          if (!dbOk(del, 'Could not delete message')) return;
+          await loadMessData(); render(true);
         } else if (action === 'ai-parse') {
           state.aiInput = document.getElementById('ai-input').value;
           state.aiPreview = parseBanglaCommand(state.aiInput);
@@ -1935,6 +1949,49 @@
           }
         });
       }
+      function openMsgOptionsModal(msgId) {
+        const msg = state.messages.find(m => m.id === msgId);
+        if (!msg) return;
+        const myUid = state.authUser?.id;
+        const isAdm = myUid && state.mess && myUid === state.mess.current_admin_uid;
+        const canMod = msg.sender_uid === myUid || isAdm;
+        if (navigator.vibrate) try { navigator.vibrate(18); } catch (_) {}
+        openModal(`
+          <div class="font-bold mb-2">Message Options</div>
+          <div class="text-xs opacity-75 mb-3 p-2.5 rounded-xl bg-slate-500/10">${msg.text}</div>
+          <div class="space-y-2">
+            <button data-action="copy-msg" data-id="${msg.id}" class="w-full py-2.5 rounded-xl bg-slate-500/15 text-xs font-semibold">Copy Text</button>
+            ${canMod ? `<button data-action="open-edit-msg" data-id="${msg.id}" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Edit Message</button>` : ''}
+            ${canMod ? `<button data-action="del-msg" data-id="${msg.id}" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Delete Message</button>` : ''}
+            <button data-action="close-modal" class="w-full py-2 rounded-xl text-xs opacity-70">Cancel</button>
+          </div>
+        `);
+      }
+
+      let lpTimer = null;
+      let lpStartX = 0;
+      let lpStartY = 0;
+      document.addEventListener('pointerdown', (e) => {
+        const bubble = e.target.closest('.msg-bubble');
+        if (!bubble) return;
+        lpStartX = e.clientX; lpStartY = e.clientY;
+        const msgId = bubble.dataset.msgId;
+        clearTimeout(lpTimer);
+        lpTimer = setTimeout(() => { openMsgOptionsModal(msgId); }, 450);
+      });
+      document.addEventListener('pointermove', (e) => {
+        if (!lpTimer) return;
+        if (Math.abs(e.clientX - lpStartX) > 10 || Math.abs(e.clientY - lpStartY) > 10) {
+          clearTimeout(lpTimer); lpTimer = null;
+        }
+      });
+      ['pointerup', 'pointercancel'].forEach(ev => {
+        document.addEventListener(ev, () => { clearTimeout(lpTimer); lpTimer = null; });
+      });
+      document.addEventListener('contextmenu', (e) => {
+        const bubble = e.target.closest('.msg-bubble');
+        if (bubble) { e.preventDefault(); openMsgOptionsModal(bubble.dataset.msgId); }
+      });
       bootstrapSession();
             }
           } else if (event === 'SIGNED_OUT') {
