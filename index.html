@@ -290,7 +290,7 @@
 
       const prefs = (function () {
         const raw = safeRead(PREFS_KEY);
-        const def = { lang: 'en', themeMode: 'SYSTEM', reducedMotion: false };
+        const def = { lang: 'en', themeMode: 'SYSTEM', reducedMotion: false, hasSeenTour: false };
         if (!raw) return def;
         try { return Object.assign(def, JSON.parse(raw)); } catch (_) { return def; }
       })();
@@ -310,6 +310,7 @@
         memberSearch: '',
         memberStatusFilter: 'ALL',
         marketPayerFilter: 'ALL',
+        tourStep: 0,
         authUser: null,
         userProfile: null,
         mess: null,
@@ -346,6 +347,37 @@
       function openModal(html) {
         document.getElementById('modal-content').innerHTML = html;
         document.getElementById('modal-backdrop').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+      const TOUR_STEPS = [
+        { icon: 'layout-dashboard', en: ['1. Home & Current Month Rule', 'Your live Meal Rate, total meals, and remaining balance update automatically. Only the current month can be edited; past months are read-only archives.'], bn: ['১. হোম ও চলতি মাসের নিয়ম', 'এখানে লাইভ মিল রেট, মোট মিল ও বাকি হিসাব দেখাবে। শুধু চলতি মাস এডিট করা যাবে—বিগত মাসগুলো শুধু রেকর্ড দেখার জন্য।'] },
+        { icon: 'utensils', en: ['2. Daily Meals & Off Requests', 'Breakfast = 0.5, Lunch = 1.0, Dinner = 0.5. Admins can mark all Present in one tap. Members can send Meal Off requests for Admin approval.'], bn: ['২. প্রতিদিনের মিল ও অফ রিকোয়েস্ট', 'সকাল = ০.৫, দুপুর = ১.০, রাত = ০.৫। অ্যাডমিন এক ক্লিকেই সবার মিল অন করবেন, আর মেম্বাররা মিল অফ রিকোয়েস্ট পাঠাতে পারবেন।'] },
+        { icon: 'shopping-basket', en: ['3. Market & Auto Payment Credit', 'Every market purchase adds to meal expenses AND automatically appears in Payments as a Market Credit for the payer (zero double counting).'], bn: ['৩. বাজার খরচ ও অটো পেমেন্ট ক্রেডিট', 'কেউ বাজার করলে সেটি মোট বাজার খরচে যোগ হবে এবং যে টাকা দিয়েছে তার নামে Payments-এও অটো Market Credit হিসেবে দেখাবে।'] },
+        { icon: 'receipt', en: ['4. Gas, Rent & Other Expenses', 'Set monthly Gas (default ৳500), per-member Rent, and shared Wi-Fi, Maid, or Utility bills split Equally or Individually.'], bn: ['৪. গ্যাস, ভাড়া ও অন্যান্য খরচ', 'প্রতি মাসের গ্যাস বিল (ডিফল্ট ৳৫০০), মেম্বারদের ভাড়া এবং বুয়া/ওয়াইফাই/কারেন্ট বিল সমান বা একক ভাগে যোগ করতে পারবেন।'] },
+        { icon: 'wallet', en: ['5. Payments, Bills & Month Close', 'Cash/bKash payments and Market Credits appear together in Payments. At month-end, Admin clears pending requests and closes the month.'], bn: ['৫. পেমেন্ট, বিল ও মাস ক্লোজ', 'জমা দেওয়া টাকা ও বাজার ক্রেডিট একসাথে Payments-এ দেখা যাবে। মাস শেষে Admin Close Month চাপলে হিসাব ফ্রিজ হবে।'] },
+        { icon: 'message-circle', en: ['6. Private Chat & Admin Handover', 'Chat privately with the current Admin (tap any message to delete). Transfer Admin role anytime from Settings → Members → Make Admin.'], bn: ['৬. প্রাইভেট চ্যাট ও অ্যাডমিন হ্যান্ডওভার', 'বর্তমান অ্যাডমিনের সাথে প্রাইভেট চ্যাট করুন। নতুন ম্যানেজার দায়িত্ব নিলে Settings → Make Admin ব্যবহার করুন।'] }
+      ];
+
+      function openAppTour(stepIdx) {
+        state.tourStep = Math.max(0, Math.min(TOUR_STEPS.length - 1, stepIdx || 0));
+        const st = TOUR_STEPS[state.tourStep];
+        const [title, desc] = prefs.lang === 'bn' ? st.bn : st.en;
+        const isLast = state.tourStep === TOUR_STEPS.length - 1;
+        openModal(`
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="${st.icon}" class="w-5 h-5"></i></div>
+              <span class="text-xs font-bold" style="color:var(--primary)">${state.tourStep + 1} / ${TOUR_STEPS.length}</span>
+            </div>
+            <div class="font-bold text-base">${title}</div>
+            <p class="text-xs leading-relaxed" style="color:var(--text-muted)">${desc}</p>
+            <div class="flex gap-2 pt-2">
+              <button data-action="tour-skip" class="px-3 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">${prefs.lang === 'bn' ? 'বাদ দিন' : 'Skip'}</button>
+              ${state.tourStep > 0 ? `<button data-action="tour-prev" class="px-3 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">${prefs.lang === 'bn' ? 'পিছনে' : 'Back'}</button>` : ''}
+              <button data-action="${isLast ? 'tour-skip' : 'tour-next'}" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">${isLast ? (prefs.lang === 'bn' ? 'বুঝেছি' : 'Get Started') : (prefs.lang === 'bn' ? 'পরবর্তী' : 'Next')}</button>
+            </div>
+          </div>
+        `);
         if (window.lucide) window.lucide.createIcons();
       }
       function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
@@ -634,6 +666,7 @@
         await loadMessData();
         subscribeRealtime(messRow.id);
         if ('Notification' in window && Notification.permission === 'granted') { registerWebPush(true).catch(() => {}); }
+        if (!prefs.hasSeenTour) { prefs.hasSeenTour = true; savePrefs(); setTimeout(() => openAppTour(0), 350); }
         state.loading = false;
         render();
         } catch (err) {
@@ -1170,12 +1203,16 @@
         } else if (state.route === 'payments') {
           const nameByUid = Object.fromEntries(state.members.map(m => [m.uid, m.full_name]));
           const list = state.payments.filter(p => p.month_key === state.monthKey);
+          const mktList = state.marketPurchases.filter(p => p.month_key === state.monthKey);
+          const mktTotal = mktList.reduce((s, x) => s + Number(x.total_price || 0), 0);
+          const combinedPaid = summary.totalPayments + mktTotal;
           body += monthBarHtml(isClosed) + `
             <div class="glass-elevated p-4 flex items-center justify-between">
-              <div><div class="text-xs" style="color:var(--text-muted)">${t.payments}</div><div class="text-2xl font-bold">৳${summary.totalPayments.toFixed(2)}</div></div>
+              <div><div class="text-xs" style="color:var(--text-muted)">Payments & Market Credits</div><div class="text-2xl font-bold">৳${combinedPaid.toFixed(2)}</div><div class="text-[11px] mt-0.5" style="color:var(--text-muted)">Cash/Transfer: ৳${summary.totalPayments.toFixed(2)} • Market Credit: ৳${mktTotal.toFixed(2)}</div></div>
               ${isAdmin && canEditMonth ? `<button data-action="open-add-payment" class="px-4 py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">+ Record</button>` : ''}
             </div>
-            ${list.map(p => `<div class="glass-card p-4 flex justify-between"><div><div class="font-semibold">${nameByUid[p.member_uid] || ''}</div><div class="text-xs" style="color:var(--text-muted)">${p.payment_date_iso} • ${p.payment_method}</div></div><span class="font-bold">৳${Number(p.amount).toFixed(2)}</span></div>`).join('')}`;
+            ${list.map(p => `<div class="glass-card p-4 flex justify-between items-center"><div><div class="font-semibold">${nameByUid[p.member_uid] || ''}</div><div class="text-xs" style="color:var(--text-muted)">${p.payment_date_iso} • ${p.payment_method}</div></div><span class="font-bold text-emerald-500">+৳${Number(p.amount).toFixed(2)}</span></div>`).join('')}
+            ${mktList.map(m => `<div class="glass-card p-4 flex justify-between items-center"><div><div class="flex items-center gap-2"><span class="font-semibold">${nameByUid[m.paid_by_uid] || ''}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--primary-soft);color:var(--primary)">MARKET CREDIT</span></div><div class="text-xs" style="color:var(--text-muted)">${m.purchase_date_iso} • Market: ${m.item_name}</div></div><span class="font-bold" style="color:var(--primary)">+৳${Number(m.total_price).toFixed(2)}</span></div>`).join('')}`;
         } else if (state.route === 'expenses') {
           body += monthBarHtml(isClosed) + `
             <div class="glass-elevated p-4">
@@ -1280,6 +1317,7 @@
               <div class="divider-line"></div>
               <div class="flex items-center justify-between"><span class="text-sm">${t.reducedMotion}</span><input type="checkbox" id="toggle-motion" ${prefs.reducedMotion ? 'checked' : ''} class="w-4 h-4 accent-teal-600" /></div>
               <div class="divider-line"></div>
+              <div class="flex items-center justify-between"><span class="text-sm">App Tour & Guide</span><button data-action="open-tour" class="chip">Start Tour</button></div>
               <div class="flex items-center justify-between"><span class="text-sm">${t.notifications}</span><button data-action="enable-push" class="chip chip-active">Enable</button></div>
             </div>
             <div class="glass-card p-4 space-y-2.5">
@@ -1750,6 +1788,14 @@
           const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
           const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
           a.download = `messmate_bills_${state.monthKey}.csv`; a.click();
+        } else if (action === 'open-tour') {
+          openAppTour(0);
+        } else if (action === 'tour-next') {
+          openAppTour(state.tourStep + 1);
+        } else if (action === 'tour-prev') {
+          openAppTour(state.tourStep - 1);
+        } else if (action === 'tour-skip') {
+          prefs.hasSeenTour = true; savePrefs(); closeModal();
         } else if (action === 'close-modal') closeModal();
       });
 
