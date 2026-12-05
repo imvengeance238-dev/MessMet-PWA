@@ -1188,18 +1188,39 @@
               </div>`).join('')}`;
         } else if (state.route === 'bills') {
           body += monthBarHtml(isClosed) + `
-            <div class="glass-elevated p-4 flex items-center justify-between">
-              <div><div class="font-bold">${t.mealRate}: ৳${summary.displayRate.toFixed(2)}</div><div class="text-xs" style="color:var(--text-muted)">Meals: ${summary.totalMeals} • Market: ৳${summary.totalMarket.toFixed(2)}</div></div>
-              ${isAdmin && isCurrentRealMonth() ? `<button data-action="toggle-close-month" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white" style="background:var(--primary)">${isClosed ? 'Reopen' : 'Close Month'}</button>` : ''}
+            <div class="glass-elevated p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div><div class="text-xs" style="color:var(--text-muted)">Monthly Summary</div><div class="text-xl font-bold" style="color:var(--primary)">${t.mealRate}: ৳${summary.displayRate.toFixed(2)}</div></div>
+                ${isAdmin && isCurrentRealMonth() ? `<button data-action="toggle-close-month" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white" style="background:var(--primary)">${isClosed ? 'Reopen' : 'Close Month'}</button>` : ''}
+              </div>
+              <div class="divider-line"></div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div><div style="color:var(--text-muted)">Total Meals</div><div class="font-bold text-sm">${summary.totalMeals}</div></div>
+                <div><div style="color:var(--text-muted)">Market</div><div class="font-bold text-sm">৳${summary.totalMarket.toFixed(2)}</div></div>
+                <div class="text-right"><div style="color:var(--text-muted)">Cash Paid</div><div class="font-bold text-sm">৳${summary.totalPayments.toFixed(2)}</div></div>
+              </div>
             </div>
-            ${summary.bills.map(b => `
-              <div class="glass-card p-4">
-                <div class="flex justify-between mb-1"><span class="font-bold">${b.name}</span><span class="font-bold">Due: ৳${b.remaining.toFixed(2)}</span></div>
-                <div class="text-xs space-y-0.5" style="color:var(--text-muted)">
-                  <div>Meals (${b.weightedMeals}): ৳${b.mealCost.toFixed(2)} • Gas: ৳${b.gasCharge.toFixed(2)} • Rent: ৳${b.rentCharge.toFixed(2)}</div>
-                  <div>Total: ৳${b.totalCharges.toFixed(2)} | Credit: -৳${b.marketCredit.toFixed(2)} | Paid: -৳${b.paidTotal.toFixed(2)}</div>
+            ${summary.bills.map(b => {
+              const isDue = b.remaining > 0.005;
+              const badgeTxt = isDue ? `Due ৳${b.remaining.toFixed(2)}` : (b.remaining < -0.005 ? `Refund ৳${(-b.remaining).toFixed(2)}` : 'Settled');
+              const badgeStyle = isDue ? 'background:rgba(245,158,11,0.16);color:#f59e0b' : 'background:rgba(16,185,129,0.16);color:#10b981';
+              return `
+              <div class="glass-card p-4 space-y-3">
+                <div class="flex items-center justify-between"><span class="font-bold text-base">${b.name}</span><span class="px-2.5 py-1 rounded-full text-xs font-bold" style="${badgeStyle}">${badgeTxt}</span></div>
+                <div class="grid grid-cols-4 gap-2 text-xs">
+                  <div><div style="color:var(--text-muted)">Meals (${b.weightedMeals})</div><div class="font-semibold">৳${b.mealCost.toFixed(2)}</div></div>
+                  <div><div style="color:var(--text-muted)">Gas</div><div class="font-semibold">৳${b.gasCharge.toFixed(2)}</div></div>
+                  <div><div style="color:var(--text-muted)">Rent</div><div class="font-semibold">৳${b.rentCharge.toFixed(2)}</div></div>
+                  <div><div style="color:var(--text-muted)">Other</div><div class="font-semibold">৳${(b.otherShare || 0).toFixed(2)}</div></div>
                 </div>
-              </div>`).join('')}`;
+                <div class="divider-line"></div>
+                <div class="text-xs space-y-1">
+                  <div class="flex justify-between"><span style="color:var(--text-muted)">Total Charges</span><b>৳${b.totalCharges.toFixed(2)}</b></div>
+                  <div class="flex justify-between"><span style="color:var(--text-muted)">Market Credit</span><span style="color:var(--primary)">-৳${b.marketCredit.toFixed(2)}</span></div>
+                  <div class="flex justify-between"><span style="color:var(--text-muted)">Cash / Transfer Paid</span><span class="text-emerald-500">-৳${b.paidTotal.toFixed(2)}</span></div>
+                </div>
+              </div>`;
+            }).join('')}`;
         } else if (state.route === 'payments') {
           const nameByUid = Object.fromEntries(state.members.map(m => [m.uid, m.full_name]));
           const list = state.payments.filter(p => p.month_key === state.monthKey);
@@ -1542,17 +1563,25 @@
           const uEl = document.getElementById('mk-unit'); if (uEl) uEl.value = el.dataset.unit;
         } else if (action === 'set-mk-date') {
           const dEl = document.getElementById('mk-date'); if (dEl) dEl.value = el.dataset.date;
+        } else if (action === 'mk-mode') {
+          const isQuick = el.dataset.mode === 'quick';
+          document.getElementById('mk-mode-val').value = isQuick ? 'quick' : 'detail';
+          document.getElementById('mk-quick-box').classList.toggle('hidden', !isQuick);
+          document.getElementById('mk-detail-box').classList.toggle('hidden', isQuick);
+          document.getElementById('mk-tab-quick').classList.toggle('chip-active', isQuick);
+          document.getElementById('mk-tab-detail').classList.toggle('chip-active', !isQuick);
         } else if (action === 'open-add-market') {
           const todayIso = new Date().toISOString().slice(0, 10);
           const yestIso = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-          openModal(`<div class="font-bold mb-3">Add Market Purchase</div><div class="space-y-2.5"><input id="mk-item" type="text" placeholder="Item Name *" class="glass-input" /><div class="flex gap-2"><input id="mk-qty" type="number" step="0.01" value="1" class="glass-input" /><input id="mk-unit" type="text" value="kg" class="glass-input" /></div><div class="flex gap-1.5 flex-wrap">${['kg','pcs','L','gm','pkt'].map(u => `<button type="button" data-action="set-mk-unit" data-unit="${u}" class="chip text-[11px]">${u}</button>`).join('')}</div><input id="mk-price" type="number" step="0.01" placeholder="Unit Price (৳) *" class="glass-input" /><div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold" style="background:var(--primary-soft)"><span>Calculated Total</span><span id="mk-total-preview" style="color:var(--primary)">৳0.00</span></div><div class="flex gap-1.5"><button type="button" data-action="set-mk-date" data-date="${todayIso}" class="chip text-[11px]">Today</button><button type="button" data-action="set-mk-date" data-date="${yestIso}" class="chip text-[11px]">Yesterday</button></div><input id="mk-date" type="date" value="${todayIso}" class="glass-input" /><select id="mk-payer" class="glass-input">${state.members.map(m => `<option value="${m.uid}">${m.full_name}</option>`).join('')}</select><div class="flex gap-2 pt-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="save-market" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button></div></div>`);
+          openModal(`<div class="font-bold mb-3">Add Market Purchase</div><input type="hidden" id="mk-mode-val" value="quick" /><div class="flex gap-2 mb-3"><button type="button" id="mk-tab-quick" data-action="mk-mode" data-mode="quick" class="chip chip-active flex-1">Quick Total</button><button type="button" id="mk-tab-detail" data-action="mk-mode" data-mode="detail" class="chip flex-1">Qty × Price</button></div><div class="space-y-2.5"><input id="mk-item" type="text" placeholder="What did you buy? * (e.g. সবজি, মাছ)" class="glass-input" /><div id="mk-quick-box"><input id="mk-total-direct" type="number" step="0.01" placeholder="Total Spent (৳) *" class="glass-input" /></div><div id="mk-detail-box" class="hidden space-y-2"><div class="flex gap-2"><input id="mk-qty" type="number" step="0.01" value="1" class="glass-input" /><input id="mk-unit" type="text" value="kg" class="glass-input" /></div><div class="flex gap-1.5 flex-wrap">${['kg','pcs','L','gm','pkt'].map(u => `<button type="button" data-action="set-mk-unit" data-unit="${u}" class="chip text-[11px]">${u}</button>`).join('')}</div><input id="mk-price" type="number" step="0.01" placeholder="Unit Price (৳) *" class="glass-input" /><div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold" style="background:var(--primary-soft)"><span>Total Market Cost</span><span id="mk-total-preview" style="color:var(--primary)">৳0.00</span></div></div><select id="mk-payer" class="glass-input">${state.members.map(m => `<option value="${m.uid}">${m.full_name}</option>`).join('')}</select><div class="flex gap-1.5"><button type="button" data-action="set-mk-date" data-date="${todayIso}" class="chip text-[11px]">Today</button><button type="button" data-action="set-mk-date" data-date="${yestIso}" class="chip text-[11px]">Yesterday</button></div><input id="mk-date" type="date" value="${todayIso}" class="glass-input" /><div class="flex gap-2 pt-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="save-market" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button></div></div>`);
         } else if (action === 'save-market') {
           const item = document.getElementById('mk-item').value.trim();
-          const qty = parseFloat(document.getElementById('mk-qty').value) || 1;
-          const up = parseFloat(document.getElementById('mk-price').value) || 0;
-          const unit = document.getElementById('mk-unit').value.trim() || 'pcs';
+          const isQuick = document.getElementById('mk-mode-val')?.value === 'quick';
+          const qty = isQuick ? 1 : (parseFloat(document.getElementById('mk-qty').value) || 1);
+          const up = isQuick ? (parseFloat(document.getElementById('mk-total-direct').value) || 0) : (parseFloat(document.getElementById('mk-price').value) || 0);
+          const unit = isQuick ? 'lot' : (document.getElementById('mk-unit').value.trim() || 'pcs');
           const payer = document.getElementById('mk-payer').value;
-          if (!item || up <= 0) return;
+          if (!item || up <= 0) { showToast('Enter item name and valid amount'); return; }
           await supabase.from('market_purchases').insert({
             mess_id: state.mess.id, month_key: state.monthKey, purchase_date_iso: todayIso,
             item_name: item, quantity: qty, unit, unit_price: up, total_price: roundHalfUp(qty * up),
