@@ -121,19 +121,10 @@
       color: var(--primary);
     }
     @keyframes viewFadeIn {
-      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      from { opacity: 0.01; transform: translate3d(0, 6px, 0); }
       to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
-    @keyframes cardSlideUp {
-      from { opacity: 0; transform: translate3d(0, 8px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-    .view-animate { animation: viewFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, opacity; }
-    .view-animate > .glass-card,
-    .view-animate > .glass-elevated { animation: cardSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-    .view-animate > :nth-child(2) { animation-delay: 0.02s; }
-    .view-animate > :nth-child(3) { animation-delay: 0.04s; }
-    .view-animate > :nth-child(4) { animation-delay: 0.06s; }
+    .view-animate { animation: viewFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
     .glass-press { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
     .glass-press:active { transform: scale(0.97); }
     @keyframes pulseRing {
@@ -290,7 +281,7 @@
 
       const prefs = (function () {
         const raw = safeRead(PREFS_KEY);
-        const def = { lang: 'en', themeMode: 'SYSTEM', reducedMotion: false, hasSeenTour: false };
+        const def = { lang: 'bn', themeMode: 'SYSTEM', reducedMotion: false, hasSeenTour: false };
         if (!raw) return def;
         try { return Object.assign(def, JSON.parse(raw)); } catch (_) { return def; }
       })();
@@ -884,10 +875,16 @@
         document.body.classList.toggle('reduced-motion', !!prefs.reducedMotion);
       }
 
+      let lastRenderedRoute = '';
+      let lastRenderedStage = '';
       function render(silent) {
         try {
+        const routeChanged = (state.route !== lastRenderedRoute) || (state.entryStage !== lastRenderedStage);
+        lastRenderedRoute = state.route;
+        lastRenderedStage = state.entryStage;
+        const shouldAnimate = !silent && routeChanged;
         const appRoot = document.getElementById('app');
-        if (appRoot) appRoot.classList.toggle('no-reanimate', !!silent);
+        if (appRoot) appRoot.classList.toggle('no-reanimate', !shouldAnimate);
         const activeId = document.activeElement?.id;
         const activeSelStart = document.activeElement?.selectionStart;
         const prevChatEl = document.getElementById('chat-draft');
