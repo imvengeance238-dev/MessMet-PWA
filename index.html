@@ -280,7 +280,7 @@
 
       const prefs = (function () {
         const raw = safeRead(PREFS_KEY);
-        const def = { lang: 'bn', themeMode: 'SYSTEM', reducedMotion: false, hasSeenTour: false };
+        const def = { lang: 'bn', themeMode: 'SYSTEM', reducedMotion: false, hasSeenTour: false, hasSeenManual: false };
         if (!raw) return def;
         try { return Object.assign(def, JSON.parse(raw)); } catch (_) { return def; }
       })();
@@ -353,6 +353,32 @@
       function closeAppTour() {
         const ov = document.getElementById('tour-overlay');
         if (ov) ov.classList.add('hidden');
+      }
+
+      function openBanglaManual() {
+        openModal(`
+          <div class="font-bold text-base mb-2">MessMate AI — বাংলা গাইড</div>
+          <div class="text-xs space-y-2 leading-relaxed max-h-72 overflow-y-auto pr-1" style="color:var(--text-muted)">
+            <p><b>১. মেস সেটআপ:</b> Admin নতুন মেস তৈরি করে ৬ অক্ষরের কোড দেবেন; মেম্বাররা কোড দিয়ে জয়েন করবেন।</p>
+            <p><b>২. মিল হিসাব:</b> সকাল ০.৫, দুপুর ১.০, রাত ০.৫। মেম্বার অফ রিকোয়েস্ট পাঠালে Admin Approve করবেন।</p>
+            <p><b>৩. বাজার ও পেমেন্ট:</b> বাজার খরচ লিখলে সেটি মিল খরচে যোগ হবে এবং যে টাকা দিয়েছে তার নামে Payments-এও অটো ক্রেডিট দেখাবে।</p>
+            <p><b>৪. মাসিক বিল ও ক্লোজ:</b> চলতি মাসে শুধু খরচ ও জমা লেখা হবে। মাসের শেষে Admin হিসাব তৈরি ও Close Month করবেন।</p>
+            <p><b>৫. চ্যাট ও হ্যান্ডওভার:</b> মেম্বার সরাসরি Admin-কে মেসেজ করতে পারবেন। নতুন ম্যানেজার হলে Settings থেকে Make Admin দেবেন।</p>
+          </div>
+          <button data-action="close-modal" class="w-full mt-3 py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">বুঝেছি</button>
+        `);
+      }
+      function offerBanglaManualOnce() {
+        if (prefs.hasSeenManual) return;
+        prefs.hasSeenManual = true; savePrefs();
+        openModal(`
+          <div class="font-bold text-base mb-1.5">MessMate AI ব্যবহারবিধি</div>
+          <p class="text-xs mb-4" style="color:var(--text-muted)">শুরু করার আগে ১ মিনিটে জেনে নিতে চান অ্যাপটি কীভাবে কাজ করে?</p>
+          <div class="flex gap-2">
+            <button data-action="close-modal" class="flex-1 py-2.5 rounded-xl bg-slate-500/15 text-xs font-semibold">Skip</button>
+            <button data-action="open-manual" class="flex-1 py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">হ্যাঁ, পড়ুন</button>
+          </div>
+        `);
       }
 
       function openAppTour(stepIdx) {
@@ -664,7 +690,7 @@
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) stripOAuthParamsFromUrl();
         if (!session?.user) {
-          state.authUser = null; state.entryStage = 'auth'; state.loading = false; render(); return;
+          state.authUser = null; state.entryStage = 'auth'; state.loading = false; render(); setTimeout(offerBanglaManualOnce, 250); return;
         }
         state.authUser = session.user;
         const { data: prof } = await supabase.from('users').select('*').eq('uid', session.user.id).maybeSingle();
@@ -1244,24 +1270,27 @@
                 ${isAdmin && canEditMonth ? `<button data-action="del-market" data-id="${p.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}</div>
               </div>`).join('')}`;
         } else if (state.route === 'bills') {
+          const showRateHeader = isClosed || (isAdmin && state.previewMealRate);
           body += monthBarHtml(isClosed) + `
             <div class="glass-elevated p-4 space-y-3">
               <div class="flex items-center justify-between">
-                <div>
-                  <div class="text-xs" style="color:var(--text-muted)">Monthly Summary</div>
-                  <div class="text-xl font-bold" style="color:var(--primary)">${(isClosed || (isAdmin && state.previewMealRate)) ? `${t.mealRate}: ৳${summary.displayRate.toFixed(2)}` : (prefs.lang === 'bn' ? 'মিল রেট: মাসের শেষে' : 'Meal Rate: At Month-End')}</div>
-                  ${!isClosed && isAdmin ? `<button data-action="toggle-rate-preview" class="text-[11px] font-semibold underline mt-0.5" style="color:var(--primary)">${state.previewMealRate ? (prefs.lang === 'bn' ? 'হাইড করুন' : 'Hide Preview') : (prefs.lang === 'bn' ? 'অ্যাডমিন: বর্তমান মিল রেট দেখুন' : 'Admin: Calculate / Preview Rate')}</button>` : ''}
-                </div>
-                ${isAdmin && isCurrentRealMonth() ? `<button data-action="toggle-close-month" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white" style="background:var(--primary)">${isClosed ? 'Reopen' : 'Close Month'}</button>` : ''}
+                <span class="text-xs font-semibold" style="color:var(--text-muted)">${t.mealRate}</span>
+                <span class="px-3 py-1 rounded-full text-sm font-bold" style="background:var(--primary-soft);color:var(--primary)">${showRateHeader ? `৳${summary.displayRate.toFixed(2)}` : 'Month-End'}</span>
               </div>
               <div class="divider-line"></div>
               <div class="grid grid-cols-3 gap-2 text-xs">
-                <div><div style="color:var(--text-muted)">Total Meals</div><div class="font-bold text-sm">${summary.totalMeals}</div></div>
+                <div><div style="color:var(--text-muted)">Meals</div><div class="font-bold text-sm">${summary.totalMeals}</div></div>
                 <div><div style="color:var(--text-muted)">Market</div><div class="font-bold text-sm">৳${summary.totalMarket.toFixed(2)}</div></div>
-                <div class="text-right"><div style="color:var(--text-muted)">Cash Paid</div><div class="font-bold text-sm">৳${summary.totalPayments.toFixed(2)}</div></div>
+                <div class="text-right"><div style="color:var(--text-muted)">Paid</div><div class="font-bold text-sm">৳${summary.totalPayments.toFixed(2)}</div></div>
               </div>
+              ${isAdmin && isCurrentRealMonth() ? `<div class="flex gap-2 pt-1">${!isClosed ? `<button data-action="toggle-rate-preview" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-500/15">${state.previewMealRate ? 'Hide Rate' : 'Preview Rate'}</button>` : ''}<button data-action="toggle-close-month" class="flex-1 py-2 rounded-xl text-xs font-semibold" style="background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary)">${isClosed ? 'Reopen Month' : 'Close Month'}</button></div>` : ''}
             </div>
-            ${summary.bills.map(b => {
+            ${!showRateHeader ? `
+              <div class="glass-card p-6 text-center space-y-1.5">
+                <i data-lucide="calendar" class="w-8 h-8 mx-auto" style="color:var(--primary)"></i>
+                <div class="font-bold text-sm">Month-End Billing</div>
+                <div class="text-xs" style="color:var(--text-muted)">${isAdmin ? 'Meals, Market & Payments active. Tap Preview Rate or Close Month.' : 'Meals, Market & Payments recorded. Final bills at month-end.'}</div>
+              </div>` : summary.bills.map(b => {
               const showRate = isClosed || (isAdmin && state.previewMealRate);
               const baseCharges = b.gasCharge + b.rentCharge + (b.otherShare || 0);
               const shownDue = showRate ? b.remaining : (baseCharges - b.marketCredit - b.paidTotal);
@@ -1371,7 +1400,16 @@
             </div>
             ${state.aiPreview ? `<div class="glass-elevated p-4">${state.aiPreview.valid ? `<div class="text-sm mb-3"><b>${state.aiPreview.type}</b> • ৳${state.aiPreview.amount}</div><div class="flex gap-2"><button data-action="ai-cancel" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="ai-confirm" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Confirm & Save</button></div>` : `<div class="text-sm text-rose-500">${state.aiPreview.error}</div>`}</div>` : ''}`;
         } else if (state.route === 'reports') {
-          body += monthBarHtml(isClosed) + `<div class="glass-elevated p-4"><button data-action="export-bills-csv" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Download Monthly Bills CSV</button></div>`;
+          body += monthBarHtml(isClosed) + `
+            <div class="glass-elevated p-4 space-y-2.5">
+              <div class="font-bold text-sm">CSV Exports (${state.monthKey})</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button data-action="export-bills-csv" class="py-2.5 rounded-xl text-xs font-semibold" style="background:var(--primary-soft);color:var(--primary)">Bills CSV</button>
+                <button data-action="export-market-csv" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-500/15">Market CSV</button>
+                <button data-action="export-payments-csv" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-500/15">Payments CSV</button>
+                <button data-action="export-attendance-csv" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-500/15">Attendance CSV</button>
+              </div>
+            </div>`;
         } else if (state.route === 'profile') {
           body += `
             <div class="glass-elevated p-5 text-center space-y-3">
@@ -1895,6 +1933,26 @@
           }
         } else if (action === 'enable-push') {
           await registerWebPush();
+        } else if (action === 'open-manual') {
+          openBanglaManual();
+        } else if (action === 'export-market-csv') {
+          const nameByUid = Object.fromEntries(state.members.map(m => [m.uid, m.full_name]));
+          const lines = ['Date,Item,Qty,Unit,UnitPrice,Total,PaidBy'].concat(
+            state.marketPurchases.filter(p => p.month_key === state.monthKey).map(p => `${p.purchase_date_iso},"${p.item_name}",${p.quantity},${p.unit},${p.unit_price},${p.total_price},"${nameByUid[p.paid_by_uid] || ''}"`)
+          );
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `messmate_market_${state.monthKey}.csv`; a.click();
+        } else if (action === 'export-payments-csv') {
+          const nameByUid = Object.fromEntries(state.members.map(m => [m.uid, m.full_name]));
+          const lines = ['Date,Member,Amount,Method'].concat(
+            state.payments.filter(p => p.month_key === state.monthKey).map(p => `${p.payment_date_iso},"${nameByUid[p.member_uid] || ''}",${p.amount},${p.payment_method}`)
+          );
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `messmate_payments_${state.monthKey}.csv`; a.click();
+        } else if (action === 'export-attendance-csv') {
+          const nameByUid = Object.fromEntries(state.members.map(m => [m.uid, m.full_name]));
+          const lines = ['Date,Member,Period,Status'].concat(
+            state.attendance.map(r => `${r.date_iso},"${nameByUid[r.member_uid] || ''}",${r.meal_period},${r.status}`)
+          );
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `messmate_attendance_${state.monthKey}.csv`; a.click();
         } else if (action === 'export-bills-csv') {
           const s = calculateMonthlySummary();
           const lines = ['Member,Meals,Rate,MealCost,Gas,Rent,Total,Credit,Paid,Due'].concat(
