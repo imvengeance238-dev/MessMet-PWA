@@ -69,24 +69,24 @@
       -webkit-tap-highlight-color: transparent;
     }
     .glass-card {
-      background: var(--glass-surface);
-      backdrop-filter: blur(10px) saturate(135%);
-      -webkit-backdrop-filter: blur(10px) saturate(135%);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.055), transparent 52%), var(--glass-surface);
       border: 1px solid var(--glass-border-bottom);
       border-top-color: var(--glass-border-top);
       border-radius: 20px;
-      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.06);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 4px 18px rgba(0, 0, 0, 0.14);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, background 0.2s ease;
     }
     .glass-elevated {
-      background: var(--glass-elevated);
-      backdrop-filter: blur(26px) saturate(170%);
-      -webkit-backdrop-filter: blur(26px) saturate(170%);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), transparent 55%), var(--glass-elevated);
       border: 1px solid var(--glass-border-bottom);
       border-top-color: var(--glass-border-top);
       border-radius: 20px;
-      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 26px rgba(0, 0, 0, 0.18);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, background 0.2s ease;
+    }
+    #modal-backdrop .glass-elevated, #tour-card {
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
     }
     .glass-press:active { transform: scale(0.98); }
     .glass-nav {
@@ -208,16 +208,9 @@
       transform: none !important;
       will-change: auto !important;
     }
-    .lg-scroll-fx {
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, box-shadow 0.26s ease;
-    }
-    .lg-edge-top {
+    .lg-offscreen {
       opacity: 0.72 !important;
-      transform: perspective(900px) translateY(-4px) scale(0.955) !important;
-    }
-    .lg-edge-bottom {
-      opacity: 0.72 !important;
-      transform: perspective(900px) translateY(10px) scale(0.955) !important;
+      transform: translate3d(0, 14px, 0) scale(0.968) !important;
     }
   </style>
 </head>
@@ -1653,7 +1646,7 @@
           }
         }
         
-        requestAnimationFrame(() => { if (typeof updateScrollEffects === 'function') updateScrollEffects(); });
+        if (!silent) requestAnimationFrame(() => { if (typeof updateScrollEffects === 'function') updateScrollEffects(); });
         } catch (err) {
           console.error('Render error:', err);
           const appEl = document.getElementById('app');
@@ -2189,33 +2182,38 @@
         window.visualViewport.addEventListener('scroll', syncChatViewport);
       }
 
-      // Topbar glass depth on scroll + continuous Liquid Glass scroll up/down effect
-      let scrollRafPending = false;
-      function updateScrollEffects() {
-        scrollRafPending = false;
-        const topbar = document.getElementById('fixed-topbar');
-        if (topbar) topbar.classList.toggle('topbar-scrolled', window.scrollY > 6);
-        if (prefs.reducedMotion || state.entryStage !== 'app' || state.route === 'chat') return;
-        const rootApp = document.getElementById('app');
-        if (!rootApp) return;
-        const vh = window.innerHeight;
-        const cards = rootApp.querySelectorAll('.glass-card, .glass-elevated');
-        cards.forEach(el => {
-          if (!el.classList.contains('lg-scroll-fx')) el.classList.add('lg-scroll-fx');
-          if (el.classList.contains('lg-pressing')) return;
-          const r = el.getBoundingClientRect();
-          const nearTop = r.top < 54 && r.bottom > 0 && r.height < vh * 0.55;
-          const nearBottom = r.bottom > vh - 24 && r.top < vh && r.top > vh * 0.68;
-          el.classList.toggle('lg-edge-top', nearTop);
-          el.classList.toggle('lg-edge-bottom', !nearTop && nearBottom);
-        });
-      }
+      // Lightweight Topbar depth + zero-reflow IntersectionObserver scroll glide
+      let lastTopScrolled = false;
       window.addEventListener('scroll', () => {
-        if (!scrollRafPending) {
-          scrollRafPending = true;
-          requestAnimationFrame(updateScrollEffects);
+        const scrolled = window.scrollY > 6;
+        if (scrolled !== lastTopScrolled) {
+          lastTopScrolled = scrolled;
+          const topbar = document.getElementById('fixed-topbar');
+          if (topbar) topbar.classList.toggle('topbar-scrolled', scrolled);
         }
       }, { passive: true });
+
+      const lgScrollObserver = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
+        entries.forEach(ent => {
+          if (ent.isIntersecting) {
+            ent.target.classList.remove('lg-offscreen');
+          } else {
+            ent.target.classList.add('lg-offscreen');
+          }
+        });
+      }, { threshold: 0.08 }) : null;
+
+      function updateScrollEffects() {
+        const topbar = document.getElementById('fixed-topbar');
+        if (topbar) topbar.classList.toggle('topbar-scrolled', window.scrollY > 6);
+        if (prefs.reducedMotion || state.entryStage !== 'app' || state.route === 'chat' || !lgScrollObserver) return;
+        lgScrollObserver.disconnect();
+        const rootApp = document.getElementById('app');
+        if (!rootApp) return;
+        rootApp.querySelectorAll('.glass-card, .glass-elevated').forEach(el => {
+          lgScrollObserver.observe(el);
+        });
+      }
       function openMsgOptionsModal(msgId) {
         const msg = state.messages.find(m => m.id === msgId);
         if (!msg) return;
