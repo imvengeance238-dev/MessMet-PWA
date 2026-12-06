@@ -699,7 +699,7 @@
         }
 
         const creditByMember = {};
-        monthPurchases.forEach(p => { creditByMember[p.paid_by_uid] = roundHalfUp((creditByMember[p.paid_by_uid] || 0) + Number(p.total_price || 0)); });
+        monthPurchases.forEach(p => { if (p.paid_by_uid && p.paid_by_uid !== 'MESS_FUND') { creditByMember[p.paid_by_uid] = roundHalfUp((creditByMember[p.paid_by_uid] || 0) + Number(p.total_price || 0)); } });
         const paidByMember = {};
         const monthPayments = state.payments.filter(p => p.month_key === mk);
         monthPayments.forEach(p => { paidByMember[p.member_uid] = roundHalfUp((paidByMember[p.member_uid] || 0) + Number(p.amount || 0)); });
@@ -1328,7 +1328,7 @@
           }
         } else if (state.route === 'market') {
           const allItems = state.marketPurchases.filter(p => p.month_key === state.monthKey);
-          const items = state.marketPayerFilter === 'ALL' ? allItems : allItems.filter(p => p.paid_by_uid === state.marketPayerFilter);
+          const items = state.marketPayerFilter === 'ALL' ? allItems : allItems.filter(p => (p.paid_by_uid || 'MESS_FUND') === state.marketPayerFilter);
           const filteredTotal = items.reduce((s, p) => s + Number(p.total_price || 0), 0);
           const nameByUid = Object.fromEntries(state.members.map(m => [m.uid, m.full_name]));
           body += monthBarHtml(isClosed) + `
@@ -1339,7 +1339,7 @@
             ${state.members.length > 1 ? `<div class="flex gap-1.5 overflow-x-auto pb-1"><button data-action="filter-market-payer" data-uid="ALL" class="chip whitespace-nowrap ${state.marketPayerFilter === 'ALL' ? 'chip-active' : ''}">All (${allItems.length})</button>${state.members.map(m => `<button data-action="filter-market-payer" data-uid="${m.uid}" class="chip whitespace-nowrap ${state.marketPayerFilter === m.uid ? 'chip-active' : ''}">${m.full_name.split(' ')[0]}</button>`).join('')}</div>` : ''}
             ${items.map(p => `
               <div class="glass-card p-4 flex items-center justify-between">
-                <div><div class="font-semibold">${p.item_name}</div><div class="text-xs" style="color:var(--text-muted)">${p.purchase_date_iso} • ${p.quantity} ${p.unit} × ৳${p.unit_price} • ${p.paid_by_uid === 'MESS_FUND' ? 'Mess Fund' : (nameByUid[p.paid_by_uid] || '')}</div></div>
+                <div><div class="font-semibold">${p.item_name}</div><div class="text-xs" style="color:var(--text-muted)">${p.purchase_date_iso} • ${p.quantity} ${p.unit} × ৳${p.unit_price} • ${(!p.paid_by_uid || p.paid_by_uid === 'MESS_FUND') ? 'Mess Fund' : (nameByUid[p.paid_by_uid] || '')}</div></div>
                 <div class="flex items-center gap-2"><span class="font-bold">৳${Number(p.total_price).toFixed(2)}</span>
                 ${isAdmin && canEditMonth ? `<button data-action="del-market" data-id="${p.id}" class="text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}</div>
               </div>`).join('')}`;
@@ -1393,7 +1393,7 @@
         } else if (state.route === 'payments') {
           const nameByUid = Object.fromEntries(state.members.map(m => [m.uid, m.full_name]));
           const list = state.payments.filter(p => p.month_key === state.monthKey);
-          const mktList = state.marketPurchases.filter(p => p.month_key === state.monthKey && p.paid_by_uid !== 'MESS_FUND');
+          const mktList = state.marketPurchases.filter(p => p.month_key === state.monthKey && p.paid_by_uid && p.paid_by_uid !== 'MESS_FUND');
           const mktTotal = mktList.reduce((s, x) => s + Number(x.total_price || 0), 0);
           const combinedPaid = summary.totalPayments + mktTotal;
           body += monthBarHtml(isClosed) + `
@@ -1766,11 +1766,12 @@
           const unit = isQuick ? 'lot' : (document.getElementById('mk-unit').value.trim() || 'pcs');
           const payer = document.getElementById('mk-payer').value;
           if (!item || up <= 0) { showToast('Enter item name and valid amount'); return; }
-          await supabase.from('market_purchases').insert({
+          const { error: mkErr } = await supabase.from('market_purchases').insert({
             mess_id: state.mess.id, month_key: state.monthKey, purchase_date_iso: todayIso,
             item_name: item, quantity: qty, unit, unit_price: up, total_price: roundHalfUp(qty * up),
-            paid_by_uid: payer, created_by_uid: state.authUser.id
+            paid_by_uid: (!payer || payer === 'MESS_FUND') ? null : payer, created_by_uid: state.authUser.id
           });
+          if (mkErr) { showToast(mkErr.message || 'Save failed'); return; }
           closeModal(); await loadMessData(); render();
         } else if (action === 'del-market') {
           await supabase.from('market_purchases').delete().eq('id', el.dataset.id);
@@ -1900,7 +1901,7 @@
               await supabase.from('market_purchases').insert({
                 mess_id: state.mess.id, month_key: state.monthKey, purchase_date_iso: pv.dateIso,
                 item_name: pv.itemName, quantity: pv.qty, unit: pv.unit, unit_price: pv.unitPrice,
-                total_price: pv.amount, paid_by_uid: pv.paidByUid, created_by_uid: state.authUser.id
+                total_price: pv.amount, paid_by_uid: (!pv.paidByUid || pv.paidByUid === 'MESS_FUND') ? null : pv.paidByUid, created_by_uid: state.authUser.id
               });
             } else if (pv.type === 'PAYMENT') {
               await supabase.from('payments').insert({
@@ -2012,7 +2013,7 @@
         } else if (action === 'export-market-csv') {
           const nameByUid = Object.fromEntries(state.members.map(m => [m.uid, m.full_name]));
           const lines = ['Date,Item,Qty,Unit,UnitPrice,Total,PaidBy'].concat(
-            state.marketPurchases.filter(p => p.month_key === state.monthKey).map(p => `${p.purchase_date_iso},"${p.item_name}",${p.quantity},${p.unit},${p.unit_price},${p.total_price},"${nameByUid[p.paid_by_uid] || ''}"`)
+            state.marketPurchases.filter(p => p.month_key === state.monthKey).map(p => `${p.purchase_date_iso},"${p.item_name}",${p.quantity},${p.unit},${p.unit_price},${p.total_price},"${(!p.paid_by_uid || p.paid_by_uid === 'MESS_FUND') ? 'Mess Fund' : (nameByUid[p.paid_by_uid] || '')}"`)
           );
           const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `messmate_market_${state.monthKey}.csv`; a.click();
         } else if (action === 'export-payments-csv') {
