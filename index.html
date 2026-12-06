@@ -171,6 +171,43 @@
     #tour-spot {
       transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1), top 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .glass-card, .glass-elevated {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 28px rgba(0, 0, 0, 0.18);
+    }
+    .glass-nav {
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+    .topbar-scrolled {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32), inset 0 -1px 0 rgba(45, 212, 191, 0.18);
+    }
+    #app.app-has-topbar {
+      padding-top: calc(64px + env(safe-area-inset-top));
+    }
+    #chat-shell {
+      position: fixed;
+      top: calc(58px + env(safe-area-inset-top));
+      bottom: calc(66px + env(safe-area-inset-bottom));
+      left: 0;
+      right: 0;
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 10px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+    }
+    .lg-reveal-pending {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+    .lg-reveal-in {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body>
@@ -1057,6 +1094,7 @@
         if (state.loading) {
           document.getElementById('topbar-root').innerHTML = '';
           document.getElementById('bottomnav-root').innerHTML = '';
+          document.getElementById('app').classList.remove('app-has-topbar');
           document.getElementById('app').innerHTML = `
             <div class="min-h-[84vh] flex items-center justify-center">
               <div class="glass-elevated p-8 text-center max-w-[300px] w-full">
@@ -1077,6 +1115,7 @@
         if (state.entryStage === 'auth') {
           document.getElementById('topbar-root').innerHTML = '';
           document.getElementById('bottomnav-root').innerHTML = '';
+          document.getElementById('app').classList.remove('app-has-topbar');
           const googleSvg = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>`;
           const appleSvg = `<svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01ZM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25Z"/></svg>`;
 
@@ -1150,6 +1189,7 @@
         if (state.entryStage === 'profile') {
           document.getElementById('topbar-root').innerHTML = '';
           document.getElementById('bottomnav-root').innerHTML = '';
+          document.getElementById('app').classList.remove('app-has-topbar');
           const up = state.userProfile || {};
           document.getElementById('app').innerHTML = `
             <div class="min-h-[88vh] flex flex-col justify-center view-animate py-6">
@@ -1176,6 +1216,7 @@
         if (state.entryStage === 'workspace') {
           document.getElementById('topbar-root').innerHTML = '';
           document.getElementById('bottomnav-root').innerHTML = '';
+          document.getElementById('app').classList.remove('app-has-topbar');
           const up = state.userProfile || {};
           document.getElementById('app').innerHTML = `
             <div class="min-h-[88vh] flex flex-col justify-center view-animate py-6 space-y-3">
@@ -1216,8 +1257,9 @@
           reports: t.reports, ai: t.ai, settings: t.settings, profile: t.profile
         };
 
+        document.getElementById('app').classList.add('app-has-topbar');
         document.getElementById('topbar-root').innerHTML = `
-          <header class="sticky top-0 z-30 glass-nav !border-t-0 border-b border-slate-500/15">
+          <header id="fixed-topbar" class="fixed top-0 left-0 right-0 z-40 glass-nav !border-t-0 border-b border-slate-500/15" style="padding-top:env(safe-area-inset-top)">
             <div class="max-w-2xl mx-auto px-3 h-14 flex items-center justify-between">
               <div class="flex items-center gap-2">
                 ${!isTop ? `<button data-action="back" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>` : ''}
@@ -1449,9 +1491,9 @@
           const threadId = `${state.mess.id}_${isAdmin ? state.chatMemberUid : myUid}`;
           const threadMsgs = state.messages.filter(m => m.conversation_id === threadId);
           body += `
-            <div id="chat-shell" style="height:calc(100dvh - 156px);display:flex;flex-direction:column;gap:10px;">
+            <div id="chat-shell">
               ${isAdmin ? `<div class="glass-elevated p-2.5 flex gap-2 overflow-x-auto shrink-0">${state.members.filter(m => m.uid !== myUid).map(m => `<button data-action="select-chat" data-uid="${m.uid}" class="chip whitespace-nowrap ${state.chatMemberUid === m.uid ? 'chip-active' : ''}">${m.full_name}</button>`).join('')}</div>` : ''}
-              <div id="chat-scroll-box" class="flex-1 overflow-y-auto space-y-2 pr-1">
+              <div id="chat-scroll-box" class="flex-1 overflow-y-auto overscroll-contain space-y-2 pr-1">
                 ${threadMsgs.length ? threadMsgs.map(msg => {
                   const mine = msg.sender_uid === myUid;
                   const rad = mine ? '18px 18px 4px 18px' : '18px 18px 18px 4px';
@@ -1592,6 +1634,20 @@
           elFocus.focus();
           if (typeof activeSelStart === 'number' && elFocus.setSelectionRange) {
             try { elFocus.setSelectionRange(activeSelStart, activeSelStart); } catch (_) {}
+          }
+        }
+        
+        if (!silent && !prefs.reducedMotion && typeof lgScrollObserver !== 'undefined' && lgScrollObserver) {
+          const rootApp = document.getElementById('app');
+          if (rootApp) {
+            rootApp.querySelectorAll('.glass-card, .glass-elevated').forEach((el, i) => {
+              if (i < 4) return;
+              const r = el.getBoundingClientRect();
+              if (r.top > window.innerHeight * 0.92) {
+                el.classList.add('lg-reveal-pending');
+                lgScrollObserver.observe(el);
+              }
+            });
           }
         }
         } catch (err) {
@@ -2103,20 +2159,47 @@
           if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
             if (session?.user && (!state.authUser || state.authUser.id !== session.user.id || state.entryStage === 'auth')) {
               if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => {
+        const syncChatViewport = () => {
+          const vv = window.visualViewport;
           const shell = document.getElementById('chat-shell');
           const nav = document.getElementById('bottomnav-root');
-          const kbOpen = window.visualViewport.height < window.innerHeight * 0.78;
+          const topbar = document.getElementById('fixed-topbar');
+          const kbOpen = vv.height < window.innerHeight * 0.78;
           if (nav) nav.style.display = kbOpen ? 'none' : '';
+          if (topbar) topbar.style.transform = kbOpen && vv.offsetTop > 0 ? `translateY(${Math.round(vv.offsetTop)}px)` : '';
           if (shell) {
-            shell.style.height = kbOpen
-              ? `calc(${Math.round(window.visualViewport.height)}px - 86px)`
-              : 'calc(100dvh - 156px)';
+            if (kbOpen) {
+              shell.style.top = `${Math.round(vv.offsetTop + 56)}px`;
+              shell.style.bottom = 'auto';
+              shell.style.height = `${Math.max(180, Math.round(vv.height - 60))}px`;
+            } else {
+              shell.style.top = '';
+              shell.style.bottom = '';
+              shell.style.height = '';
+            }
             const box = document.getElementById('chat-scroll-box');
             if (box) box.scrollTop = box.scrollHeight;
           }
-        });
+        };
+        window.visualViewport.addEventListener('resize', syncChatViewport);
+        window.visualViewport.addEventListener('scroll', syncChatViewport);
       }
+
+      // Topbar glass depth on scroll + Liquid Glass scroll reveal
+      window.addEventListener('scroll', () => {
+        const topbar = document.getElementById('fixed-topbar');
+        if (topbar) topbar.classList.toggle('topbar-scrolled', window.scrollY > 6);
+      }, { passive: true });
+
+      const lgScrollObserver = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
+        entries.forEach(ent => {
+          if (ent.isIntersecting) {
+            ent.target.classList.remove('lg-reveal-pending');
+            ent.target.classList.add('lg-reveal-in');
+            lgScrollObserver.unobserve(ent.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -12px 0px' }) : null;
       function openMsgOptionsModal(msgId) {
         const msg = state.messages.find(m => m.id === msgId);
         if (!msg) return;
