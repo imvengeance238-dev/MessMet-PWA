@@ -144,6 +144,33 @@
     .no-reanimate .view-animate,
     .no-reanimate .view-animate > .glass-card,
     .no-reanimate .view-animate > .glass-elevated { animation: none !important; }
+
+    button, .btn, [data-action]:not(#tour-overlay):not(#modal-backdrop), .glass-card[onclick] {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .lg-pressing {
+      transform: scale(0.952) !important;
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.48), 0 8px 24px rgba(13, 148, 136, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+    }
+    .lg-pressing::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, 0.36), rgba(45, 212, 191, 0.16) 44%, transparent 74%);
+      animation: lgSheen 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes lgSheen {
+      0% { opacity: 0.95; transform: scale(0.75); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+    #tour-spot {
+      transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1), top 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body>
@@ -349,20 +376,39 @@
         document.getElementById('modal-backdrop').classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
       }
-      const TOUR_STEPS = [
-        { target: 'home-metrics', icon: 'bar-chart-2', en: [isAdminRole() ? '1. Admin Home (6 Boxes)' : '1. Member Home (4 Boxes)', isAdminRole() ? 'Members, Today/Month Meals, Meal Rate + Market, Other Expenses, Cash Paid, and Total Due.' : 'My Meals, Monthly Bill, Paid (Cash + Market Credit), and Remaining Balance.'], bn: [isAdminRole() ? '১. হোমপেজের ৬টি বক্স (Admin)' : '১. আপনার ৪টি বক্স (Member)', isAdminRole() ? 'মেম্বার, আজকের/মাসের মিল, মিল রেট ও বাজার, অন্যান্য খরচ, মোট জমা এবং মোট বকেয়া।' : 'আপনার নিজের মিল, মাসিক বিল, জমা (নগদ + বাজার ক্রেডিট) এবং বাকি/পাওনা।'] },
-        { target: 'tour-month', icon: 'calendar', en: ['2. Current Month Rule', 'Only the real-time current month can be edited. Past months are read-only archives and future months stay locked.'], bn: ['১. চলতি মাসের নিয়ম', 'শুধুমাত্র চলতি মাস এডিট করা যাবে। বিগত মাসগুলো শুধু রেকর্ড দেখার জন্য এবং ভবিষ্যতের মাস লক থাকবে।'] },
-        { target: 'nav-meals', icon: 'utensils', en: ['2. Meals & Off Requests', 'Breakfast = 0.5, Lunch = 1.0, Dinner = 0.5. Admin marks Present in one tap; members send Meal Off requests for approval.'], bn: ['২. প্রতিদিনের মিল ও রিকোয়েস্ট', 'সকাল ০.৫, দুপুর ১.০, রাত ০.৫ মিল। অ্যাডমিন এক ট্যাপে সবাইকে অন করবেন, মেম্বাররা মিল অফ রিকোয়েস্ট পাঠাতে পারবেন।'] },
-        { target: 'nav-market', icon: 'shopping-basket', en: ['3. Market & Auto Credit', 'Add Quick Total or Qty × Price. Every purchase automatically credits the payer inside Payments without double counting.'], bn: ['৩. বাজার ও অটো পেমেন্ট ক্রেডিট', 'Quick Total বা Qty × Price দিয়ে বাজার যোগ করুন। যে টাকা দেবে তার নামে Payments-এও অটো ক্রেডিট যোগ হবে।'] },
-        { target: 'qa-expenses', icon: 'receipt', en: ['4. Gas, Rent & Other Bills', 'Set monthly Gas (default ৳500), member Rent, and shared Wi-Fi or Utility bills from here.'], bn: ['৪. গ্যাস, ভাড়া ও অন্যান্য খরচ', 'এখান থেকে প্রতি মাসের গ্যাস বিল (ডিফল্ট ৳৫০০), রুম ভাড়া এবং বুয়া/ওয়াইফাই বিল সেট করতে পারবেন।'] },
-        { target: 'nav-bills', icon: 'wallet', en: ['5. Monthly Bills & Payments', 'See clear itemized Bills (Meals + Gas + Rent + Other − Credits) and close the month when everything is settled.'], bn: ['৫. মাসিক বিল ও পেমেন্ট', 'প্রতি মেম্বারের পরিষ্কার হিসাব দেখুন এবং মাস শেষে এখান থেকেই Close Month করে হিসাব লক করুন।'] },
-        { target: 'nav-chat', icon: 'message-circle', en: ['6. Private Chat', 'Message the current Mess Admin privately with live read receipts (✓✓).'], bn: ['৬. প্রাইভেট চ্যাট', 'বর্তমান মেস অ্যাডমিনের সাথে প্রাইভেট চ্যাট করুন—মেসেজ পড়া হলে সাথে সাথে ✓✓ দেখাবে।'] },
-        { target: 'tour-settings', icon: 'settings', en: ['7. Settings & Admin Handover', 'Switch language/theme, enable push alerts, or transfer Admin role safely to another member.'], bn: ['৭. সেটিংস ও অ্যাডমিন হ্যান্ডওভার', 'ভাষা/থিম বদলানো, নোটিফিকেশন চালু করা এবং অন্য মেম্বারকে Admin দায়িত্ব দেওয়ার অপশন এখানে পাবেন।'] }
-      ];
+      function getTourSteps() {
+        const metrics = isAdminRole() ? [
+          { target: 'metric-members', route: 'dashboard', icon: 'users', en: ['1. Total Members', 'Shows active mess members. Tap Members in shortcuts to add, approve, or view profiles.'], bn: ['১. মেম্বার (Members)', 'মেসে মোট কতজন অ্যাক্টিভ মেম্বার আছেন তা দেখায়। নতুন মেম্বার অ্যাপ্রুভ বা তালিকা দেখতে মেম্বার শর্টকাটে যান।'] },
+          { target: 'metric-today-meals', route: 'dashboard', icon: 'utensils', en: ['2. Today\'s Meals', 'Top figure is today\'s meals. Below it, ∑ shows the entire month\'s total weighted meals.'], bn: ['২. আজকের মিল', 'উপরের সংখ্যাটি আজকের মোট মিল। আর নিচে ∑ দিয়ে পুরো চলতি মাসের মোট ওয়েটেড মিল দেখা যায়।'] },
+          { target: 'metric-meal-rate', route: 'dashboard', icon: 'calculator', en: ['3. Meal Rate & Market', 'Shows Month-End while open (final rate appears after Close Month or Preview), plus total Market Expense.'], bn: ['৩. মিল রেট ও বাজার', 'মাস চলমান থাকলে Month-End দেখাবে (মাস শেষে বা প্রিভিউ করলে আসল রেট দেখাবে)।'] },
+          { target: 'metric-other-expenses', route: 'dashboard', icon: 'receipt', en: ['4. Other Expenses', 'Tracks non-market bills like Gas, Rent, Cook, and Wi-Fi.'], bn: ['৪. অন্যান্য খরচ', 'বাজার ছাড়া গ্যাস, রুম ভাড়া, বুয়া বা ওয়াইফাই বিলসহ সব অতিরিক্ত খরচ এখানে যোগ হয়।'] },
+          { target: 'metric-payments', route: 'dashboard', icon: 'wallet', en: ['5. Total Paid', 'All member cash deposits plus automatic Market Credits from own-pocket purchases.'], bn: ['৫. জমা (Payments)', 'মেম্বারদের নগদ জমা এবং নিজের পকেট থেকে করা বাজারের অটো ক্রেডিট মিলিয়ে মোট জমা।'] },
+          { target: 'metric-outstanding', route: 'dashboard', icon: 'alert-circle', en: ['6. Outstanding Balance', 'Total remaining mess dues (and pending Meal Off requests count if any).'], bn: ['৬. বকেয়া (Outstanding)', 'মেসের মোট বাকি পাওনা ও পেন্ডিং মিল অফ রিকোয়েস্ট থাকলে তা এখানে দেখায়।'] }
+        ] : [
+          { target: 'metric-my-meals', route: 'dashboard', icon: 'utensils', en: ['1. My Meals', 'Your total weighted meals this month (Breakfast 0.5, Lunch 1.0, Dinner 0.5).'], bn: ['১. আমার মিল', 'চলতি মাসে আপনার মোট খাওয়া মিল (সকাল ০.৫, দুপুর ১.০, রাত ০.৫)।'] },
+          { target: 'metric-my-bill', route: 'dashboard', icon: 'receipt', en: ['2. Monthly Bill', 'Your total bill combining Meal Cost + Gas + Rent + Other shared charges.'], bn: ['২. মাসিক বিল', 'আপনার মিল খরচ + গ্যাস + ভাড়া + অন্যান্য চার্জ মিলিয়ে মোট মাসিক বিল।'] },
+          { target: 'metric-my-payments', route: 'dashboard', icon: 'wallet', en: ['3. My Paid Amount', 'Your cash deposits plus any Market Credits from items you bought from your pocket.'], bn: ['৩. আমার জমা', 'আপনার নগদ জমা এবং নিজের পকেটের বাজারের অটো ক্রেডিটের মোট হিসাব।'] },
+          { target: 'metric-my-due', route: 'dashboard', icon: 'alert-circle', en: ['4. Remaining Balance', 'Total Bill minus Paid Amount — what you owe or will get refunded.'], bn: ['৪. বাকি / ফেরত', 'মোট বিল থেকে জমা বাদ দিলে আর কত টাকা দিতে হবে বা ফেরত পাবেন তা দেখায়।'] }
+        ];
+        const b = metrics.length;
+        return metrics.concat([
+          { target: 'tour-month', route: 'dashboard', icon: 'calendar', en: [(b+1) + '. Current Month Rule', 'Only the real-time current month can be edited. Past months are read-only archives and future months stay locked.'], bn: [(b+1) + '. চলতি মাসের নিয়ম', 'শুধুমাত্র চলতি মাস এডিট করা যাবে। বিগত মাসগুলো শুধু রেকর্ড দেখার জন্য এবং ভবিষ্যতের মাস লক থাকবে।'] },
+          { target: 'qa-expenses', route: 'dashboard', icon: 'receipt', en: [(b+2) + '. Gas, Rent & Other Bills', 'Set monthly Gas (default ৳500), member Rent, and shared Wi-Fi or Utility bills from here.'], bn: [(b+2) + '. গ্যাস, ভাড়া ও অন্যান্য খরচ', 'এখান থেকে প্রতি মাসের গ্যাস বিল (ডিফল্ট ৳৫০০), রুম ভাড়া এবং বুয়া/ওয়াইফাই বিল সেট করতে পারবেন।'] },
+          { target: 'nav-meals', route: 'meals', icon: 'utensils', en: [(b+3) + '. Meals & Off Requests', 'Breakfast = 0.5, Lunch = 1.0, Dinner = 0.5. Admin marks Present in one tap; members send Meal Off requests for approval.'], bn: [(b+3) + '. প্রতিদিনের মিল ও রিকোয়েস্ট', 'সকাল ০.৫, দুপুর ১.০, রাত ০.৫ মিল। অ্যাডমিন এক ট্যাপে সবাইকে অন করবেন, মেম্বাররা মিল অফ রিকোয়েস্ট পাঠাতে পারবেন।'] },
+          { target: 'nav-market', route: 'market', icon: 'shopping-basket', en: [(b+4) + '. Market & Auto Credit', 'Choose Mess Fund if bought from collected cash, or pick a Member name if paid from their own pocket (auto-credited in Payments).'], bn: [(b+4) + '. বাজার ও অটো পেমেন্ট ক্রেডিট', 'জমা ফান্ড থেকে বাজার করলে Mess Fund দিন, আর কেউ নিজের পকেট থেকে কিনলে তার নাম সিলেক্ট করুন (Payments-এ অটো ক্রেডিট হবে)।'] },
+          { target: 'nav-bills', route: 'bills', icon: 'wallet', en: [(b+5) + '. Monthly Bills & Close', 'See clear itemized Bills (Meals + Gas + Rent + Other − Credits) and close the month when everything is settled.'], bn: [(b+5) + '. মাসিক বিল ও মাস ক্লোজ', 'প্রতি মেম্বারের পরিষ্কার হিসাব দেখুন এবং মাস শেষে এখান থেকেই Close Month করে হিসাব লক করুন।'] },
+          { target: 'nav-chat', route: 'chat', icon: 'message-circle', en: [(b+6) + '. Private Chat', 'Message the current Mess Admin privately with live read receipts (✓✓). Long-press any message for Copy/Edit/Delete.'], bn: [(b+6) + '. প্রাইভেট চ্যাট', 'বর্তমান মেস অ্যাডমিনের সাথে প্রাইভেট চ্যাট করুন—মেসেজ পড়া হলে সাথে সাথে ✓✓ দেখাবে।'] },
+          { target: 'tour-settings', route: 'dashboard', icon: 'settings', en: [(b+7) + '. Settings & Admin Handover', 'Switch language/theme, enable push alerts, or transfer Admin role safely to another member.'], bn: [(b+7) + '. সেটিংস ও অ্যাডমিন হ্যান্ডওভার', 'ভাষা/থিম বদলানো, নোটিফিকেশন চালু করা এবং অন্য মেম্বারকে Admin দায়িত্ব দেওয়ার অপশন এখানে পাবেন।'] }
+        ]);
+      }
 
       function closeAppTour() {
-        const ov = document.getElementById('tour-overlay');
-        if (ov) ov.classList.add('hidden');
+        document.getElementById('tour-overlay')?.classList.add('hidden');
+        if (state.entryStage === 'app' && state.route !== 'dashboard') {
+          state.route = 'dashboard';
+          render(true);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       function openBanglaManual() {
@@ -394,21 +440,10 @@
 
       function isAdminRole() { return !!(state.authUser && state.mess && state.authUser.id === state.mess.current_admin_uid); }
 
-      function openAppTour(stepIdx) {
-        if (state.entryStage === 'app' && state.route !== 'dashboard') {
-          state.route = 'dashboard';
-          render(true);
-        }
-        state.tourStep = Math.max(0, Math.min(TOUR_STEPS.length - 1, stepIdx || 0));
-        const st = TOUR_STEPS[state.tourStep];
-        const [title, desc] = prefs.lang === 'bn' ? st.bn : st.en;
-        const isLast = state.tourStep === TOUR_STEPS.length - 1;
-        const ov = document.getElementById('tour-overlay');
+      function positionTourTarget(st) {
         const spot = document.getElementById('tour-spot');
         const card = document.getElementById('tour-card');
-        if (!ov || !spot || !card) return;
-        ov.classList.remove('hidden');
-
+        if (!spot || !card) return;
         const targetEl = document.querySelector(`[data-tour="${st.target}"]`);
         const rect = targetEl ? targetEl.getBoundingClientRect() : null;
         if (rect && rect.width > 0) {
@@ -418,19 +453,35 @@
           spot.style.top = (rect.top - pad) + 'px';
           spot.style.width = (rect.width + pad * 2) + 'px';
           spot.style.height = (rect.height + pad * 2) + 'px';
-          const placeAbove = rect.top > window.innerHeight * 0.55;
+          const placeAbove = rect.top > window.innerHeight * 0.52;
           if (placeAbove) {
             card.style.top = 'auto';
-            card.style.bottom = Math.max(18, window.innerHeight - rect.top + 18) + 'px';
+            card.style.bottom = Math.max(18, Math.min(window.innerHeight * 0.45, window.innerHeight - rect.top + 18)) + 'px';
           } else {
             card.style.bottom = 'auto';
-            card.style.top = Math.min(window.innerHeight - 210, rect.bottom + 18) + 'px';
+            card.style.top = Math.min(window.innerHeight - 220, rect.bottom + 18) + 'px';
           }
         } else {
           spot.style.display = 'none';
           card.style.top = '30%';
           card.style.bottom = 'auto';
         }
+      }
+
+      function openAppTour(stepIdx) {
+        const steps = getTourSteps();
+        state.tourStep = Math.max(0, Math.min(steps.length - 1, stepIdx || 0));
+        const st = steps[state.tourStep];
+        if (state.entryStage === 'app' && st.route && state.route !== st.route) {
+          state.route = st.route;
+          render(true);
+        }
+        const [title, desc] = prefs.lang === 'bn' ? st.bn : st.en;
+        const isLast = state.tourStep === steps.length - 1;
+        const ov = document.getElementById('tour-overlay');
+        const card = document.getElementById('tour-card');
+        if (!ov || !card) return;
+        ov.classList.remove('hidden');
 
         card.innerHTML = `
           <div class="flex items-center justify-between">
@@ -438,15 +489,25 @@
               <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background:var(--primary-soft);color:var(--primary)"><i data-lucide="${st.icon}" class="w-4 h-4"></i></div>
               <div class="font-bold text-sm">${title}</div>
             </div>
-            <span class="text-xs font-bold" style="color:var(--primary)">${state.tourStep + 1} / ${TOUR_STEPS.length}</span>
+            <span class="text-xs font-bold" style="color:var(--primary)">${state.tourStep + 1} / ${steps.length}</span>
           </div>
           <p class="text-xs leading-relaxed" style="color:var(--text-muted)">${desc}</p>
           <div class="flex gap-2 pt-1">
             <button data-action="tour-skip" class="px-3 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">${prefs.lang === 'bn' ? 'বাদ দিন' : 'Skip'}</button>
             ${state.tourStep > 0 ? `<button data-action="tour-prev" class="px-3 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">${prefs.lang === 'bn' ? 'পিছনে' : 'Back'}</button>` : ''}
             <button data-action="${isLast ? 'tour-skip' : 'tour-next'}" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">${isLast ? (prefs.lang === 'bn' ? 'বুঝেছি' : 'Get Started') : (prefs.lang === 'bn' ? 'পরবর্তী' : 'Next')}</button>
-          </div>`;
+          </div>
+        `;
         if (window.lucide) window.lucide.createIcons();
+
+        requestAnimationFrame(() => {
+          const targetEl = document.querySelector(`[data-tour="${st.target}"]`);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          positionTourTarget(st);
+          setTimeout(() => positionTourTarget(st), 240);
+        });
       }
       function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
       document.getElementById('modal-backdrop').addEventListener('click', (e) => {
@@ -1212,17 +1273,17 @@
             </div>
             <div data-tour="home-metrics" class="grid grid-cols-2 gap-3">
               ${isAdmin ? `
-                <div class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.totalMembers}</div><div class="text-2xl font-bold mt-1">${state.members.filter(m => m.status === 'ACTIVE').length}</div></div>
-                <div class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.todaysMeals}</div><div class="text-2xl font-bold mt-1">${summary.todayMeals}</div><div class="text-xs" style="color:var(--text-muted)">∑ ${summary.totalMeals}</div></div>
-                <div class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.mealRate}</div><div class="text-2xl font-bold mt-1">৳${summary.displayRate.toFixed(2)}</div></div>
-                <div class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.otherExpenses}</div><div class="text-2xl font-bold mt-1">৳${summary.totalOther.toFixed(2)}</div></div>
-                <div class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.paymentsLabel}</div><div class="text-2xl font-bold mt-1">৳${summary.totalPayments.toFixed(2)}</div></div>
-                <div class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.outstanding}</div><div class="text-2xl font-bold mt-1">৳${summary.totalDue.toFixed(2)}</div>${pendingReqs > 0 ? `<div class="text-xs text-amber-500">${pendingReqs} req</div>` : ''}</div>
+                <div data-tour="metric-members" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.totalMembers}</div><div class="text-2xl font-bold mt-1">${state.members.filter(m => m.status === 'ACTIVE').length}</div></div>
+                <div data-tour="metric-today-meals" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.todaysMeals}</div><div class="text-2xl font-bold mt-1">${summary.todayMeals}</div><div class="text-xs" style="color:var(--text-muted)">∑ ${summary.totalMeals}</div></div>
+                <div data-tour="metric-meal-rate" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.mealRate}</div><div class="text-2xl font-bold mt-1">৳${summary.displayRate.toFixed(2)}</div></div>
+                <div data-tour="metric-other-expenses" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.otherExpenses}</div><div class="text-2xl font-bold mt-1">৳${summary.totalOther.toFixed(2)}</div></div>
+                <div data-tour="metric-payments" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.paymentsLabel}</div><div class="text-2xl font-bold mt-1">৳${summary.totalPayments.toFixed(2)}</div></div>
+                <div data-tour="metric-outstanding" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.outstanding}</div><div class="text-2xl font-bold mt-1">৳${summary.totalDue.toFixed(2)}</div>${pendingReqs > 0 ? `<div class="text-xs text-amber-500">${pendingReqs} req</div>` : ''}</div>
               ` : `
-                <div class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.myMeals}</div><div class="text-2xl font-bold mt-1">${myBill.weightedMeals}</div></div>
-                <div class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.monthlyBill}</div><div class="text-2xl font-bold mt-1">৳${myBill.netPayable.toFixed(2)}</div></div>
-                <div class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.myPaid}</div><div class="text-2xl font-bold mt-1">৳${myBill.paidTotal.toFixed(2)}</div></div>
-                <div class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.remainingDue}</div><div class="text-2xl font-bold mt-1">৳${myBill.remaining.toFixed(2)}</div></div>
+                <div data-tour="metric-my-meals" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.myMeals}</div><div class="text-2xl font-bold mt-1">${myBill.weightedMeals}</div></div>
+                <div data-tour="metric-my-bill" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.monthlyBill}</div><div class="text-2xl font-bold mt-1">৳${myBill.netPayable.toFixed(2)}</div></div>
+                <div data-tour="metric-my-payments" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.myPaid}</div><div class="text-2xl font-bold mt-1">৳${myBill.paidTotal.toFixed(2)}</div></div>
+                <div data-tour="metric-my-due" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.remainingDue}</div><div class="text-2xl font-bold mt-1">৳${myBill.remaining.toFixed(2)}</div></div>
               `}
             </div>`;
         } else if (state.route === 'meals') {
@@ -2110,6 +2171,33 @@
       }
       bootstrapSession();
     })();
-  </script>
+  
+      // Global Liquid Glass Press Animation
+      (function initLiquidGlassPress() {
+        let activeEl = null;
+        const sel = 'button, .btn, [data-action]:not(#tour-overlay):not(#modal-backdrop), .glass-card[onclick]';
+        const clearPress = () => {
+          if (activeEl) {
+            activeEl.classList.remove('lg-pressing');
+            activeEl = null;
+          }
+        };
+        document.addEventListener('pointerdown', (e) => {
+          const target = e.target.closest(sel);
+          if (!target || target.disabled) return;
+          clearPress();
+          const rect = target.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            target.style.setProperty('--lx', ((e.clientX - rect.left) / rect.width * 100).toFixed(1) + '%');
+            target.style.setProperty('--ly', ((e.clientY - rect.top) / rect.height * 100).toFixed(1) + '%');
+          }
+          target.classList.add('lg-pressing');
+          activeEl = target;
+        }, { passive: true });
+        document.addEventListener('pointerup', clearPress, { passive: true });
+        document.addEventListener('pointercancel', clearPress, { passive: true });
+        window.addEventListener('scroll', clearPress, { passive: true });
+      })();
+    </script>
 </body>
 </html>
