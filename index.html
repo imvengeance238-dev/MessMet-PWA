@@ -74,7 +74,7 @@
       border-top-color: var(--glass-border-top);
       border-radius: 20px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 4px 18px rgba(0, 0, 0, 0.14);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, background 0.2s ease;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
     }
     .glass-elevated {
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), transparent 55%), var(--glass-elevated);
@@ -82,11 +82,24 @@
       border-top-color: var(--glass-border-top);
       border-radius: 20px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 26px rgba(0, 0, 0, 0.18);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, background 0.2s ease;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(45, 212, 191, 0.13), transparent 42%),
+        radial-gradient(circle at 85% 78%, rgba(14, 165, 233, 0.11), transparent 45%);
     }
     #modal-backdrop .glass-elevated, #tour-card {
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(10px) saturate(145%);
+      -webkit-backdrop-filter: blur(10px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top-color: rgba(255, 255, 255, 0.30);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 44px rgba(0, 0, 0, 0.42);
     }
     .glass-press:active { transform: scale(0.98); }
     .glass-nav {
@@ -209,8 +222,8 @@
       will-change: auto !important;
     }
     .lg-offscreen {
-      opacity: 0.72 !important;
-      transform: translate3d(0, 14px, 0) scale(0.968) !important;
+      opacity: 0.52 !important;
+      transform: translate3d(0, 26px, 0) scale(0.94) !important;
     }
   </style>
 </head>
@@ -1353,7 +1366,7 @@
                   <div class="text-center"><div class="font-bold text-sm">${state.selectedDate}</div><div class="text-[11px]" style="color:var(--text-muted)">0.5 / 1.0 / 0.5</div></div>
                   <button data-action="next-day" class="p-2 rounded-full"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
                 </div>
-                ${!canEditDate ? `<div class="text-center text-xs font-semibold text-amber-600 dark:text-amber-400">Past month records are read-only</div>` : (isAdmin ? `<button data-action="mark-all-present" class="w-full py-2.5 rounded-xl font-semibold text-sm text-white" style="background:var(--primary)">${t.markAllPresent}</button>` : `<button data-action="open-meal-req" class="w-full py-2.5 rounded-xl font-semibold text-sm glass-card">Request Meal Off</button>`)}
+                ${!canEditDate ? `<div class="text-center text-xs font-semibold text-amber-600 dark:text-amber-400">Past month records are read-only</div>` : (isAdmin ? `<div class="flex gap-2"><button data-action="mark-all-present" class="flex-1 py-2.5 rounded-xl font-semibold text-sm text-white" style="background:var(--primary)">${t.markAllPresent}</button><button data-action="copy-yesterday-meals" class="px-3.5 py-2.5 rounded-xl font-semibold text-xs glass-card">গতকাল কপি</button></div>` : `<button data-action="open-meal-req" class="w-full py-2.5 rounded-xl font-semibold text-sm glass-card">Request Meal Off</button>`)}
               </div>
               ${state.members.filter(m => m.status === 'ACTIVE').map(m => `
                 <div class="glass-card p-4">
@@ -1408,7 +1421,7 @@
                 <div><div style="color:var(--text-muted)">Market</div><div class="font-bold text-sm">৳${summary.totalMarket.toFixed(2)}</div></div>
                 <div class="text-right"><div style="color:var(--text-muted)">Paid</div><div class="font-bold text-sm">৳${summary.totalPayments.toFixed(2)}</div></div>
               </div>
-              ${isAdmin && isCurrentRealMonth() ? `<div class="flex gap-2 pt-1">${!isClosed ? `<button data-action="toggle-rate-preview" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-500/15">${state.previewMealRate ? 'Hide Rate' : 'Preview Rate'}</button>` : ''}<button data-action="toggle-close-month" class="flex-1 py-2 rounded-xl text-xs font-semibold" style="background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary)">${isClosed ? 'Reopen Month' : 'Close Month'}</button></div>` : ''}
+              ${isAdmin && isCurrentRealMonth() ? `<div class="flex gap-2 pt-1">${!isClosed ? `<button data-action="toggle-rate-preview" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-500/15">${state.previewMealRate ? 'Hide Rate' : 'Preview Rate'}</button>` : ''}<button data-action="toggle-close-month" class="flex-1 py-2 rounded-xl text-xs font-semibold" style="background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary)">${isClosed ? 'Reopen Month' : 'Close Month'}</button><button data-action="share-bills" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-card">শেয়ার</button></div>` : `<div class="mt-2"><button data-action="share-bills" class="w-full py-2 rounded-xl text-xs font-semibold glass-card">বিল শেয়ার করুন</button></div>`}
             </div>
             ${!showRateHeader ? `
               <div class="glass-card p-6 text-center space-y-1.5">
@@ -1753,6 +1766,43 @@
         else if (action === 'copy-code') {
           try { await navigator.clipboard.writeText(state.mess.invite_code); } catch (_) {}
           showToast('Invite code copied');
+        } else if (action === 'mk-quick-item') {
+          const inp = document.getElementById('mk-item');
+          if (inp) inp.value = el.dataset.item || '';
+        } else if (action === 'copy-yesterday-meals') {
+          if (!isCurrentMonthKey(state.monthKey)) { showToast('Only current month is editable'); return; }
+          const d = new Date(state.selectedDate + 'T00:00:00');
+          d.setDate(d.getDate() - 1);
+          const yIso = d.toISOString().slice(0, 10);
+          const prevRows = state.attendance.filter(a => a.date_iso === yIso);
+          if (!prevRows.length) { showToast('গতকালের কোনো মিল রেকর্ড পাওয়া যায়নি'); return; }
+          const payload = prevRows.map(a => ({
+            id: `${state.mess.id}_${a.member_uid}_${state.selectedDate}_${a.meal_period}`,
+            mess_id: state.mess.id,
+            member_uid: a.member_uid,
+            date_iso: state.selectedDate,
+            meal_period: a.meal_period,
+            status: a.status,
+            updated_by_uid: state.authUser.id
+          }));
+          const { error: cpErr } = await supabase.from('attendance').upsert(payload, { onConflict: 'id' });
+          if (cpErr) { showToast(cpErr.message || 'Copy failed'); return; }
+          await loadMessData(); render(); showToast(`গতকালের ${payload.length}টি মিল কপি হয়েছে`);
+        } else if (action === 'share-bills') {
+          const summary = computeMonthlySummary();
+          const lines = [
+            `MessMate AI — মাসিক বিল (${state.monthKey})`,
+            `মিল রেট: ${(summary.isClosed || state.previewMealRate) ? '৳' + summary.displayRate.toFixed(2) : 'Month-End'}`,
+            `মোট বাজার: ৳${summary.totalMarket.toFixed(2)} | অন্যান্য: ৳${summary.totalOther.toFixed(2)}`,
+            '--------------------',
+            ...summary.bills.map(b => `${b.memberName}: মিল ${b.weightedMeals} | বিল ৳${b.netPayable.toFixed(2)} | জমা ৳${b.paidTotal.toFixed(2)} | বাকি ৳${b.remaining.toFixed(2)}`)
+          ].join('\n');
+          if (navigator.share) {
+            try { await navigator.share({ title: `MessMate AI Bill (${state.monthKey})`, text: lines }); } catch (_) {}
+          } else {
+            await navigator.clipboard.writeText(lines);
+            showToast('বিল সামারি কপি হয়েছে');
+          }
         } else if (action === 'mark-all-present') {
           const rows = [];
           for (const m of state.members.filter(x => x.status === 'ACTIVE')) {
@@ -1810,7 +1860,7 @@
         } else if (action === 'open-add-market') {
           const todayIso = new Date().toISOString().slice(0, 10);
           const yestIso = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-          openModal(`<div class="font-bold mb-3">Add Market Purchase</div><input type="hidden" id="mk-mode-val" value="quick" /><div class="flex gap-2 mb-3"><button type="button" id="mk-tab-quick" data-action="mk-mode" data-mode="quick" class="chip chip-active flex-1">Quick Total</button><button type="button" id="mk-tab-detail" data-action="mk-mode" data-mode="detail" class="chip flex-1">Qty × Price</button></div><div class="space-y-2.5"><input id="mk-item" type="text" placeholder="What did you buy? * (e.g. সবজি, মাছ)" class="glass-input" /><div id="mk-quick-box"><input id="mk-total-direct" type="number" step="0.01" placeholder="Total Spent (৳) *" class="glass-input" /></div><div id="mk-detail-box" class="hidden space-y-2"><div class="flex gap-2"><input id="mk-qty" type="number" step="0.01" value="1" class="glass-input" /><input id="mk-unit" type="text" value="kg" class="glass-input" /></div><div class="flex gap-1.5 flex-wrap">${['kg','pcs','L','gm','pkt'].map(u => `<button type="button" data-action="set-mk-unit" data-unit="${u}" class="chip text-[11px]">${u}</button>`).join('')}</div><input id="mk-price" type="number" step="0.01" placeholder="Unit Price (৳) *" class="glass-input" /><div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold" style="background:var(--primary-soft)"><span>Total Market Cost</span><span id="mk-total-preview" style="color:var(--primary)">৳0.00</span></div></div><select id="mk-payer" class="glass-input"><option value="MESS_FUND">Mess Fund (জমা ফান্ড)</option>${state.members.map(m => `<option value="${m.uid}">${m.full_name} (Own Pocket)</option>`).join('')}</select><div class="flex gap-1.5"><button type="button" data-action="set-mk-date" data-date="${todayIso}" class="chip text-[11px]">Today</button><button type="button" data-action="set-mk-date" data-date="${yestIso}" class="chip text-[11px]">Yesterday</button></div><input id="mk-date" type="date" value="${todayIso}" class="glass-input" /><div class="flex gap-2 pt-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="save-market" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button></div></div>`);
+          openModal(`<div class="font-bold mb-3">Add Market Purchase</div><input type="hidden" id="mk-mode-val" value="quick" /><div class="flex gap-2 mb-3"><button type="button" id="mk-tab-quick" data-action="mk-mode" data-mode="quick" class="chip chip-active flex-1">Quick Total</button><button type="button" id="mk-tab-detail" data-action="mk-mode" data-mode="detail" class="chip flex-1">Qty × Price</button></div><div class="space-y-2.5"><input id="mk-item" type="text" placeholder="What did you buy? * (e.g. সবজি, মাছ)" class="glass-input" /><div class="flex flex-wrap gap-1.5 pb-0.5"><button type="button" data-action="mk-quick-item" data-item="চাল" class="chip shrink-0 whitespace-nowrap text-xs px-3 py-1">চাল</button><button type="button" data-action="mk-quick-item" data-item="ডাল" class="chip shrink-0 whitespace-nowrap text-xs px-3 py-1">ডাল</button><button type="button" data-action="mk-quick-item" data-item="মাছ" class="chip shrink-0 whitespace-nowrap text-xs px-3 py-1">মাছ</button><button type="button" data-action="mk-quick-item" data-item="সবজি" class="chip shrink-0 whitespace-nowrap text-xs px-3 py-1">সবজি</button><button type="button" data-action="mk-quick-item" data-item="তেল" class="chip shrink-0 whitespace-nowrap text-xs px-3 py-1">তেল</button><button type="button" data-action="mk-quick-item" data-item="ডিম" class="chip shrink-0 whitespace-nowrap text-xs px-3 py-1">ডিম</button><button type="button" data-action="mk-quick-item" data-item="পেঁয়াজ" class="chip shrink-0 whitespace-nowrap text-xs px-3 py-1">পেঁয়াজ</button><button type="button" data-action="mk-quick-item" data-item="মুরগি" class="chip shrink-0 whitespace-nowrap text-xs px-3 py-1">মুরগি</button></div><div id="mk-quick-box"><input id="mk-total-direct" type="number" step="0.01" placeholder="Total Spent (৳) *" class="glass-input" /></div><div id="mk-detail-box" class="hidden space-y-2"><div class="flex gap-2"><input id="mk-qty" type="number" step="0.01" value="1" class="glass-input" /><input id="mk-unit" type="text" value="kg" class="glass-input" /></div><div class="flex gap-1.5 flex-wrap">${['kg','pcs','L','gm','pkt'].map(u => `<button type="button" data-action="set-mk-unit" data-unit="${u}" class="chip text-[11px]">${u}</button>`).join('')}</div><input id="mk-price" type="number" step="0.01" placeholder="Unit Price (৳) *" class="glass-input" /><div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold" style="background:var(--primary-soft)"><span>Total Market Cost</span><span id="mk-total-preview" style="color:var(--primary)">৳0.00</span></div></div><select id="mk-payer" class="glass-input"><option value="MESS_FUND">Mess Fund (জমা ফান্ড)</option>${state.members.map(m => `<option value="${m.uid}">${m.full_name} (Own Pocket)</option>`).join('')}</select><div class="flex gap-1.5"><button type="button" data-action="set-mk-date" data-date="${todayIso}" class="chip text-[11px]">Today</button><button type="button" data-action="set-mk-date" data-date="${yestIso}" class="chip text-[11px]">Yesterday</button></div><input id="mk-date" type="date" value="${todayIso}" class="glass-input" /><div class="flex gap-2 pt-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="save-market" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Save</button></div></div>`);
         } else if (action === 'save-market') {
           const item = document.getElementById('mk-item').value.trim();
           const isQuick = document.getElementById('mk-mode-val')?.value === 'quick';
@@ -2201,7 +2251,7 @@
             ent.target.classList.add('lg-offscreen');
           }
         });
-      }, { threshold: 0.08 }) : null;
+      }, { threshold: 0.16, rootMargin: '-24px 0px -24px 0px' }) : null;
 
       function updateScrollEffects() {
         const topbar = document.getElementById('fixed-topbar');
