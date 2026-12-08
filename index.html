@@ -245,7 +245,7 @@
   </main>
   <div id="bottomnav-root"></div>
 
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full text-xs font-semibold" style="background:rgba(14,30,38,0.72);backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);border:1px solid rgba(45,212,191,0.45);border-top-color:rgba(255,255,255,0.34);color:#F0FDFA;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 32px rgba(0,0,0,0.42);"></div>
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full text-xs font-semibold" style="background:rgba(14,30,38,0.52);backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);border:1px solid rgba(45,212,191,0.45);border-top-color:rgba(255,255,255,0.34);color:#F0FDFA;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 32px rgba(0,0,0,0.42);"></div>
 
     <div id="tour-overlay" class="fixed inset-0 z-50 hidden">
     <div id="tour-spot" style="position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(5,10,18,0.74),0 0 0 3px var(--primary),0 0 22px rgba(45,212,191,0.45);transition:all 0.28s cubic-bezier(0.22,1,0.36,1);pointer-events:none;"></div>
@@ -380,7 +380,7 @@
         entryStage: 'auth', // 'auth' | 'profile' | 'workspace' | 'app'
         authMode: 'login',
         busy: false,
-        route: 'dashboard',
+        route: (localStorage.getItem('mm_last_route') || 'dashboard'),
         history: [],
         monthKey: currentMonth,
         selectedDate: todayIso,
@@ -1633,7 +1633,7 @@
           ['chat', 'messages-square', t.chat]
         ];
         document.getElementById('bottomnav-root').innerHTML = `
-          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(14,28,36,0.58);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,0.16);border-top-color:rgba(255,255,255,0.32);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 34px rgba(0,0,0,0.42);">
+          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(14,28,36,0.34);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,0.16);border-top-color:rgba(255,255,255,0.32);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 34px rgba(0,0,0,0.42);">
             <div class="px-2 py-1.5 flex justify-around items-center gap-1">
               ${navItems.map(([id, icon, lbl]) => {
                 const active = state.route === id;
@@ -2348,6 +2348,49 @@
         document.addEventListener('pointerup', clearPress, { passive: true });
         document.addEventListener('pointercancel', clearPress, { passive: true });
         window.addEventListener('scroll', clearPress, { passive: true });
+      })();
+    
+      // Interactive drag-to-slide across floating bottom nav tabs
+      (function initFloatingNavDrag() {
+        let dragging = false, startX = 0, moved = false;
+        document.addEventListener('pointerdown', (e) => {
+          const nav = e.target.closest('#floating-bottom-nav');
+          if (!nav) return;
+          dragging = true; moved = false; startX = e.clientX;
+        }, { passive: true });
+        document.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          if (Math.abs(e.clientX - startX) > 10) moved = true;
+          if (!moved) return;
+          const nav = document.getElementById('floating-bottom-nav');
+          if (!nav) return;
+          const btns = Array.from(nav.querySelectorAll('button[data-route]'));
+          const r = nav.getBoundingClientRect();
+          const idx = Math.max(0, Math.min(btns.length - 1, Math.floor((e.clientX - r.left) / (r.width / btns.length))));
+          btns.forEach((b, i) => {
+            b.style.background = i === idx ? 'rgba(45,212,191,0.24)' : 'transparent';
+            b.style.color = i === idx ? 'var(--primary)' : 'var(--text-muted)';
+          });
+        }, { passive: true });
+        document.addEventListener('pointerup', (e) => {
+          if (!dragging) return;
+          const wasMoved = moved;
+          dragging = false; moved = false;
+          if (!wasMoved) return;
+          const nav = document.getElementById('floating-bottom-nav');
+          if (!nav) return;
+          const btns = Array.from(nav.querySelectorAll('button[data-route]'));
+          const r = nav.getBoundingClientRect();
+          const idx = Math.max(0, Math.min(btns.length - 1, Math.floor((e.clientX - r.left) / (r.width / btns.length))));
+          const targetRoute = btns[idx]?.dataset?.route;
+          if (targetRoute && targetRoute !== state.route) {
+            state.route = targetRoute;
+            try { localStorage.setItem('mm_last_route', state.route); } catch (_) {}
+            render();
+          } else {
+            render(true);
+          }
+        }, { passive: true });
       })();
     </script>
 </body>
