@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>MessMate AI</title>
+  <title>MessMate</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MessMate AI" />
+  <meta name="apple-mobile-web-app-title" content="MessMate" />
   <meta name="theme-color" content="#0F766E" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -74,7 +74,7 @@
       border-top-color: var(--glass-border-top);
       border-radius: 20px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 4px 18px rgba(0, 0, 0, 0.14);
-      transition: transform 0.66s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.60s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.66s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
     }
     .glass-elevated {
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), transparent 55%), var(--glass-elevated);
@@ -82,7 +82,7 @@
       border-top-color: var(--glass-border-top);
       border-radius: 20px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 26px rgba(0, 0, 0, 0.18);
-      transition: transform 0.66s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.60s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.66s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
     }
     body::before {
       content: '';
@@ -95,14 +95,16 @@
         radial-gradient(circle at 85% 78%, rgba(14, 165, 233, 0.11), transparent 45%);
     }
     #modal-backdrop .glass-elevated, #tour-card {
-      backdrop-filter: blur(10px) saturate(145%);
-      -webkit-backdrop-filter: blur(10px) saturate(145%);
+      
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-top-color: rgba(255, 255, 255, 0.30);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 44px rgba(0, 0, 0, 0.42);
     }
     .glass-press:active { transform: scale(0.98); }
     .glass-nav {
+      background: rgba(10, 22, 28, 0.34);
+      backdrop-filter: blur(4px) saturate(135%);
+      -webkit-backdrop-filter: blur(4px) saturate(135%);
       background: var(--nav-bg);
       backdrop-filter: blur(24px) saturate(170%);
       -webkit-backdrop-filter: blur(24px) saturate(170%);
@@ -188,8 +190,10 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 28px rgba(0, 0, 0, 0.18);
     }
     .glass-nav {
-      backdrop-filter: blur(22px) saturate(155%);
-      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      background: rgba(10, 22, 28, 0.34);
+      backdrop-filter: blur(4px) saturate(135%);
+      -webkit-backdrop-filter: blur(4px) saturate(135%);
+      
       transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
     }
     .topbar-scrolled {
@@ -222,8 +226,8 @@
       will-change: auto !important;
     }
     .lg-offscreen {
-      opacity: 0.48 !important;
-      transform: translate3d(0, 28px, 0) scale(0.935) !important;
+      opacity: 0.34 !important;
+      transform: translate3d(0, 38px, 0) scale(0.90) !important;
     }
 
     #ptr-fx {
@@ -311,7 +315,7 @@
         <div class="splash-badge" style="width:60px;height:60px;margin:0 auto 16px;border-radius:18px;background:var(--primary-soft);border:1px solid var(--glass-border-top);display:flex;align-items:center;justify-content:center;">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
         </div>
-        <div style="font-size:21px;font-weight:700;letter-spacing:-0.02em;color:var(--text-primary);">MessMate AI</div>
+        <div style="font-size:21px;font-weight:700;letter-spacing:-0.02em;color:var(--text-primary);">MessMate</div>
         <div style="font-size:12px;margin-top:4px;color:var(--text-muted);">Syncing workspace...</div>
         <div style="margin-top:18px;height:4px;border-radius:999px;background:var(--divider);overflow:hidden;">
           <div class="splash-bar" style="width:45%;height:100%;border-radius:999px;background:var(--primary);"></div>
@@ -321,7 +325,7 @@
   </main>
   <div id="bottomnav-root"></div>
 
-  <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full text-xs font-semibold max-w-[90vw] text-center" style="bottom:calc(92px + env(safe-area-inset-bottom));background:rgba(14,30,38,0.80);backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);border:1px solid rgba(45,212,191,0.45);border-top-color:rgba(255,255,255,0.34);color:#F0FDFA;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 32px rgba(0,0,0,0.42);"></div>
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full text-xs font-semibold max-w-[90vw] text-center" style="bottom:calc(92px + env(safe-area-inset-bottom));background:rgba(14,30,38,0.44);backdrop-filter:blur(4px) saturate(135%);-webkit-backdrop-filter:blur(4px) saturate(135%);border:1px solid rgba(45,212,191,0.45);border-top-color:rgba(255,255,255,0.34);color:#F0FDFA;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 32px rgba(0,0,0,0.42);"></div>
 
     <div id="tour-overlay" class="fixed inset-0 z-50 hidden">
     <div id="tour-spot" style="position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(5,10,18,0.74),0 0 0 3px var(--primary),0 0 22px rgba(45,212,191,0.45);transition:all 0.28s cubic-bezier(0.22,1,0.36,1);pointer-events:none;"></div>
@@ -401,7 +405,7 @@
 
       const STRINGS = {
         en: {
-          appName: 'MessMate AI',
+          appName: 'MessMate',
           home: 'Home', meals: 'Meals', market: 'Market', bills: 'Bills', chat: 'Chat',
           members: 'Members', expenses: 'Expenses', payments: 'Payments', reports: 'Reports', ai: 'Bangla AI (Beta)',
           settings: 'Settings', profile: 'My Profile',
@@ -419,7 +423,7 @@
           signOut: 'Sign Out', synced: 'Live'
         },
         bn: {
-          appName: 'MessMate AI',
+          appName: 'MessMate',
           home: 'হোম', meals: 'মিল', market: 'বাজার', bills: 'বিল', chat: 'মেসেজ',
           members: 'মেম্বার', expenses: 'খরচ ও ভাড়া', payments: 'জমা', reports: 'রিপোর্ট', ai: 'বাংলা AI (বেটা)',
           settings: 'সেটিংস', profile: 'আমার প্রোফাইল',
@@ -544,7 +548,7 @@
 
       function openBanglaManual() {
         openModal(`
-          <div class="font-bold text-base mb-2">MessMate AI — বাংলা গাইড</div>
+          <div class="font-bold text-base mb-2">MessMate — বাংলা গাইড</div>
           <div class="text-xs space-y-2.5 leading-relaxed max-h-80 overflow-y-auto pr-1" style="color:var(--text-muted)">
             <p><b style="color:var(--primary)">১. শুরু করা (লগইন ও মেস সেটআপ):</b> লগইন পেজ থেকে ইমেইল বা Google দিয়ে ঢুকে প্রোফাইল সেভ করুন। ম্যানেজার হলে <b>Create Mess</b> দিয়ে ৬ অক্ষরের Invite Code নেবেন; মেম্বার হলে <b>Join Mess</b>-এ কোড দিয়ে ঢুকবেন।</p>
             <p><b style="color:var(--primary)">২. প্রতিদিনের মিল (নিচের 'মিল' ট্যাব):</b> সকাল ০.৫, দুপুর ১.০, রাত ০.৫। Admin <b>Mark All Present</b>-এ সবার মিল অন করবেন; মেম্বার মিল বন্ধ করতে <b>Request Meal Off</b> পাঠাবেন ও Admin <b>Requests</b>-এ Approve করবেন।</p>
@@ -560,7 +564,7 @@
         if (prefs.hasSeenManual) return;
         prefs.hasSeenManual = true; savePrefs();
         openModal(`
-          <div class="font-bold text-base mb-1.5">MessMate AI ব্যবহারবিধি</div>
+          <div class="font-bold text-base mb-1.5">MessMate ব্যবহারবিধি</div>
           <p class="text-xs mb-4" style="color:var(--text-muted)">শুরু করার আগে ১ মিনিটে জেনে নিতে চান অ্যাপটি কীভাবে কাজ করে?</p>
           <div class="flex gap-2">
             <button data-action="close-modal" class="flex-1 py-2.5 rounded-xl bg-slate-500/15 text-xs font-semibold">Skip</button>
@@ -1710,7 +1714,7 @@
           ['chat', 'messages-square', t.chat]
         ];
         document.getElementById('bottomnav-root').innerHTML = `
-          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(14,28,36,0.34);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,0.16);border-top-color:rgba(255,255,255,0.32);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 34px rgba(0,0,0,0.42);">
+          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(14,28,36,0.30);backdrop-filter:blur(4px) saturate(135%);-webkit-backdrop-filter:blur(4px) saturate(135%);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,0.16);border-top-color:rgba(255,255,255,0.32);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 34px rgba(0,0,0,0.42);">
             <div class="px-2 py-1.5 flex justify-around items-center gap-1">
               ${navItems.map(([id, icon, lbl]) => {
                 const active = state.route === id;
@@ -1869,14 +1873,14 @@
         } else if (action === 'share-bills') {
           const summary = computeMonthlySummary();
           const lines = [
-            `MessMate AI — মাসিক বিল (${state.monthKey})`,
+            `MessMate — মাসিক বিল (${state.monthKey})`,
             `মিল রেট: ${(summary.isClosed || state.previewMealRate) ? '৳' + summary.displayRate.toFixed(2) : 'Month-End'}`,
             `মোট বাজার: ৳${summary.totalMarket.toFixed(2)} | অন্যান্য: ৳${summary.totalOther.toFixed(2)}`,
             '--------------------',
             ...summary.bills.map(b => `${b.memberName}: মিল ${b.weightedMeals} | বিল ৳${b.netPayable.toFixed(2)} | জমা ৳${b.paidTotal.toFixed(2)} | বাকি ৳${b.remaining.toFixed(2)}`)
           ].join('\n');
           if (navigator.share) {
-            try { await navigator.share({ title: `MessMate AI Bill (${state.monthKey})`, text: lines }); } catch (_) {}
+            try { await navigator.share({ title: `MessMate Bill (${state.monthKey})`, text: lines }); } catch (_) {}
           } else {
             await navigator.clipboard.writeText(lines);
             showToast('বিল সামারি কপি হয়েছে');
@@ -2569,6 +2573,33 @@
           }
           lastDy = 0;
         }, { passive: true });
+      })();
+    
+      // Show clean "What's New" card once when a new Web version loads
+      (function checkWebChangelog() {
+        const WEB_VER = '2.0.8';
+        try {
+          const prev = localStorage.getItem('mm_web_ver');
+          if (prev && prev !== WEB_VER) {
+            localStorage.setItem('mm_web_ver', WEB_VER);
+            setTimeout(() => {
+              if (typeof openModal === 'function') {
+                openModal(`
+                  <div class="font-bold text-base mb-1">নতুন আপডেট (v${WEB_VER})</div>
+                  <div class="text-xs mb-3" style="color:var(--text-muted)">এই আপডেটে নতুন যা যুক্ত হয়েছে:</div>
+                  <div class="p-3 rounded-2xl text-xs space-y-1.5 mb-3" style="background:rgba(45,212,191,0.10);border:1px solid rgba(45,212,191,0.28)">
+                    <div>• ক্লিয়ার ট্রান্সপারেন্ট Liquid Glass UI (ঘোলা ব্লার মুক্ত)</div>
+                    <div>• আরও স্মুথ ০.৭২s কার্ড স্ক্রল অ্যানিমেশন ও রাবারি বাউন্স</div>
+                    <div>• ৪টি কাস্টম Pull-to-Refresh থিম ও স্লাইড ফ্লোটিং বার</div>
+                  </div>
+                  <button data-action="close-modal" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">বুঝেছি</button>
+                `);
+              }
+            }, 900);
+          } else if (!prev) {
+            localStorage.setItem('mm_web_ver', WEB_VER);
+          }
+        } catch (_) {}
       })();
     </script>
 </body>
