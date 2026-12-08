@@ -42,12 +42,12 @@
       --nav-bg: rgba(255, 255, 255, 0.88);
     }
     html.dark {
-      --bg-top: #0B0E14;
-      --bg-bottom: #131822;
-      --glass-surface: rgba(25, 32, 43, 0.72);
-      --glass-elevated: rgba(32, 41, 56, 0.88);
-      --glass-border-top: rgba(255, 255, 255, 0.18);
-      --glass-border-bottom: rgba(148, 163, 184, 0.10);
+      --bg-top: #04131E;
+      --bg-bottom: #0B162C;
+      --glass-surface: rgba(255, 255, 255, 0.05);
+      --glass-elevated: rgba(12, 32, 44, 0.44);
+      --glass-border-top: rgba(255, 255, 255, 0.36);
+      --glass-border-bottom: rgba(255, 255, 255, 0.14);
       --text-primary: #F8FAFC;
       --text-muted: #94A3B8;
       --primary: #2DD4BF;
@@ -60,7 +60,8 @@
     html, body, button, a, input, select, textarea { touch-action: manipulation; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background: linear-gradient(135deg, var(--bg-top) 0%, #082834 48%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
       color: var(--text-primary);
       min-height: 100vh;
       margin: 0;
@@ -69,38 +70,22 @@
       -webkit-tap-highlight-color: transparent;
     }
     .glass-card {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.055), transparent 52%), var(--glass-surface);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(45, 212, 191, 0.05) 100%), var(--glass-surface);
       border: 1px solid var(--glass-border-bottom);
       border-top-color: var(--glass-border-top);
-      border-radius: 20px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 4px 18px rgba(0, 0, 0, 0.14);
-      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.66s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      border-left-color: rgba(255, 255, 255, 0.24);
+      border-radius: 22px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 28px rgba(2, 8, 23, 0.24);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.60s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, background 0.25s ease;
     }
     .glass-elevated {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), transparent 55%), var(--glass-elevated);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 65%), var(--glass-elevated);
       border: 1px solid var(--glass-border-bottom);
-      border-top-color: var(--glass-border-top);
-      border-radius: 20px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 26px rgba(0, 0, 0, 0.18);
-      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.66s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      border-top-color: rgba(255, 255, 255, 0.40);
+      border-radius: 22px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 14px 36px rgba(2, 8, 23, 0.32);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.60s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
     }
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: -1;
-      background:
-        radial-gradient(circle at 18% 15%, rgba(45, 212, 191, 0.13), transparent 42%),
-        radial-gradient(circle at 85% 78%, rgba(14, 165, 233, 0.11), transparent 45%);
-    }
-    #modal-backdrop .glass-elevated, #tour-card {
-      
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-top-color: rgba(255, 255, 255, 0.30);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 44px rgba(0, 0, 0, 0.42);
-    }
-    .glass-press:active { transform: scale(0.98); }
     .glass-nav {
       background: rgba(10, 22, 28, 0.34);
       backdrop-filter: blur(4px) saturate(135%);
@@ -226,8 +211,8 @@
       will-change: auto !important;
     }
     .lg-offscreen {
-      opacity: 0.34 !important;
-      transform: translate3d(0, 38px, 0) scale(0.90) !important;
+      opacity: 0.30 !important;
+      transform: translate3d(0, 34px, 0) scale(0.92) !important;
     }
 
     #ptr-fx {
@@ -2349,7 +2334,7 @@
             ent.target.classList.add('lg-offscreen');
           }
         });
-      }, { threshold: 0.16, rootMargin: '-24px 0px -24px 0px' }) : null;
+      }, { threshold: 0.14 }) : null;
 
       function updateScrollEffects() {
         const topbar = document.getElementById('fixed-topbar');
