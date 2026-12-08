@@ -65,7 +65,7 @@
       min-height: 100vh;
       margin: 0;
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+      padding-bottom: calc(98px + env(safe-area-inset-bottom));
       -webkit-tap-highlight-color: transparent;
     }
     .glass-card {
@@ -74,7 +74,7 @@
       border-top-color: var(--glass-border-top);
       border-radius: 20px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 4px 18px rgba(0, 0, 0, 0.14);
-      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      transition: transform 0.66s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.60s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
     }
     .glass-elevated {
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), transparent 55%), var(--glass-elevated);
@@ -82,7 +82,7 @@
       border-top-color: var(--glass-border-top);
       border-radius: 20px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 26px rgba(0, 0, 0, 0.18);
-      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      transition: transform 0.66s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.60s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
     }
     body::before {
       content: '';
@@ -201,7 +201,7 @@
     #chat-shell {
       position: fixed;
       top: calc(58px + env(safe-area-inset-top));
-      bottom: calc(66px + env(safe-area-inset-bottom));
+      bottom: calc(86px + env(safe-area-inset-bottom));
       left: 0;
       right: 0;
       max-width: 42rem;
@@ -222,8 +222,8 @@
       will-change: auto !important;
     }
     .lg-offscreen {
-      opacity: 0.52 !important;
-      transform: translate3d(0, 26px, 0) scale(0.94) !important;
+      opacity: 0.48 !important;
+      transform: translate3d(0, 28px, 0) scale(0.935) !important;
     }
   </style>
 </head>
@@ -245,7 +245,7 @@
   </main>
   <div id="bottomnav-root"></div>
 
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full text-xs font-semibold shadow-xl bg-slate-900 text-white dark:bg-teal-400 dark:text-slate-950"></div>
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full text-xs font-semibold" style="background:rgba(14,30,38,0.72);backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);border:1px solid rgba(45,212,191,0.45);border-top-color:rgba(255,255,255,0.34);color:#F0FDFA;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 32px rgba(0,0,0,0.42);"></div>
 
     <div id="tour-overlay" class="fixed inset-0 z-50 hidden">
     <div id="tour-spot" style="position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(5,10,18,0.74),0 0 0 3px var(--primary),0 0 22px rgba(45,212,191,0.45);transition:all 0.28s cubic-bezier(0.22,1,0.36,1);pointer-events:none;"></div>
@@ -1633,14 +1633,15 @@
           ['chat', 'messages-square', t.chat]
         ];
         document.getElementById('bottomnav-root').innerHTML = `
-          <nav class="fixed bottom-0 left-0 right-0 z-30 glass-nav">
-            <div class="max-w-2xl mx-auto px-2 py-2 flex justify-around">
+          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(14,28,36,0.58);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,0.16);border-top-color:rgba(255,255,255,0.32);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 34px rgba(0,0,0,0.42);">
+            <div class="px-2 py-1.5 flex justify-around items-center gap-1">
               ${navItems.map(([id, icon, lbl]) => {
+                const active = state.route === id;
                 const badge = id === 'chat' ? state.unreadChatCount : (id === 'meals' && isAdmin ? state.mealRequests.filter(r => r.status === 'PENDING').length : 0);
                 return `
-                <button data-tour="nav-${id}" data-action="nav" data-route="${id}" class="relative flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-semibold" style="color:${state.route === id ? 'var(--primary)' : 'var(--text-muted)'}">
+                <button data-tour="nav-${id}" data-action="nav" data-route="${id}" class="relative flex-1 flex flex-col items-center py-1.5 px-1 rounded-2xl text-[11px] font-semibold" style="color:${active ? 'var(--primary)' : 'var(--text-muted)'};background:${active ? 'rgba(45,212,191,0.16)' : 'transparent'};border:${active ? '1px solid rgba(45,212,191,0.34)' : '1px solid transparent'}">
                   <i data-lucide="${icon}" class="w-5 h-5 mb-0.5"></i><span>${lbl}</span>
-                  ${badge > 0 ? `<span class="absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center text-white" style="background:#ef4444">${badge}</span>` : ''}
+                  ${badge > 0 ? `<span class="absolute top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center text-white" style="background:#ef4444">${badge}</span>` : ''}
                 </button>`;
               }).join('')}
             </div>
@@ -2192,7 +2193,7 @@
       });
 
       if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => { if (reg && reg.update) reg.update(); }).catch(() => {});
       }
       if (window.supabase) {
         supabase = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
@@ -2261,6 +2262,8 @@
         const rootApp = document.getElementById('app');
         if (!rootApp) return;
         rootApp.querySelectorAll('.glass-card, .glass-elevated').forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (r.top > window.innerHeight * 0.92) el.classList.add('lg-offscreen');
           lgScrollObserver.observe(el);
         });
       }
