@@ -228,31 +228,77 @@
 
     #ptr-fx {
       position: fixed;
-      top: calc(56px + env(safe-area-inset-top));
-      left: 0;
-      right: 0;
-      z-index: 42;
+      inset: 0;
+      z-index: 45;
       pointer-events: none;
+      overflow: hidden;
     }
-    .ptr-shimmer-bar {
-      height: 54px;
-      background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.22) 48%, rgba(45,212,191,0.28) 54%, transparent 80%);
-      transform: translateX(-100%);
-      animation: ptrShimmerMove 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .ptr-full-shimmer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(170deg, transparent 15%, rgba(255,255,255,0.18) 42%, rgba(45,212,191,0.24) 52%, transparent 78%);
+      transform: translateY(-100%);
+      animation: ptrDownSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes ptrShimmerMove {
-      to { transform: translateX(100%); }
+    @keyframes ptrDownSweep {
+      to { transform: translateY(115%); }
     }
-    .ptr-aurora-line {
-      height: 3px;
-      background: linear-gradient(90deg, transparent, #2DD4BF, #FFFFFF, #2DD4BF, transparent);
-      transform: translateX(-100%);
-      animation: ptrShimmerMove 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .ptr-drop-fall {
+      position: fixed;
+      left: 50%;
+      top: calc(56px + env(safe-area-inset-top));
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.85), rgba(45,212,191,0.75));
+      animation: ptrDropFall 0.44s cubic-bezier(0.5, 0, 0.75, 0) forwards;
     }
-    .ptr-drop-svg {
-      display: block;
-      margin: 0 auto;
-      transition: transform 0.12s linear, opacity 0.24s ease;
+    @keyframes ptrDropFall {
+      to { top: 46vh; opacity: 0.9; transform: rotate(-45deg) scale(1.1); }
+    }
+    .ptr-center-splash {
+      position: fixed;
+      left: 50%;
+      top: 46vh;
+      width: 40px;
+      height: 40px;
+      margin: -20px 0 0 -20px;
+      border-radius: 50%;
+      border: 3px solid rgba(45, 212, 191, 0.85);
+      box-shadow: 0 0 28px rgba(45, 212, 191, 0.45);
+      animation: ptrSplashExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes ptrSplashExpand {
+      0% { transform: scale(0.4); opacity: 0.95; }
+      100% { transform: scale(14); opacity: 0; }
+    }
+    .ptr-perimeter-box {
+      position: fixed;
+      inset: 3px;
+      border-radius: 22px;
+      border: 2.5px solid rgba(45, 212, 191, 0.85);
+      box-shadow: inset 0 0 24px rgba(45, 212, 191, 0.22), 0 0 24px rgba(45, 212, 191, 0.4);
+      animation: ptrPerimeterPulse 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes ptrPerimeterPulse {
+      0% { opacity: 0.35; }
+      45% { opacity: 1; border-color: #ffffff; }
+      100% { opacity: 0; }
+    }
+    .ptr-rubber-bounce {
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+      transform: translate3d(0, 0, 0) scaleY(1) !important;
+    }
+    @keyframes headerMorphPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(45,212,191,0.45); }
+      50% { transform: scale(1.08); box-shadow: 0 0 18px 2px rgba(45,212,191,0.55); }
+    }
+    .header-morph-active {
+      animation: headerMorphPulse 0.7s ease-in-out infinite !important;
+      border-color: rgba(45,212,191,0.9) !important;
+      background: rgba(45,212,191,0.22) !important;
     }
   </style>
 </head>
@@ -2440,49 +2486,86 @@
         }, { passive: true });
       })();
     
-      // Lightweight GPU-only Pull-to-Refresh supporting all 4 themes
+      // Full-screen GPU-only Pull-to-Refresh supporting all 4 themes + rubbery bounce
       (function initWebPullToRefresh() {
         let startY = 0, pulling = false, lastDy = 0;
         const fx = () => document.getElementById('ptr-fx');
+        const appRoot = () => document.getElementById('app');
         document.addEventListener('touchstart', (e) => {
           if (window.scrollY <= 1 && state.entryStage === 'app' && state.route !== 'chat' && e.touches.length === 1) {
             startY = e.touches[0].clientY;
             pulling = true;
             lastDy = 0;
+            const ar = appRoot();
+            if (ar) ar.classList.remove('ptr-rubber-bounce');
           }
         }, { passive: true });
         document.addEventListener('touchmove', (e) => {
           if (!pulling || e.touches.length !== 1) return;
           const dy = e.touches[0].clientY - startY;
-          if (dy <= 6 || window.scrollY > 2) { pulling = false; if (fx()) fx().innerHTML = ''; return; }
-          lastDy = Math.min(110, dy);
+          if (dy <= 6 || window.scrollY > 2) {
+            pulling = false;
+            if (fx()) fx().innerHTML = '';
+            const ar = appRoot();
+            if (ar) { ar.style.transform = ''; }
+            return;
+          }
+          lastDy = Math.min(130, dy);
+          const ar = appRoot();
+          if (ar) {
+            ar.style.transformOrigin = '50% 0%';
+            ar.style.transform = `translate3d(0, ${(lastDy * 0.32).toFixed(1)}px, 0) scaleY(${(1 + lastDy * 0.00035).toFixed(4)})`;
+          }
           const theme = prefs.refreshTheme || 'SHIMMER_WAVE';
           const box = fx();
           if (!box) return;
           if (theme === 'LIQUID_DROP') {
-            const sc = Math.min(1.35, 0.4 + lastDy / 75);
-            box.innerHTML = `<svg class="ptr-drop-svg" width="54" height="44" viewBox="0 0 54 44" style="transform:scaleY(${sc.toFixed(2)});transform-origin:top center"><path d="M8,0 Q22,18 27,36 Q32,18 46,0 Z" fill="rgba(45,212,191,0.42)"/><circle cx="27" cy="30" r="7" fill="rgba(255,255,255,0.48)"/></svg>`;
-          } else if (theme === 'HEADER_MORPH' && lastDy > 28) {
-            const pill = document.querySelector('#fixed-topbar [data-action="force-sync"], #fixed-topbar .rounded-full');
-            if (pill) pill.textContent = lastDy > 70 ? 'ছেড়ে দিন...' : 'টানুন...';
+            const sc = Math.min(1.8, 0.5 + lastDy / 55);
+            box.innerHTML = `<svg style="display:block;margin:calc(54px + env(safe-area-inset-top)) auto 0;transform:scaleY(${sc.toFixed(2)});transform-origin:top center" width="56" height="46" viewBox="0 0 56 46"><path d="M8,0 Q22,20 28,40 Q34,20 48,0 Z" fill="rgba(45,212,191,0.50)"/><circle cx="28" cy="34" r="7" fill="rgba(255,255,255,0.62)"/></svg>`;
+          } else if (theme === 'AURORA_RIM') {
+            const op = Math.min(0.9, lastDy / 95).toFixed(2);
+            box.innerHTML = `<div style="position:fixed;inset:3px;border-radius:22px;border:2px solid rgba(45,212,191,${op});box-shadow:0 0 18px rgba(45,212,191,${(op * 0.5).toFixed(2)})"></div>`;
+          } else if (theme === 'HEADER_MORPH' && lastDy > 24) {
+            const pill = document.querySelector('#fixed-topbar .rounded-full');
+            if (pill) {
+              pill.classList.add('header-morph-active');
+              pill.textContent = lastDy > 68 ? 'সিঙ্ক হচ্ছে...' : 'টানুন...';
+            }
           }
         }, { passive: true });
         document.addEventListener('touchend', async () => {
           if (!pulling) return;
           pulling = false;
+          const ar = appRoot();
+          if (ar) {
+            ar.classList.add('ptr-rubber-bounce');
+            ar.style.transform = '';
+          }
           const box = fx();
           if (lastDy > 68) {
             const theme = prefs.refreshTheme || 'SHIMMER_WAVE';
             if (box) {
-              if (theme === 'SHIMMER_WAVE') box.innerHTML = '<div class="ptr-shimmer-bar"></div>';
-              else if (theme === 'AURORA_RIM') box.innerHTML = '<div class="ptr-aurora-line"></div>';
+              if (theme === 'SHIMMER_WAVE') {
+                box.innerHTML = '<div class="ptr-full-shimmer"></div>';
+              } else if (theme === 'LIQUID_DROP') {
+                box.innerHTML = '<div class="ptr-drop-fall"></div>';
+                setTimeout(() => { if (box) box.innerHTML = '<div class="ptr-center-splash"></div>'; }, 420);
+              } else if (theme === 'AURORA_RIM') {
+                box.innerHTML = '<div class="ptr-perimeter-box"></div>';
+              }
             }
             if (typeof refreshLiveMessData === 'function') {
               await refreshLiveMessData();
             }
-            setTimeout(() => { if (box) box.innerHTML = ''; }, 850);
+            setTimeout(() => {
+              if (box) box.innerHTML = '';
+              const pill = document.querySelector('#fixed-topbar .header-morph-active');
+              if (pill) pill.classList.remove('header-morph-active');
+            }, 900);
           } else {
             if (box) box.innerHTML = '';
+            const pill = document.querySelector('#fixed-topbar .header-morph-active');
+            if (pill) pill.classList.remove('header-morph-active');
           }
           lastDy = 0;
         }, { passive: true });
