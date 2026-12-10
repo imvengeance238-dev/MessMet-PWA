@@ -216,6 +216,95 @@
       transition: none !important;
       will-change: auto !important;
     }
+    /* Transparent Refractive Liquid Glass + Ambient Depth Orbs */
+    .lg-orb {
+      position: fixed;
+      border-radius: 999px;
+      pointer-events: none;
+      filter: blur(42px);
+      opacity: 0.42;
+      will-change: transform;
+    }
+    .lg-orb-1 {
+      width: 240px; height: 240px;
+      top: -40px; right: -50px;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.55) 0%, rgba(15, 118, 110, 0.08) 70%, transparent 100%);
+      animation: lgOrbFloat1 14s ease-in-out infinite alternate;
+    }
+    .lg-orb-2 {
+      width: 260px; height: 260px;
+      bottom: 6%; left: -70px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(14, 116, 144, 0.08) 70%, transparent 100%);
+      animation: lgOrbFloat2 17s ease-in-out infinite alternate;
+    }
+    @keyframes lgOrbFloat1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-28px, 36px, 0) scale(1.12); }
+    }
+    @keyframes lgOrbFloat2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(34px, -28px, 0) scale(1.1); }
+    }
+    .lg-transparent {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 52%, rgba(94, 234, 212, 0.08) 100%);
+      backdrop-filter: blur(7px) saturate(190%) contrast(1.08) brightness(1.06);
+      -webkit-backdrop-filter: blur(7px) saturate(190%) contrast(1.08) brightness(1.06);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-top-color: rgba(255, 255, 255, 0.56);
+      border-left-color: rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(45, 212, 191, 0.16), 0 12px 32px rgba(2, 8, 23, 0.24);
+      border-radius: 22px;
+    }
+    html:not(.dark) .lg-transparent {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.22) 55%, rgba(20, 184, 166, 0.10) 100%);
+      border-color: rgba(15, 23, 42, 0.12);
+      border-top-color: rgba(255, 255, 255, 0.92);
+    }
+    .lg-input-clear {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top-color: rgba(255, 255, 255, 0.32);
+      color: var(--text-primary);
+      border-radius: 15px;
+      padding: 12px 14px;
+      width: 100%;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .lg-input-clear:focus {
+      border-color: rgba(94, 234, 212, 0.72);
+      background: rgba(255, 255, 255, 0.10);
+      transform: scale(1.012);
+    }
+    html:not(.dark) .lg-input-clear {
+      background: rgba(255, 255, 255, 0.48);
+      border-color: rgba(15, 23, 42, 0.14);
+    }
+    /* Choreographed Auth Scattered Fly-In & Disperse-Out */
+    .auth-piece {
+      transition: transform 0.52s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--d, 0ms);
+      will-change: transform, opacity;
+    }
+    #auth-stage.auth-scattered .auth-piece {
+      opacity: 0;
+      transform: translate3d(var(--tx, 0px), var(--ty, 28px), 0) scale(0.84) rotate(var(--rot, 0deg));
+    }
+    #auth-stage.auth-dispersing .auth-piece {
+      opacity: 0;
+      transform: translate3d(var(--dx, var(--tx, 0px)), var(--dy, -32px), 0) scale(0.82) rotate(var(--rot, 0deg));
+      transition: transform 0.24s cubic-bezier(0.4, 0, 0.8, 0.6), opacity 0.20s ease;
+      transition-delay: calc(var(--d, 0ms) * 0.45);
+    }
+    /* Borderless Liquid Glass Opening Splash */
+    @keyframes splashBreath {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 32px rgba(45, 212, 191, 0.22), inset 0 1px 0 rgba(255,255,255,0.45); }
+      50% { transform: scale(1.045); box-shadow: 0 0 48px rgba(94, 234, 212, 0.36), inset 0 1px 0 rgba(255,255,255,0.60); }
+    }
+    .lg-splash-logo {
+      animation: splashBreath 1.8s ease-in-out infinite;
+    }
     .lg-offscreen {
       opacity: 0.72 !important;
       transform: translate3d(0, 12px, 0) !important;
@@ -298,7 +387,7 @@
   </style>
 </head>
 <body>
-  <div id="mm-bg-fixed"></div>
+  <div id="mm-bg-fixed"><div class="lg-orb lg-orb-1"></div><div class="lg-orb lg-orb-2"></div></div>
   <div id="topbar-root"></div>
   <div id="ptr-fx"></div>
   <main id="app" class="max-w-2xl mx-auto px-4 pt-3">
@@ -903,7 +992,17 @@
         return { valid: true, type: 'MARKET', itemName: item, qty, unit, amount, unitPrice: roundHalfUp(amount / qty), paidByUid: matchedMember?.uid || state.authUser?.id, dateIso: todayIso };
       }
 
+      let initialLaunchSplashDone = false;
+      async function waitMinLaunchSplash(startMs) {
+        if (initialLaunchSplashDone) return;
+        initialLaunchSplashDone = true;
+        const elapsed = Date.now() - startMs;
+        const waitMs = Math.max(0, 680 - elapsed);
+        if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
+      }
+
       async function bootstrapSession() {
+        const bootStartMs = Date.now();
         const safetyTimer = setTimeout(() => {
           if (state.loading) {
             state.loading = false;
@@ -922,7 +1021,8 @@
           stripOAuthParamsFromUrl();
         }
         if (!session?.user) {
-          state.authUser = null; state.entryStage = 'auth'; state.loading = false; render(); setTimeout(offerBanglaManualOnce, 250); return;
+          await waitMinLaunchSplash(bootStartMs);
+          state.authUser = null; state.entryStage = 'auth'; state.loading = false; render(); setTimeout(offerBanglaManualOnce, 450); return;
         }
         state.authUser = session.user;
         const { data: prof } = await supabase.from('users').select('*').eq('uid', session.user.id).maybeSingle();
@@ -954,6 +1054,7 @@
         subscribeRealtime(messRow.id);
         if ('Notification' in window && Notification.permission === 'granted') { registerWebPush(true).catch(() => {}); }
         if (!prefs.hasSeenTour) { prefs.hasSeenTour = true; savePrefs(); setTimeout(() => openAppTour(0), 350); }
+        await waitMinLaunchSplash(bootStartMs);
         state.loading = false;
         render();
         } catch (err) {
@@ -1218,19 +1319,15 @@
           document.getElementById('app').classList.remove('app-has-topbar');
           document.body.classList.remove('chat-locked');
           document.getElementById('app').innerHTML = `
-            <div class="min-h-[84vh] flex items-center justify-center">
-              <div class="glass-elevated p-8 text-center max-w-[300px] w-full">
-                <div class="splash-badge w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center" style="background:var(--primary-soft);border:1px solid var(--glass-border-top)">
-                  <i data-lucide="utensils" class="w-7 h-7" style="color:var(--primary)"></i>
-                </div>
-                <div class="text-xl font-bold tracking-tight">${t.appName}</div>
-                <div class="text-xs mt-1" style="color:var(--text-muted)">Syncing workspace...</div>
-                <div class="mt-4 h-1 rounded-full overflow-hidden" style="background:var(--divider)">
-                  <div class="splash-bar h-full w-2/5 rounded-full" style="background:var(--primary)"></div>
-                </div>
+            <div class="min-h-[86vh] flex flex-col items-center justify-center view-animate">
+              <div class="lg-transparent lg-splash-logo w-24 h-24 rounded-[28px] flex items-center justify-center mb-4">
+                <svg class="w-14 h-14" viewBox="0 0 128 128" fill="none">
+                  <path d="M28 92 V36 L48 62 L64 36 L80 62 L100 36 V92 H88 V58 L64 88 L40 58 V92 Z" fill="#FFFFFF"/>
+                  <path d="M98 20 L102 28 L110 32 L102 36 L98 44 L94 36 L86 32 L94 28 Z" fill="#5EEAD4"/>
+                </svg>
               </div>
+              <div class="text-2xl font-bold tracking-tight">${t.appName}</div>
             </div>`;
-          if (window.lucide) window.lucide.createIcons();
           return;
         }
 
@@ -1240,72 +1337,74 @@
           document.getElementById('app').classList.remove('app-has-topbar');
           document.body.classList.remove('chat-locked');
           const googleSvg = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>`;
-          const appleSvg = `<svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01ZM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25Z"/></svg>`;
 
           if (state.authMode === 'forgot') {
             document.getElementById('app').innerHTML = `
-              <div class="min-h-[88vh] flex flex-col justify-center view-animate py-6">
+              <div id="auth-stage" class="min-h-[88vh] flex flex-col justify-center py-6 ${silent ? '' : 'auth-scattered'}">
                 <div class="mb-5">
-                  <button data-action="set-auth-mode" data-mode="login" class="inline-flex items-center gap-1.5 text-xs font-semibold mb-3" style="color:var(--primary)">
+                  <button data-action="set-auth-mode" data-mode="login" class="auth-piece lg-transparent inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 mb-4" style="--tx:-52px;--ty:-24px;--dx:-58px;--dy:-30px;--rot:-4deg;--d:20ms;color:var(--primary)">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i> ${prefs.lang === 'bn' ? 'লগইনে ফিরুন' : 'Back to Sign In'}
                   </button>
-                  <h1 class="text-2xl font-bold tracking-tight">${prefs.lang === 'bn' ? 'পাসওয়ার্ড রিসেট' : 'Reset Password'}</h1>
-                  <p class="text-xs mt-1" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'আপনার রেজিস্টার করা ইমেইল দিন, আমরা রিসেট লিংক পাঠিয়ে দেব।' : 'Enter your registered email and we will send you a password reset link.'}</p>
+                  <div class="auth-piece" style="--tx:44px;--ty:-26px;--dx:44px;--dy:-34px;--rot:2deg;--d:60ms">
+                    <h1 class="text-2xl font-bold tracking-tight">${prefs.lang === 'bn' ? 'পাসওয়ার্ড রিসেট' : 'Reset Password'}</h1>
+                    <p class="text-xs mt-1" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'আপনার রেজিস্টার করা ইমেইল দিন, আমরা রিসেট লিংক পাঠিয়ে দেব।' : 'Enter your registered email and we will send you a password reset link.'}</p>
+                  </div>
                 </div>
-                <div class="glass-elevated p-5 space-y-3.5">
-                  <input id="forgot-email" type="email" placeholder="${prefs.lang === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address'}" class="glass-input" />
-                  <button data-action="auth-send-reset" ${state.busy ? 'disabled' : ''} class="w-full py-3 rounded-xl text-white font-semibold text-sm glass-press" style="background:var(--primary)">
+                <div class="auth-piece lg-transparent p-5 space-y-3.5" style="--tx:0px;--ty:56px;--dx:0px;--dy:64px;--rot:0deg;--d:100ms">
+                  <input id="forgot-email" type="email" placeholder="${prefs.lang === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address'}" class="auth-piece lg-input-clear" style="--tx:-56px;--ty:12px;--dx:-60px;--dy:16px;--rot:-2deg;--d:140ms" />
+                  <button data-action="auth-send-reset" ${state.busy ? 'disabled' : ''} class="auth-piece w-full py-3 rounded-2xl text-white font-semibold text-sm" style="--tx:56px;--ty:28px;--dx:60px;--dy:40px;--rot:2deg;--d:180ms;background:linear-gradient(135deg,#0F766E,#14B8A6);box-shadow:0 8px 24px rgba(20,184,166,0.34)">
                     ${prefs.lang === 'bn' ? 'রিসেট লিংক পাঠান' : 'Send Reset Link'}
                   </button>
                 </div>
               </div>`;
             if (window.lucide) window.lucide.createIcons();
+            if (!silent) requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('auth-stage')?.classList.remove('auth-scattered')));
             return;
           }
 
           const isReg = state.authMode === 'register';
           document.getElementById('app').innerHTML = `
-            <div class="min-h-[88vh] flex flex-col justify-center view-animate py-6">
+            <div id="auth-stage" class="min-h-[88vh] flex flex-col justify-center py-6 ${silent ? '' : 'auth-scattered'}">
               <div class="flex items-center justify-between mb-5">
-                <div>
+                <div class="auth-piece" style="--tx:-48px;--ty:-36px;--dx:-56px;--dy:-42px;--rot:-3deg;--d:15ms">
                   <h1 class="text-2xl font-bold tracking-tight">${t.appName}</h1>
                   <p class="text-xs mt-0.5" style="color:var(--text-muted)">${isReg ? (prefs.lang === 'bn' ? 'নতুন অ্যাকাউন্ট তৈরি করুন' : 'Create your account') : (prefs.lang === 'bn' ? 'আপনার মেসে সাইন ইন করুন' : 'Sign in to your mess')}</p>
                 </div>
-                <div class="flex gap-1.5">
-                  <button data-action="set-lang" data-lang="en" class="chip ${prefs.lang === 'en' ? 'chip-active' : ''}">EN</button>
-                  <button data-action="set-lang" data-lang="bn" class="chip ${prefs.lang === 'bn' ? 'chip-active' : ''}">বাংলা</button>
+                <div class="auth-piece flex gap-1.5" style="--tx:48px;--ty:-36px;--dx:56px;--dy:-42px;--rot:4deg;--d:45ms">
+                  <button data-action="set-lang" data-lang="en" class="lg-transparent px-3 py-1.5 text-xs font-semibold ${prefs.lang === 'en' ? 'chip-active' : ''}">EN</button>
+                  <button data-action="set-lang" data-lang="bn" class="lg-transparent px-3 py-1.5 text-xs font-semibold ${prefs.lang === 'bn' ? 'chip-active' : ''}">বাংলা</button>
                 </div>
               </div>
 
-              <div class="glass-elevated p-5 space-y-3">
-                <input id="auth-email" type="email" placeholder="${prefs.lang === 'bn' ? 'ইমেইল' : 'Email Address'}" class="glass-input" />
-                <input id="auth-pass" type="password" placeholder="${prefs.lang === 'bn' ? 'পাসওয়ার্ড' : 'Password'}" class="glass-input" />
-                <button data-action="auth-email-submit" ${state.busy ? 'disabled' : ''} class="w-full py-3 rounded-xl text-white font-semibold text-sm glass-press" style="background:var(--primary)">
+              <div class="auth-piece lg-transparent p-5 space-y-3" style="--tx:0px;--ty:24px;--dx:0px;--dy:-18px;--rot:0deg;--d:75ms">
+                <input id="auth-email" type="email" placeholder="${prefs.lang === 'bn' ? 'ইমেইল' : 'Email Address'}" class="auth-piece lg-input-clear" style="--tx:-64px;--ty:-14px;--dx:-72px;--dy:-16px;--rot:-2deg;--d:105ms" />
+                <input id="auth-pass" type="password" placeholder="${prefs.lang === 'bn' ? 'পাসওয়ার্ড' : 'Password'}" class="auth-piece lg-input-clear" style="--tx:64px;--ty:10px;--dx:72px;--dy:14px;--rot:2deg;--d:135ms" />
+                <button data-action="auth-email-submit" ${state.busy ? 'disabled' : ''} class="auth-piece w-full py-3 rounded-2xl text-white font-semibold text-sm" style="--tx:0px;--ty:46px;--dx:0px;--dy:54px;--rot:0deg;--d:165ms;background:linear-gradient(135deg,#0F766E,#14B8A6);box-shadow:0 8px 24px rgba(20,184,166,0.34)">
                   ${isReg ? (prefs.lang === 'bn' ? 'অ্যাকাউন্ট খুলুন' : 'Create Account') : (prefs.lang === 'bn' ? 'সাইন ইন' : 'Sign In')}
                 </button>
                 <div class="flex items-center justify-between text-xs pt-1">
-                  <button data-action="set-auth-mode" data-mode="${isReg ? 'login' : 'register'}" class="font-semibold" style="color:var(--primary)">
+                  <button data-action="set-auth-mode" data-mode="${isReg ? 'login' : 'register'}" class="auth-piece font-semibold" style="--tx:-44px;--ty:32px;--dx:-56px;--dy:38px;--rot:-2deg;--d:195ms;color:var(--primary)">
                     ${isReg ? (prefs.lang === 'bn' ? 'অ্যাকাউন্ট আছে? লগইন' : 'Already have an account?') : (prefs.lang === 'bn' ? 'নতুন? রেজিস্টার করুন' : 'New here? Register')}
                   </button>
-                  ${!isReg ? `<button data-action="set-auth-mode" data-mode="forgot" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot Password?'}</button>` : ''}
+                  ${!isReg ? `<button data-action="set-auth-mode" data-mode="forgot" class="auth-piece" style="--tx:44px;--ty:32px;--dx:56px;--dy:38px;--rot:2deg;--d:210ms;color:var(--text-muted)">${prefs.lang === 'bn' ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot Password?'}</button>` : ''}
                 </div>
               </div>
 
-              <div class="flex items-center gap-3 my-4">
+              <div class="auth-piece flex items-center gap-3 my-4" style="--tx:0px;--ty:18px;--dx:0px;--dy:24px;--rot:0deg;--d:220ms">
                 <div class="divider-line flex-1"></div>
                 <span class="text-[11px] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'অথবা' : 'or'}</span>
                 <div class="divider-line flex-1"></div>
               </div>
 
               <div class="space-y-2.5">
-                <button data-action="auth-oauth" data-provider="google" class="w-full glass-card glass-press py-3 px-4 text-sm font-semibold flex items-center justify-center gap-2.5">
+                <button data-action="auth-oauth" data-provider="google" class="auth-piece w-full lg-transparent py-3 px-4 text-sm font-semibold flex items-center justify-center gap-2.5" style="--tx:0px;--ty:68px;--dx:0px;--dy:82px;--rot:-1.5deg;--d:245ms">
                   ${googleSvg}
                   <span>${prefs.lang === 'bn' ? 'Google দিয়ে চালিয়ে যান' : 'Continue with Google'}</span>
                 </button>
-
               </div>
             </div>`;
           if (window.lucide) window.lucide.createIcons();
+          if (!silent) requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('auth-stage')?.classList.remove('auth-scattered')));
           return;
         }
 
@@ -1759,7 +1858,7 @@
           ['chat', 'messages-square', t.chat]
         ];
         document.getElementById('bottomnav-root').innerHTML = `
-          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(14,28,36,0.72);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);border:1px solid rgba(255,255,255,0.16);border-top-color:rgba(255,255,255,0.32);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 34px rgba(0,0,0,0.42);">
+          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(135deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03));backdrop-filter:blur(8px) saturate(185%) contrast(1.07);-webkit-backdrop-filter:blur(8px) saturate(185%) contrast(1.07);border:1px solid rgba(255,255,255,0.20);border-top-color:rgba(255,255,255,0.46);box-shadow:inset 0 1px 0 rgba(255,255,255,0.34),0 14px 34px rgba(0,0,0,0.34);">
             <div class="px-2 py-1.5 flex justify-around items-center gap-1">
               ${navItems.map(([id, icon, lbl]) => {
                 const active = state.route === id;
@@ -1907,7 +2006,16 @@
         if (!el) return;
         const action = el.dataset.action;
 
-        if (action === 'set-auth-mode') { state.authMode = el.dataset.mode; render(); }
+        if (action === 'set-auth-mode') {
+          const nextMode = el.dataset.mode;
+          const stage = document.getElementById('auth-stage');
+          if (stage && state.entryStage === 'auth') {
+            stage.classList.add('auth-dispersing');
+            setTimeout(() => { state.authMode = nextMode; render(); }, 235);
+          } else {
+            state.authMode = nextMode; render();
+          }
+        }
         else if (action === 'auth-send-reset') {
           const email = document.getElementById('forgot-email').value.trim();
           if (!email) { showToast('Enter your email address'); return; }
@@ -2498,7 +2606,39 @@
             setTimeout(openPasswordRecoveryModal, 120);
           } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
             if (session?.user && (!state.authUser || state.authUser.id !== session.user.id || state.entryStage === 'auth')) {
-              bootstrapSession();
+              // Elastic Liquid Glass Touch & Drag Physics (GPU transform-only, zero layout reflow)
+      (function initElasticLiquidTouch() {
+        let dragEl = null, sX = 0, sY = 0;
+        const sel = 'button, .btn, .lg-transparent, #floating-bottom-nav';
+        const releaseEl = () => {
+          if (!dragEl) return;
+          dragEl.style.transition = 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          dragEl.style.transform = '';
+          dragEl = null;
+        };
+        document.addEventListener('pointerdown', (e) => {
+          const target = e.target.closest(sel);
+          if (!target || target.disabled || target.closest('#auth-stage.auth-dispersing')) return;
+          releaseEl();
+          dragEl = target;
+          sX = e.clientX; sY = e.clientY;
+          dragEl.style.transition = 'transform 0.08s cubic-bezier(0.22, 1, 0.36, 1)';
+          dragEl.style.transform = 'scale(0.968)';
+        }, { passive: true });
+        document.addEventListener('pointermove', (e) => {
+          if (!dragEl) return;
+          const dx = Math.max(-10, Math.min(10, (e.clientX - sX) * 0.22));
+          const dy = Math.max(-8, Math.min(8, (e.clientY - sY) * 0.22));
+          const sx = (0.968 + Math.abs(dx) * 0.0045).toFixed(3);
+          const sy = (0.968 + Math.abs(dy) * 0.0035).toFixed(3);
+          dragEl.style.transition = 'none';
+          dragEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx}, ${sy})`;
+        }, { passive: true });
+        document.addEventListener('pointerup', releaseEl, { passive: true });
+        document.addEventListener('pointercancel', releaseEl, { passive: true });
+      })();
+
+      bootstrapSession();
             }
           } else if (event === 'SIGNED_OUT') {
             resetWorkspaceState();
@@ -2752,7 +2892,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.18';
+        const WEB_VER = '2.0.19';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
