@@ -26,6 +26,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-top: #F3F5F9;
@@ -1827,14 +1828,18 @@
           if (state.authMode === 'register' && !res.data.session) { showToast('Check your email to confirm your account'); render(); return; }
           await bootstrapSession();
         } else if (action === 'auth-oauth') {
-          const { error } = await supabase.auth.signInWithOAuth({
-            provider: el.dataset.provider,
-            options: {
-              redirectTo: cleanRedirectUrl(),
-              queryParams: { prompt: 'select_account' }
-            }
-          });
-          if (error) showToast(error.message);
+          if (el.dataset.provider === 'google') {
+            await signInWithGoogleNativeWeb();
+          } else {
+            const { error } = await supabase.auth.signInWithOAuth({
+              provider: el.dataset.provider,
+              options: {
+                redirectTo: cleanRedirectUrl(),
+                queryParams: { prompt: 'select_account' }
+              }
+            });
+            if (error) showToast(error.message);
+          }
 
         } else if (action === 'complete-onb-profile') {
           const n = document.getElementById('onb-name').value.trim();
@@ -2646,7 +2651,73 @@
     
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.11';
+        const GOOGLE_WEB_CLIENT_ID = '602526776557-b78esrd9agge15iti6l9ju3k9q8k7ju0.apps.googleusercontent.com';
+
+        async function signInWithGoogleNativeWeb() {
+          if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+            const { error } = await supabase.auth.signInWithOAuth({
+              provider: 'google',
+              options: { redirectTo: cleanRedirectUrl(), queryParams: { prompt: 'select_account' } }
+            });
+            if (error) showToast(error.message);
+            return;
+          }
+          state.busy = true; render();
+          let handled = false;
+          const onCredential = async (response) => {
+            handled = true;
+            try {
+              closeModal();
+              const { error } = await supabase.auth.signInWithIdToken({
+                provider: 'google',
+                token: response.credential
+              });
+              state.busy = false;
+              if (error) { showToast(error.message); render(); return; }
+              await bootstrapSession();
+            } catch (err) {
+              state.busy = false;
+              showToast(err?.message || 'Google Sign-In failed');
+              render();
+            }
+          };
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_WEB_CLIENT_ID,
+            callback: onCredential,
+            use_fedcm_for_prompt: true,
+            cancel_on_tap_outside: true
+          });
+          window.google.accounts.id.prompt((notification) => {
+            if (handled) return;
+            if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+              state.busy = false;
+              render();
+              openModal(`
+                <div class="p-1">
+                  <div class="text-base font-bold mb-1">${prefs.lang === 'bn' ? 'Google দিয়ে লগইন' : 'Sign in with Google'}</div>
+                  <p class="text-xs mb-4" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'আপনার Google অ্যাকাউন্ট নির্বাচন করতে নিচের বাটনে চাপ দিন।' : 'Tap the button below to choose your Google account.'}</p>
+                  <div id="gis-btn-slot" class="flex justify-center py-2"></div>
+                </div>
+              `);
+              const slot = document.getElementById('gis-btn-slot');
+              if (slot) {
+                window.google.accounts.id.renderButton(slot, {
+                  type: 'standard',
+                  theme: document.documentElement.classList.contains('dark') ? 'filled_black' : 'outline',
+                  size: 'large',
+                  shape: 'pill',
+                  text: 'continue_with',
+                  width: 280
+                });
+              }
+            } else if (notification.isDismissedMoment()) {
+              state.busy = false;
+              render();
+            }
+          });
+        }
+
+        const WEB_VER = '2.0.12';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
