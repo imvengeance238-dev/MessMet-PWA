@@ -59,50 +59,62 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
     input, textarea, select { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
     html, body, button, a, input, select, textarea { touch-action: manipulation; }
+    html {
+      background-color: var(--bg-top);
+      min-height: 100%;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, var(--bg-top) 0%, #082834 48%, var(--bg-bottom) 100%);
-      background-attachment: fixed;
+      background-color: var(--bg-top);
       color: var(--text-primary);
-      min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
       padding-top: env(safe-area-inset-top);
       padding-bottom: calc(98px + env(safe-area-inset-bottom));
       -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    #mm-bg-fixed {
+      position: fixed;
+      inset: -60px 0 -140px 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(135deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      transform: translateZ(0);
+    }
+    html.dark #mm-bg-fixed {
+      background: linear-gradient(135deg, #04131E 0%, #082834 48%, #0B162C 100%);
     }
     .glass-card {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(45, 212, 191, 0.08) 100%), var(--glass-surface);
-      backdrop-filter: blur(14px) saturate(155%);
-      -webkit-backdrop-filter: blur(14px) saturate(155%);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(45, 212, 191, 0.07) 100%), rgba(255, 255, 255, 0.68);
       border: 1px solid var(--glass-border-bottom);
       border-top-color: var(--glass-border-top);
-      border-left-color: rgba(255, 255, 255, 0.32);
+      border-left-color: rgba(255, 255, 255, 0.36);
       border-radius: 22px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 22px rgba(45, 212, 191, 0.05), 0 10px 28px rgba(2, 8, 23, 0.22);
-      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, background 0.22s ease;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 24px rgba(2, 8, 23, 0.14);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.20s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    html.dark .glass-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(45, 212, 191, 0.06) 100%), rgba(14, 34, 44, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(2, 8, 23, 0.26);
     }
     .glass-elevated {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.05) 60%, rgba(56, 189, 248, 0.07) 100%), var(--glass-elevated);
-      backdrop-filter: blur(16px) saturate(165%);
-      -webkit-backdrop-filter: blur(16px) saturate(165%);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(56, 189, 248, 0.07) 100%), rgba(255, 255, 255, 0.84);
       border: 1px solid var(--glass-border-bottom);
       border-top-color: rgba(255, 255, 255, 0.48);
-      border-left-color: rgba(255, 255, 255, 0.30);
+      border-left-color: rgba(255, 255, 255, 0.32);
       border-radius: 22px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 26px rgba(45, 212, 191, 0.07), 0 14px 36px rgba(2, 8, 23, 0.28);
-      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 32px rgba(2, 8, 23, 0.20);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.20s ease, background 0.18s ease;
+    }
+    html.dark .glass-elevated {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(56, 189, 248, 0.07) 100%), rgba(12, 32, 44, 0.86);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 36px rgba(2, 8, 23, 0.34);
     }
     .glass-nav {
-      background: rgba(10, 22, 28, 0.34);
-      backdrop-filter: blur(4px) saturate(135%);
-      -webkit-backdrop-filter: blur(4px) saturate(135%);
       background: var(--nav-bg);
-      backdrop-filter: blur(24px) saturate(170%);
-      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      backdrop-filter: blur(10px) saturate(150%);
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
       border-top: 1px solid var(--glass-border-bottom);
     }
     .glass-input {
@@ -135,7 +147,7 @@
       from { opacity: 0.01; transform: translate3d(0, 6px, 0); }
       to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
-    .view-animate { animation: viewFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+    .view-animate { animation: viewFadeIn 0.14s cubic-bezier(0.2, 0.9, 0.3, 1); }
     .glass-press { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
     .glass-press:active { transform: scale(0.97); }
     @keyframes pulseRing {
@@ -156,25 +168,17 @@
     .no-reanimate .view-animate > .glass-elevated { animation: none !important; }
 
     button, .btn {
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.10s cubic-bezier(0.22, 1, 0.36, 1);
       -webkit-tap-highlight-color: transparent;
     }
-    .lg-pressing {
-      transform: scale(0.97) !important;
-      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.42), 0 6px 16px rgba(13, 148, 136, 0.18) !important;
+    button:active:not(:disabled), .btn:active:not(:disabled) {
+      transform: scale(0.97);
     }
     #tour-spot {
       transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1), top 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .glass-card, .glass-elevated {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 28px rgba(0, 0, 0, 0.18);
-    }
     .glass-nav {
-      background: rgba(10, 22, 28, 0.34);
-      backdrop-filter: blur(4px) saturate(135%);
-      -webkit-backdrop-filter: blur(4px) saturate(135%);
-      
-      transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
     .topbar-scrolled {
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32), inset 0 -1px 0 rgba(45, 212, 191, 0.18);
@@ -206,8 +210,8 @@
       will-change: auto !important;
     }
     .lg-offscreen {
-      opacity: 0.25 !important;
-      transform: translate3d(0, 20px, 0) scale(0.96) !important;
+      opacity: 0.72 !important;
+      transform: translate3d(0, 12px, 0) !important;
     }
 
     #ptr-fx {
@@ -287,6 +291,7 @@
   </style>
 </head>
 <body>
+  <div id="mm-bg-fixed"></div>
   <div id="topbar-root"></div>
   <div id="ptr-fx"></div>
   <main id="app" class="max-w-2xl mx-auto px-4 pt-3">
@@ -1747,7 +1752,7 @@
           ['chat', 'messages-square', t.chat]
         ];
         document.getElementById('bottomnav-root').innerHTML = `
-          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(14,28,36,0.30);backdrop-filter:blur(4px) saturate(135%);-webkit-backdrop-filter:blur(4px) saturate(135%);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,0.16);border-top-color:rgba(255,255,255,0.32);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 34px rgba(0,0,0,0.42);">
+          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(14,28,36,0.72);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);border:1px solid rgba(255,255,255,0.16);border-top-color:rgba(255,255,255,0.32);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 34px rgba(0,0,0,0.42);">
             <div class="px-2 py-1.5 flex justify-around items-center gap-1">
               ${navItems.map(([id, icon, lbl]) => {
                 const active = state.route === id;
@@ -2606,36 +2611,6 @@
         const bubble = e.target.closest('.msg-bubble');
         if (bubble) { e.preventDefault(); openMsgOptionsModal(bubble.dataset.msgId); }
       });
-      bootstrapSession();
-    })();
-  
-      // Global Liquid Glass Press Animation
-      (function initLiquidGlassPress() {
-        let activeEl = null;
-        const sel = 'button, .btn, [data-action]:not(#tour-overlay):not(#modal-backdrop), .glass-card[onclick]';
-        const clearPress = () => {
-          if (activeEl) {
-            activeEl.classList.remove('lg-pressing');
-            activeEl = null;
-          }
-        };
-        document.addEventListener('pointerdown', (e) => {
-          const target = e.target.closest(sel);
-          if (!target || target.disabled) return;
-          clearPress();
-          const rect = target.getBoundingClientRect();
-          if (rect.width > 0 && rect.height > 0) {
-            target.style.setProperty('--lx', ((e.clientX - rect.left) / rect.width * 100).toFixed(1) + '%');
-            target.style.setProperty('--ly', ((e.clientY - rect.top) / rect.height * 100).toFixed(1) + '%');
-          }
-          target.classList.add('lg-pressing');
-          activeEl = target;
-        }, { passive: true });
-        document.addEventListener('pointerup', clearPress, { passive: true });
-        document.addEventListener('pointercancel', clearPress, { passive: true });
-        window.addEventListener('scroll', clearPress, { passive: true });
-      })();
-    
       // Interactive drag-to-slide across floating bottom nav tabs
       (function initFloatingNavDrag() {
         let dragging = false, startX = 0, moved = false;
@@ -2764,9 +2739,13 @@
         }, { passive: true });
       })();
     
+
+      bootstrapSession();
+    })();
+
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.15';
+        const WEB_VER = '2.0.17';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
