@@ -190,6 +190,7 @@
       position: fixed;
       top: calc(58px + env(safe-area-inset-top));
       bottom: calc(86px + env(safe-area-inset-bottom));
+      height: calc(100dvh - 144px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       left: 0;
       right: 0;
       max-width: 42rem;
@@ -200,13 +201,19 @@
       gap: 10px;
       z-index: 20;
     }
+    #chat-scroll-box {
+      flex: 1 1 0%;
+      min-height: 0;
+    }
     body.chat-locked {
       overflow: hidden !important;
       height: 100dvh !important;
     }
+    body.chat-locked #app,
     body.chat-locked .view-animate {
       animation: none !important;
       transform: none !important;
+      transition: none !important;
       will-change: auto !important;
     }
     .lg-offscreen {
@@ -2745,7 +2752,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.17';
+        const WEB_VER = '2.0.18';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
