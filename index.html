@@ -408,7 +408,7 @@
 
   <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full text-xs font-semibold max-w-[90vw] text-center" style="bottom:calc(92px + env(safe-area-inset-bottom));background:rgba(14,30,38,0.44);backdrop-filter:blur(4px) saturate(135%);-webkit-backdrop-filter:blur(4px) saturate(135%);border:1px solid rgba(45,212,191,0.45);border-top-color:rgba(255,255,255,0.34);color:#F0FDFA;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 32px rgba(0,0,0,0.42);"></div>
 
-    <div id="tour-overlay" class="fixed inset-0 z-50 hidden">
+    <div id="tour-overlay" class="fixed inset-0 z-50 hidden" style="touch-action:none;overscroll-behavior:contain;pointer-events:auto;">
     <div id="tour-spot" style="position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(5,10,18,0.74),0 0 0 3px var(--primary),0 0 22px rgba(45,212,191,0.45);transition:all 0.28s cubic-bezier(0.22,1,0.36,1);pointer-events:none;"></div>
     <div id="tour-card" class="glass-elevated p-4 space-y-2.5" style="position:fixed;left:16px;right:16px;max-width:400px;margin:0 auto;transition:all 0.25s ease;"></div>
   </div>
@@ -538,7 +538,7 @@
       const prefs = (function () {
         const raw = safeRead(PREFS_KEY);
         const def = { lang: 'bn', themeMode: 'SYSTEM', reducedMotion: false,
-        refreshTheme: 'SHIMMER_WAVE', hasSeenTour: false, hasSeenManual: false };
+        refreshTheme: 'SHIMMER_WAVE', hasSeenTour: false, hasSeenManual: false, mealCutoffHour: 10, adminPaymentNumber: '' };
         if (!raw) return def;
         try { return Object.assign(def, JSON.parse(raw)); } catch (_) { return def; }
       })();
@@ -615,16 +615,37 @@
         const b = metrics.length;
         return metrics.concat([
           { target: 'tour-month', route: 'dashboard', icon: 'calendar', en: [(b+1) + '. Current Month Rule', 'Only the real-time current month can be edited. Past months are read-only archives and future months stay locked.'], bn: [(b+1) + '. চলতি মাসের নিয়ম', 'শুধুমাত্র চলতি মাস এডিট করা যাবে। বিগত মাসগুলো শুধু রেকর্ড দেখার জন্য এবং ভবিষ্যতের মাস লক থাকবে।'] },
-          { target: 'qa-expenses', route: 'dashboard', icon: 'receipt', en: [(b+2) + '. Gas, Rent & Other Bills', 'Set monthly Gas (default ৳500), member Rent, and shared Wi-Fi or Utility bills from here.'], bn: [(b+2) + '. গ্যাস, ভাড়া ও অন্যান্য খরচ', 'এখান থেকে প্রতি মাসের গ্যাস বিল (ডিফল্ট ৳৫০০), রুম ভাড়া এবং বুয়া/ওয়াইফাই বিল সেট করতে পারবেন।'] },
-          { target: 'nav-meals', route: 'meals', icon: 'utensils', en: [(b+3) + '. Meals & Off Requests', 'Breakfast = 0.5, Lunch = 1.0, Dinner = 0.5. Admin marks Present in one tap; members send Meal Off requests for approval.'], bn: [(b+3) + '. প্রতিদিনের মিল ও রিকোয়েস্ট', 'সকাল ০.৫, দুপুর ১.০, রাত ০.৫ মিল। অ্যাডমিন এক ট্যাপে সবাইকে অন করবেন, মেম্বাররা মিল অফ রিকোয়েস্ট পাঠাতে পারবেন।'] },
-          { target: 'nav-market', route: 'market', icon: 'shopping-basket', en: [(b+4) + '. Market & Auto Credit', 'Choose Mess Fund if bought from collected cash, or pick a Member name if paid from their own pocket (auto-credited in Payments).'], bn: [(b+4) + '. বাজার ও অটো পেমেন্ট ক্রেডিট', 'জমা ফান্ড থেকে বাজার করলে Mess Fund দিন, আর কেউ নিজের পকেট থেকে কিনলে তার নাম সিলেক্ট করুন (Payments-এ অটো ক্রেডিট হবে)।'] },
-          { target: 'nav-bills', route: 'bills', icon: 'wallet', en: [(b+5) + '. Monthly Bills & Close', 'See clear itemized Bills (Meals + Gas + Rent + Other − Credits) and close the month when everything is settled.'], bn: [(b+5) + '. মাসিক বিল ও মাস ক্লোজ', 'প্রতি মেম্বারের পরিষ্কার হিসাব দেখুন এবং মাস শেষে এখান থেকেই Close Month করে হিসাব লক করুন।'] },
-          { target: 'nav-chat', route: 'chat', icon: 'message-circle', en: [(b+6) + '. Private Chat', 'Message the current Mess Admin privately with live read receipts (✓✓). Long-press any message for Copy/Edit/Delete.'], bn: [(b+6) + '. প্রাইভেট চ্যাট', 'বর্তমান মেস অ্যাডমিনের সাথে প্রাইভেট চ্যাট করুন—মেসেজ পড়া হলে সাথে সাথে ✓✓ দেখাবে।'] },
-          { target: 'tour-settings', route: 'dashboard', icon: 'settings', en: [(b+7) + '. Settings & Admin Handover', 'Switch language/theme, enable push alerts, or transfer Admin role safely to another member.'], bn: [(b+7) + '. সেটিংস ও অ্যাডমিন হ্যান্ডওভার', 'ভাষা/থিম বদলানো, নোটিফিকেশন চালু করা এবং অন্য মেম্বারকে Admin দায়িত্ব দেওয়ার অপশন এখানে পাবেন।'] }
+          { target: 'tour-live-balance', route: 'dashboard', icon: 'wallet', en: [(b+2) + '. Live Balance & Requests', 'See Paid + Market Credit vs. Total Bill on Home, plus 1-tap Meal Request (with Cutoff warning) or Admin approval.'], bn: [(b+2) + '. চলতি ব্যালেন্স ও রিকোয়েস্ট', 'হোমেই মোট জমা (ক্যাশ+বাজার) বনাম সম্ভাব্য বিল দেখুন, সাথে কাট-অফ টাইমসহ ১-ট্যাপ মিল রিকোয়েস্ট ও অ্যাপ্রুভাল।'] },
+          { target: 'tour-bazar-roster', route: 'dashboard', icon: 'shopping-bag', en: [(b+3) + '. Bazar Duty Roster', 'See today & tomorrow bazar turns and send a 1-tap reminder directly in chat.'], bn: [(b+3) + '. বাজারের পালা ও রিমাইন্ডার', 'আজ ও আগামীকাল কার বাজারের পালা তা এখানে দেখায় এবং এক ট্যাপে তাকে রিমাইন্ডার পাঠানো যায়।'] },
+          { target: 'qa-expenses', route: 'dashboard', icon: 'receipt', en: [(b+4) + '. Gas, Rent & Other Bills', 'Set monthly Gas (default ৳500), member Rent, and shared Wi-Fi or Utility bills from here.'], bn: [(b+4) + '. গ্যাস, ভাড়া ও অন্যান্য খরচ', 'এখান থেকে প্রতি মাসের গ্যাস বিল (ডিফল্ট ৳৫০০), রুম ভাড়া এবং বুয়া/ওয়াইফাই বিল সেট করতে পারবেন।'] },
+          { target: 'nav-meals', route: 'meals', icon: 'utensils', en: [(b+5) + '. Meals, Cutoff & +Guest', 'Breakfast 0.5, Lunch 1.0, Dinner 0.5. Admin can copy yesterday or add +Guest meals (counted at normal meal rate).'], bn: [(b+5) + '. মিল, কাট-অফ ও +গেস্ট', 'সকাল ০.৫, দুপুর ১.০, রাত ০.৫। অ্যাডমিন গতকালের মিল কপি করতে ও +গেস্ট যোগ করতে পারবেন (সাধারণ মিল রেটেই হিসাব হবে)।'] },
+          { target: 'nav-market', route: 'market', icon: 'shopping-basket', en: [(b+6) + '. Market & Auto Credit', 'Choose Mess Fund if bought from collected cash, or pick a Member name if paid from their own pocket (auto-credited in Payments).'], bn: [(b+6) + '. বাজার ও অটো পেমেন্ট ক্রেডিট', 'জমা ফান্ড থেকে বাজার করলে Mess Fund দিন, আর কেউ নিজের পকেট থেকে কিনলে তার নাম সিলেক্ট করুন (Payments-এ অটো ক্রেডিট হবে)।'] },
+          { target: 'nav-bills', route: 'bills', icon: 'wallet', en: [(b+7) + '. Bills, bKash Copy & Receipt', 'Copy Admin bKash/Nagad number in 1 tap, download/share a PNG Receipt Card, and close the month when settled.'], bn: [(b+7) + '. বিল, বিকাশ কপি ও রসিদ কার্ড', '১-ট্যাপে অ্যাডমিনের বিকাশ/নগদ নম্বর কপি করুন, রসিদ কার্ড (PNG) শেয়ার করুন ও মাস শেষে মাস ক্লোজ করুন।'] },
+          { target: 'nav-chat', route: 'chat', icon: 'message-circle', en: [(b+8) + '. Private Chat', 'Message the current Mess Admin privately with live read receipts (✓✓). Long-press any message for Copy/Edit/Delete.'], bn: [(b+8) + '. প্রাইভেট চ্যাট', 'বর্তমান মেস অ্যাডমিনের সাথে প্রাইভেট চ্যাট করুন—মেসেজ পড়া হলে সাথে সাথে ✓✓ দেখাবে।'] },
+          { target: 'tour-settings', route: 'dashboard', icon: 'settings', en: [(b+9) + '. Settings, Cutoff & Payment', 'Set Meal Cutoff hour, Admin bKash/Nagad number, switch language/theme, or transfer Admin role.'], bn: [(b+9) + '. সেটিংস, কাট-অফ ও পেমেন্ট নম্বর', 'মিল কাট-অফ সময়, অ্যাডমিন বিকাশ/নগদ নম্বর, ভাষা/থিম ও অ্যাডমিন হ্যান্ডওভার এখান থেকে সেট করুন।'] }
         ]);
       }
 
+      function lockTourScroll(locked) {
+        document.documentElement.style.overflow = locked ? 'hidden' : '';
+        document.body.style.overflow = locked ? 'hidden' : '';
+        document.body.style.touchAction = locked ? 'none' : '';
+      }
+      (function attachTourScrollGuard() {
+        const ov = document.getElementById('tour-overlay');
+        if (!ov || ov.dataset.scrollGuard) return;
+        ov.dataset.scrollGuard = '1';
+        const block = (e) => {
+          if (!ov.classList.contains('hidden')) {
+            e.preventDefault();
+          }
+        };
+        ov.addEventListener('wheel', block, { passive: false });
+        ov.addEventListener('touchmove', block, { passive: false });
+      })();
+
       function closeAppTour() {
+        lockTourScroll(false);
         document.getElementById('tour-overlay')?.classList.add('hidden');
         if (state.entryStage === 'app' && state.route !== 'dashboard') {
           state.route = 'dashboard';
@@ -722,13 +743,15 @@
         `;
         if (window.lucide) window.lucide.createIcons();
 
+        lockTourScroll(false);
         requestAnimationFrame(() => {
           const targetEl = document.querySelector(`[data-tour="${st.target}"]`);
           if (targetEl) {
-            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetEl.scrollIntoView({ behavior: 'instant', block: 'center' });
           }
           positionTourTarget(st);
-          setTimeout(() => positionTourTarget(st), 240);
+          lockTourScroll(true);
+          setTimeout(() => positionTourTarget(st), 120);
         });
       }
       function openPasswordRecoveryModal() {
@@ -1520,6 +1543,84 @@
               </button>
             </div>
             ${monthBarHtml(isClosed)}
+            ${(() => {
+              const totalCredit = myBill.paidTotal + myBill.marketCredit;
+              const netDiff = totalCredit - myBill.totalCharges;
+              const isPos = netDiff >= 0;
+              const activeMems = state.members.filter(m => m.status === 'ACTIVE').sort((a,b) => a.full_name.localeCompare(b.full_name));
+              const dayIdx = Math.max(0, new Date().getDate() - 1);
+              const todayBuyer = activeMems.length ? activeMems[dayIdx % activeMems.length] : null;
+              const tmrwBuyer = activeMems.length ? activeMems[(dayIdx + 1) % activeMems.length] : null;
+              const pendingList = state.mealRequests.filter(r => r.status === 'PENDING');
+              const myTodayRec = {};
+              state.attendance.filter(a => a.date_iso === todayIso && a.member_uid === state.authUser.id && !String(a.id).includes('_GUEST_')).forEach(a => { myTodayRec[a.meal_period] = a.status; });
+              const pBn = { BREAKFAST: 'সকাল', LUNCH: 'দুপুর', DINNER: 'রাত' };
+              return `
+                <div data-tour="tour-live-balance" class="glass-elevated p-4 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm">${prefs.lang === 'bn' ? 'আমার চলতি ব্যালেন্স' : 'My Live Balance'}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" style="background:${isPos ? 'rgba(16,185,129,0.16);color:#10b981' : 'rgba(245,158,11,0.16);color:#f59e0b'}">${isPos ? '+' : '-'}৳${Math.abs(netDiff).toFixed(2)}</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 text-xs">
+                    <div>
+                      <div style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'মোট জমা' : 'Paid + Credit'}</div>
+                      <div class="font-bold text-sm text-emerald-500">৳${totalCredit.toFixed(2)}</div>
+                      ${myBill.marketCredit > 0 ? `<div class="text-[10px]" style="color:var(--text-muted)">(বাজার ৳${myBill.marketCredit.toFixed(0)})</div>` : ''}
+                    </div>
+                    <div class="text-center">
+                      <div style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'আমার মিল' : 'My Meals'}</div>
+                      <div class="font-bold text-sm">${myBill.weightedMeals}</div>
+                    </div>
+                    <div class="text-right">
+                      <div style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'সম্ভাব্য বিল' : 'Est. Bill'}</div>
+                      <div class="font-bold text-sm">৳${myBill.totalCharges.toFixed(2)}</div>
+                    </div>
+                  </div>
+                </div>
+                ${isAdmin && pendingList.length ? `
+                  <div class="glass-elevated p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-sm text-amber-500">${prefs.lang === 'bn' ? `পেন্ডিং মিল রিকোয়েস্ট (${pendingList.length})` : `Pending Meal Requests (${pendingList.length})`}</span>
+                      <button data-action="nav" data-route="meals" class="text-xs font-semibold" style="color:var(--primary)">${prefs.lang === 'bn' ? 'সব দেখুন' : 'View All'}</button>
+                    </div>
+                    ${pendingList.slice(0, 2).map(r => `
+                      <div class="flex items-center justify-between gap-2 text-xs pt-1">
+                        <div class="min-w-0 flex-1">
+                          <div class="font-semibold truncate">${r.member_name} • ${prefs.lang === 'bn' ? (pBn[r.meal_period] || r.meal_period) : r.meal_period}</div>
+                          <div class="truncate" style="color:var(--text-muted)">${r.date_iso}${r.reason ? ' — ' + r.reason : ''}</div>
+                        </div>
+                        <div class="flex gap-1.5">
+                          <button data-action="review-req" data-id="${r.id}" data-decision="REJECTED" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 font-semibold">${prefs.lang === 'bn' ? 'বাতিল' : 'Reject'}</button>
+                          <button data-action="review-req" data-id="${r.id}" data-decision="APPROVED" class="px-2.5 py-1 rounded-lg text-white font-semibold" style="background:var(--primary)">${prefs.lang === 'bn' ? 'অনুমোদন' : 'Approve'}</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>` : (!isAdmin ? `
+                  <div class="glass-card p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-sm">${prefs.lang === 'bn' ? 'আজকের আমার মিল' : "Today's My Meals"}</span>
+                      <span class="text-[11px]" style="color:var(--text-muted)">${prefs.lang === 'bn' ? `কাট-অফ: ${prefs.mealCutoffHour || 10}:00` : `Cutoff: ${prefs.mealCutoffHour || 10}:00`}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                      ${['BREAKFAST', 'LUNCH', 'DINNER'].map(p => {
+                        const st = myTodayRec[p] || 'NOT_RECORDED';
+                        const lbl = st === 'PRESENT' ? t.mealOn : (st === 'ABSENT' ? t.mealOff : '—');
+                        const col = st === 'PRESENT' ? '#10b981' : (st === 'ABSENT' ? '#f43f5e' : 'var(--text-muted)');
+                        return `<div class="p-2 rounded-xl" style="background:rgba(148,163,184,0.08);border:1px solid rgba(148,163,184,0.18)"><div class="text-[10px]" style="color:var(--text-muted)">${prefs.lang === 'bn' ? pBn[p] : p}</div><div class="font-bold mt-0.5" style="color:${col}">${lbl}</div></div>`;
+                      }).join('')}
+                    </div>
+                    <button data-action="open-meal-req" class="w-full py-2 rounded-xl text-xs font-semibold text-white" style="background:var(--primary)">${prefs.lang === 'bn' ? 'এডমিনকে মিল রিকোয়েস্ট পাঠান' : 'Request Meal Change'}</button>
+                  </div>` : '')}
+                ${todayBuyer ? `
+                  <div data-tour="tour-bazar-roster" class="glass-card p-3.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-bold truncate">${prefs.lang === 'bn' ? `আজকের বাজারের পালা: ${todayBuyer.full_name}` : `Today's Bazar: ${todayBuyer.full_name}`}</div>
+                      ${tmrwBuyer ? `<div class="text-[11px] truncate" style="color:var(--text-muted)">${prefs.lang === 'bn' ? `আগামীকাল: ${tmrwBuyer.full_name}` : `Tomorrow: ${tmrwBuyer.full_name}`}</div>` : ''}
+                    </div>
+                    <button data-action="send-bazar-reminder" data-uid="${todayBuyer.uid}" data-name="${todayBuyer.full_name}" class="px-3 py-1.5 rounded-xl text-xs font-semibold glass-card whitespace-nowrap">${prefs.lang === 'bn' ? 'রিমাইন্ডার' : 'Remind'}</button>
+                  </div>` : ''}
+              `;
+            })()}
             <div class="glass-elevated p-4">
               <div class="text-sm font-bold mb-2.5">${t.quickActions}</div>
               <div class="grid grid-cols-3 gap-2.5">
@@ -1555,28 +1656,43 @@
             </div>`;
         } else if (state.route === 'meals') {
           const recMap = {};
-          state.attendance.filter(a => a.date_iso === state.selectedDate).forEach(a => { recMap[a.member_uid + '_' + a.meal_period] = a.status; });
+          const guestMap = {};
+          state.attendance.filter(a => a.date_iso === state.selectedDate).forEach(a => {
+            if (String(a.id).includes('_GUEST_')) {
+              if (a.status === 'PRESENT') guestMap[a.member_uid + '_' + a.meal_period] = (guestMap[a.member_uid + '_' + a.meal_period] || 0) + 1;
+            } else {
+              recMap[a.member_uid + '_' + a.meal_period] = a.status;
+            }
+          });
+          const cutoffHr = Number(prefs.mealCutoffHour || 10);
+          const isPastCutoffToday = state.selectedDate === todayIso && new Date().getHours() >= cutoffHr;
+          const pBn = { BREAKFAST: 'সকাল', LUNCH: 'দুপুর', DINNER: 'রাত' };
           body += `
             <div class="flex gap-2">
               <button data-action="meals-tab" data-tab="daily" class="flex-1 py-2.5 rounded-xl text-xs font-bold ${state.mealsTab === 'daily' ? 'chip-active glass-elevated' : 'glass-card'}">${t.meals}</button>
-              <button data-action="meals-tab" data-tab="requests" class="flex-1 py-2.5 rounded-xl text-xs font-bold ${state.mealsTab === 'requests' ? 'chip-active glass-elevated' : 'glass-card'}">Requests ${pendingReqs > 0 ? '(' + pendingReqs + ')' : ''}</button>
+              <button data-action="meals-tab" data-tab="requests" class="flex-1 py-2.5 rounded-xl text-xs font-bold ${state.mealsTab === 'requests' ? 'chip-active glass-elevated' : 'glass-card'}">${prefs.lang === 'bn' ? 'রিকোয়েস্ট' : 'Requests'} ${pendingReqs > 0 ? '(' + pendingReqs + ')' : ''}</button>
             </div>`;
           if (state.mealsTab === 'daily') {
             body += `
               <div class="glass-elevated p-4">
                 <div class="flex items-center justify-between mb-2">
                   <button data-action="prev-day" class="p-2 rounded-full"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
-                  <div class="text-center"><div class="font-bold text-sm">${state.selectedDate}</div><div class="text-[11px]" style="color:var(--text-muted)">0.5 / 1.0 / 0.5</div></div>
+                  <div class="text-center"><div class="font-bold text-sm">${state.selectedDate}</div><div class="text-[11px] ${isPastCutoffToday ? 'text-amber-500 font-semibold' : ''}" style="${isPastCutoffToday ? '' : 'color:var(--text-muted)'}">${prefs.lang === 'bn' ? `০.৫ / ১.০ / ০.৫ • কাট-অফ ${cutoffHr}:00` : `0.5 / 1.0 / 0.5 • Cutoff ${cutoffHr}:00`}</div></div>
                   <button data-action="next-day" class="p-2 rounded-full"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
                 </div>
-                ${!canEditDate ? `<div class="text-center text-xs font-semibold text-amber-600 dark:text-amber-400">Past month records are read-only</div>` : (isAdmin ? `<div class="flex gap-2"><button data-action="mark-all-present" class="flex-1 py-2.5 rounded-xl font-semibold text-sm text-white" style="background:var(--primary)">${t.markAllPresent}</button><button data-action="copy-yesterday-meals" class="px-3.5 py-2.5 rounded-xl font-semibold text-xs glass-card">গতকাল কপি</button></div>` : `<button data-action="open-meal-req" class="w-full py-2.5 rounded-xl font-semibold text-sm glass-card">Request Meal Off</button>`)}
+                ${!canEditDate ? `<div class="text-center text-xs font-semibold text-amber-600 dark:text-amber-400">Past month records are read-only</div>` : (isAdmin ? `<div class="flex gap-2"><button data-action="mark-all-present" class="flex-1 py-2.5 rounded-xl font-semibold text-xs text-white" style="background:var(--primary)">${t.markAllPresent}</button><button data-action="copy-yesterday-meals" class="flex-1 py-2.5 rounded-xl font-semibold text-xs glass-card">${prefs.lang === 'bn' ? 'গতকাল কপি' : 'Copy Prev'}</button></div>` : `<button data-action="open-meal-req" class="w-full py-2.5 rounded-xl font-semibold text-xs glass-card">${prefs.lang === 'bn' ? (isPastCutoffToday ? 'মিল রিকোয়েস্ট (Late)' : 'মিল পরিবর্তনের রিকোয়েস্ট') : (isPastCutoffToday ? 'Request Meal Change (Late)' : 'Request Meal Off / On')}</button>`)}
               </div>
               ${state.members.filter(m => m.status === 'ACTIVE').map(m => `
                 <div class="glass-card p-4">
-                  <div class="flex items-center gap-2.5 mb-2">${avatarHtml(m.full_name, m.photo_url, 34)}<span class="font-semibold">${m.full_name}</span></div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2.5 min-w-0">${avatarHtml(m.full_name, m.photo_url, 34)}<span class="font-semibold truncate">${m.full_name}</span></div>
+                    ${isAdmin && canEditDate ? `<button data-action="open-guest-meal" data-uid="${m.uid}" data-name="${m.full_name}" class="chip text-[11px] whitespace-nowrap">+ গেস্ট</button>` : ''}
+                  </div>
                   ${['BREAKFAST', 'LUNCH', 'DINNER'].map(p => {
                     const st = recMap[m.uid + '_' + p] || 'NOT_RECORDED';
-                    return `<div class="flex items-center justify-between py-1 text-xs"><span>${p} (${MEAL_WEIGHTS[p]})</span><div class="flex gap-1.5">
+                    const gc = guestMap[m.uid + '_' + p] || 0;
+                    const pName = prefs.lang === 'bn' ? pBn[p] : p;
+                    return `<div class="flex items-center justify-between py-1 text-xs"><div><span>${pName} (${MEAL_WEIGHTS[p]})</span>${gc > 0 ? `<div class="text-[10px] font-semibold" style="color:var(--primary)">+${gc} গেস্ট (+${(gc * MEAL_WEIGHTS[p]).toFixed(1)} মিল)</div>` : ''}</div><div class="flex gap-1.5">
                       <button data-action="set-att" ${canEditDate && isAdmin ? '' : 'disabled'} data-uid="${m.uid}" data-period="${p}" data-status="PRESENT" class="chip ${st === 'PRESENT' ? 'chip-active' : ''}">${t.mealOn}</button>
                       <button data-action="set-att" ${canEditDate && isAdmin ? '' : 'disabled'} data-uid="${m.uid}" data-period="${p}" data-status="ABSENT" class="chip ${st === 'ABSENT' ? 'border-rose-500 text-rose-500 bg-rose-500/10' : ''}">${t.mealOff}</button>
                     </div></div>`;
@@ -1624,8 +1740,13 @@
                 <div><div style="color:var(--text-muted)">Market</div><div class="font-bold text-sm">৳${summary.totalMarket.toFixed(2)}</div></div>
                 <div class="text-right"><div style="color:var(--text-muted)">Paid</div><div class="font-bold text-sm">৳${summary.totalPayments.toFixed(2)}</div></div>
               </div>
-              ${isAdmin && isCurrentRealMonth() ? `<div class="flex gap-2 pt-1">${!isClosed ? `<button data-action="toggle-rate-preview" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-500/15">${state.previewMealRate ? 'Hide Rate' : 'Preview Rate'}</button>` : ''}<button data-action="toggle-close-month" class="flex-1 py-2 rounded-xl text-xs font-semibold" style="background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary)">${isClosed ? 'Reopen Month' : 'Close Month'}</button><button data-action="share-bills" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-card">শেয়ার</button></div>` : `<div class="mt-2"><button data-action="share-bills" class="w-full py-2 rounded-xl text-xs font-semibold glass-card">বিল শেয়ার করুন</button></div>`}
+              ${isAdmin && isCurrentRealMonth() ? `<div class="flex gap-2 pt-1">${!isClosed ? `<button data-action="toggle-rate-preview" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-500/15">${state.previewMealRate ? (prefs.lang === 'bn' ? 'লুকান' : 'Hide') : (prefs.lang === 'bn' ? 'প্রিভিউ' : 'Preview')}</button>` : ''}<button data-action="toggle-close-month" class="flex-1 py-2 rounded-xl text-xs font-semibold" style="background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary)">${isClosed ? (prefs.lang === 'bn' ? 'পুনরায় খুলুন' : 'Reopen') : (prefs.lang === 'bn' ? 'মাস ক্লোজ' : 'Close')}</button><button data-action="share-receipt-png" class="flex-1 py-2 rounded-xl text-xs font-semibold glass-card">${prefs.lang === 'bn' ? 'রসিদ কার্ড' : 'Receipt'}</button></div>` : `<div class="mt-2"><button data-action="share-receipt-png" class="w-full py-2 rounded-xl text-xs font-semibold glass-card">${prefs.lang === 'bn' ? 'রসিদ কার্ড শেয়ার / ডাউনলোড' : 'Share Receipt Card'}</button></div>`}
             </div>
+            ${prefs.adminPaymentNumber ? `
+              <div class="glass-card p-3.5 flex items-center justify-between gap-2">
+                <div><div class="text-[11px]" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'টাকা পাঠানোর নম্বর (bKash / Nagad)' : 'Admin Payment Number (bKash / Nagad)'}</div><div class="font-bold text-sm" style="color:var(--primary)">${prefs.adminPaymentNumber}</div></div>
+                <button data-action="copy-admin-pay" class="px-3 py-1.5 rounded-xl text-xs font-semibold glass-card">${prefs.lang === 'bn' ? 'কপি' : 'Copy'}</button>
+              </div>` : ''}
             ${!showRateHeader ? `
               <div class="glass-card p-6 text-center space-y-1.5">
                 <i data-lucide="calendar" class="w-8 h-8 mx-auto" style="color:var(--primary)"></i>
@@ -1815,6 +1936,18 @@
               </div>`;
             })()}
             ${isAdmin ? `
+              <div class="glass-card p-4 space-y-2.5">
+                <div class="font-bold text-sm">${prefs.lang === 'bn' ? 'স্মার্ট মিল ও পেমেন্ট সেটিংস' : 'Smart Meal & Payment Settings'}</div>
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span>${prefs.lang === 'bn' ? 'মিল রিকোয়েস্ট কাট-অফ (ঘণ্টা)' : 'Meal Cutoff Hour (0-23)'}</span>
+                  <input id="set-cutoff-hr" type="number" min="0" max="23" value="${prefs.mealCutoffHour || 10}" class="glass-input !w-20 text-center" />
+                </div>
+                <div class="space-y-1">
+                  <div class="text-xs" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'bKash / Nagad নম্বর (বিল পেজে দেখাবে)' : 'Admin bKash / Nagad Number'}</div>
+                  <input id="set-pay-num" type="text" value="${prefs.adminPaymentNumber || ''}" placeholder="017XXXXXXXX" class="glass-input" />
+                </div>
+                <button data-action="save-smart-settings" class="w-full py-2 rounded-xl text-xs font-semibold text-white" style="background:var(--primary)">${prefs.lang === 'bn' ? 'সেটিংস সেভ করুন' : 'Save Settings'}</button>
+              </div>
               <div class="glass-card p-4 space-y-2.5">
                 <div class="font-bold text-sm">${t.workspace}</div>
                 <button data-action="open-rename-mess" class="w-full py-2 flex justify-between text-sm"><span>Rename Mess (${state.mess.name})</span><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
@@ -2135,7 +2268,7 @@
           const d = new Date(state.selectedDate + 'T00:00:00');
           d.setDate(d.getDate() - 1);
           const yIso = localIsoDate(d);
-          const prevRows = state.attendance.filter(a => a.date_iso === yIso);
+          const prevRows = state.attendance.filter(a => a.date_iso === yIso && !String(a.id).includes('_GUEST_'));
           if (!prevRows.length) { showToast('গতকালের কোনো মিল রেকর্ড পাওয়া যায়নি'); return; }
           const payload = prevRows.map(a => ({
             id: `${state.mess.id}_${a.member_uid}_${state.selectedDate}_${a.meal_period}`,
@@ -2200,7 +2333,91 @@
           });
           await loadMessData(); render();
         } else if (action === 'open-meal-req') {
-          openModal(`<div class="font-bold mb-3">Request Meal Off</div><select id="req-period" class="glass-input mb-2"><option>BREAKFAST</option><option>LUNCH</option><option>DINNER</option></select><input id="req-reason" type="text" placeholder="Reason" class="glass-input mb-3" /><div class="flex gap-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="submit-meal-req" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Submit</button></div>`);
+          const cutoffHr = Number(prefs.mealCutoffHour || 10);
+          const isLate = state.selectedDate === todayIso && new Date().getHours() >= cutoffHr;
+          openModal(`<div class="font-bold mb-1">${prefs.lang === 'bn' ? 'মিল রিকোয়েস্ট' : 'Request Meal Change'} (${state.selectedDate})</div>${isLate ? `<div class="text-xs font-semibold text-amber-500 mb-2">${prefs.lang === 'bn' ? `সতর্কতা: কাট-অফ (${cutoffHr}:00) পার হয়েছে — এটি Late Request হবে।` : `Late Request: Past cutoff (${cutoffHr}:00).`}</div>` : '<div class="mb-2"></div>'}<select id="req-period" class="glass-input mb-2"><option value="BREAKFAST">সকাল (Breakfast 0.5)</option><option value="LUNCH" selected>দুপুর (Lunch 1.0)</option><option value="DINNER">রাত (Dinner 0.5)</option></select><input id="req-reason" type="text" placeholder="${prefs.lang === 'bn' ? 'কারণ লিখুন' : 'Reason'}" class="glass-input mb-3" /><div class="flex gap-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">${prefs.lang === 'bn' ? 'বাতিল' : 'Cancel'}</button><button data-action="submit-meal-req" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">${prefs.lang === 'bn' ? 'পাঠান' : 'Submit'}</button></div>`);
+        } else if (action === 'open-guest-meal') {
+          const tUid = el.dataset.uid, tName = el.dataset.name;
+          const cntFor = (p) => state.attendance.filter(a => a.date_iso === state.selectedDate && a.member_uid === tUid && a.meal_period === p && String(a.id).includes('_GUEST_') && a.status === 'PRESENT').length;
+          openModal(`<div class="font-bold text-base mb-1">${prefs.lang === 'bn' ? 'গেস্ট মিল' : 'Guest Meal'} — ${tName}</div><div class="text-[11px] mb-3" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'গেস্টের মিল হোস্টের মোট মিলের সাথে যোগ হবে ও সাধারণ মিল রেটে হিসাব হবে।' : 'Guest meals add to host total meals at normal meal rate.'}</div><select id="gm-period" class="glass-input mb-2"><option value="BREAKFAST">সকাল (০.৫) — বর্তমান ${cntFor('BREAKFAST')}</option><option value="LUNCH" selected>দুপুর (১.০) — বর্তমান ${cntFor('LUNCH')}</option><option value="DINNER">রাত (০.৫) — বর্তমান ${cntFor('DINNER')}</option></select><input id="gm-count" type="number" min="0" max="10" value="${cntFor('LUNCH') || 1}" placeholder="গেস্ট সংখ্যা (0-10)" class="glass-input mb-3" /><div class="flex gap-2"><button data-action="close-modal" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">${prefs.lang === 'bn' ? 'বাতিল' : 'Cancel'}</button><button data-action="save-guest-meal" data-uid="${tUid}" data-name="${tName}" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">${prefs.lang === 'bn' ? 'সেভ করুন' : 'Save'}</button></div>`);
+        } else if (action === 'save-guest-meal') {
+          const tUid = el.dataset.uid, tName = el.dataset.name;
+          const period = document.getElementById('gm-period').value || 'LUNCH';
+          const cnt = Math.max(0, Math.min(10, parseInt(document.getElementById('gm-count').value || '0', 10) || 0));
+          const prefix = `${state.mess.id}_${tUid}_${state.selectedDate}_${period}_GUEST_`;
+          const existing = state.attendance.filter(a => String(a.id).startsWith(prefix)).map(a => parseInt(String(a.id).replace(prefix, ''), 10) || 0);
+          const maxIdx = Math.max(cnt, ...existing, 0);
+          const rows = [];
+          for (let i = 1; i <= maxIdx; i++) {
+            rows.push({
+              id: prefix + i, mess_id: state.mess.id, member_uid: tUid, date_iso: state.selectedDate,
+              meal_period: period, status: i <= cnt ? 'PRESENT' : 'ABSENT', updated_by_uid: state.authUser.id
+            });
+          }
+          if (rows.length) await supabase.from('attendance').upsert(rows);
+          closeModal(); await loadMessData(); render(); showToast(`${tName}-এর গেস্ট মিল আপডেট হয়েছে (${cnt} জন)`);
+        } else if (action === 'send-bazar-reminder') {
+          const tUid = el.dataset.uid, tName = el.dataset.name;
+          const convId = `${state.mess.id}_${tUid}`;
+          await supabase.from('messages').insert({
+            id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+            mess_id: state.mess.id, conversation_id: convId, sender_uid: state.authUser.id,
+            sender_name: state.userProfile.full_name, receiver_uid: tUid,
+            text: `আজ আপনার বাজারের পালা 🛒 (${tName})`, read_by: [state.authUser.id]
+          });
+          triggerRemotePush(tUid, 'বাজারের রিমাইন্ডার', `আজ আপনার বাজারের পালা (${tName})`);
+          showToast(`${tName}-কে রিমাইন্ডার পাঠানো হয়েছে`);
+        } else if (action === 'copy-admin-pay') {
+          await navigator.clipboard.writeText(prefs.adminPaymentNumber || '');
+          showToast('নম্বর কপি হয়েছে');
+        } else if (action === 'save-smart-settings') {
+          const hr = Math.max(0, Math.min(23, parseInt(document.getElementById('set-cutoff-hr')?.value || '10', 10) || 10));
+          const num = (document.getElementById('set-pay-num')?.value || '').trim();
+          prefs.mealCutoffHour = hr;
+          prefs.adminPaymentNumber = num;
+          savePrefs(); render(); showToast('সেটিংস সেভ হয়েছে');
+        } else if (action === 'share-receipt-png') {
+          const summary = calculateMonthlySummary();
+          const isClosed = !!state.closedSnapshots[state.monthKey];
+          const showRate = isClosed || (isAdminRole() && state.previewMealRate);
+          const canvas = document.createElement('canvas');
+          const rowH = 92;
+          canvas.width = 1080;
+          canvas.height = Math.max(900, 440 + summary.bills.length * rowH + 140);
+          const ctx = canvas.getContext('2d');
+          const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          grad.addColorStop(0, '#09151E'); grad.addColorStop(1, '#0F222E');
+          ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#2DD4BF'; ctx.font = 'bold 42px sans-serif'; ctx.fillText('MessMate AI — মাসিক রসিদ', 60, 96);
+          ctx.fillStyle = '#94A3B8'; ctx.font = '28px sans-serif'; ctx.fillText(`মাস: ${state.monthKey} • মিল রেট: ${showRate ? '৳' + summary.displayRate.toFixed(2) : 'মাস শেষে'}`, 60, 148);
+          ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(`মোট মিল: ${summary.totalMeals}   |   মোট বাজার: ৳${summary.totalMarket.toFixed(2)}`, 60, 210);
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.moveTo(60, 244); ctx.lineTo(1020, 244); ctx.stroke();
+          let y = 310;
+          summary.bills.forEach(b => {
+            ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(`${b.name} (${b.weightedMeals} মিল)`, 60, y);
+            const due = b.remaining;
+            ctx.fillStyle = due > 0.01 ? '#FBBF24' : '#34D399';
+            ctx.fillText(due > 0.01 ? `বাকি ৳${due.toFixed(0)}` : (due < -0.01 ? `ফেরত ৳${(-due).toFixed(0)}` : 'পরিশোধিত'), 740, y);
+            ctx.fillStyle = '#94A3B8'; ctx.font = '24px sans-serif';
+            ctx.fillText(`মোট বিল: ৳${b.totalCharges.toFixed(0)}  •  জমা+বাজার: ৳${(b.paidTotal + b.marketCredit).toFixed(0)}`, 60, y + 36);
+            y += rowH;
+          });
+          if (prefs.adminPaymentNumber) {
+            ctx.fillStyle = '#2DD4BF'; ctx.font = 'bold 28px sans-serif';
+            ctx.fillText(`বিকাশ/নগদ (অ্যাডমিন): ${prefs.adminPaymentNumber}`, 60, y + 40);
+          }
+          canvas.toBlob(async (blob) => {
+            if (!blob) return;
+            const file = new File([blob], `MessMate_Receipt_${state.monthKey}.png`, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              try { await navigator.share({ title: `MessMate Receipt (${state.monthKey})`, files: [file] }); return; } catch (_) {}
+            }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `MessMate_Receipt_${state.monthKey}.png`;
+            a.click();
+            showToast('রসিদ কার্ড ডাউনলোড হয়েছে');
+          }, 'image/png');
         } else if (action === 'submit-meal-req') {
           const period = document.getElementById('req-period').value;
           const reason = document.getElementById('req-reason').value.trim() || 'Meal off';
@@ -2892,7 +3109,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.19';
+        const WEB_VER = '2.0.20';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
