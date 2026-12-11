@@ -86,30 +86,46 @@
       background: linear-gradient(135deg, #04131E 0%, #082834 48%, #0B162C 100%);
     }
     .glass-card {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(45, 212, 191, 0.07) 100%), rgba(255, 255, 255, 0.68);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(45, 212, 191, 0.07) 100%), rgba(255, 255, 255, 0.30);
+      backdrop-filter: blur(12px) saturate(165%);
+      -webkit-backdrop-filter: blur(12px) saturate(165%);
       border: 1px solid var(--glass-border-bottom);
       border-top-color: var(--glass-border-top);
-      border-left-color: rgba(255, 255, 255, 0.36);
+      border-left-color: rgba(255, 255, 255, 0.42);
       border-radius: 22px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 24px rgba(2, 8, 23, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(2, 8, 23, 0.12);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.20s ease, border-color 0.18s ease, background 0.18s ease;
     }
     html.dark .glass-card {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(45, 212, 191, 0.06) 100%), rgba(14, 34, 44, 0.72);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(2, 8, 23, 0.26);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 55%, rgba(45, 212, 191, 0.06) 100%), rgba(12, 30, 40, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 10px 26px rgba(2, 8, 23, 0.22);
     }
     .glass-elevated {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(56, 189, 248, 0.07) 100%), rgba(255, 255, 255, 0.84);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(56, 189, 248, 0.08) 100%), rgba(255, 255, 255, 0.40);
+      backdrop-filter: blur(16px) saturate(175%);
+      -webkit-backdrop-filter: blur(16px) saturate(175%);
       border: 1px solid var(--glass-border-bottom);
-      border-top-color: rgba(255, 255, 255, 0.48);
-      border-left-color: rgba(255, 255, 255, 0.32);
+      border-top-color: rgba(255, 255, 255, 0.52);
+      border-left-color: rgba(255, 255, 255, 0.38);
       border-radius: 22px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 32px rgba(2, 8, 23, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 14px 32px rgba(2, 8, 23, 0.16);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.20s ease, background 0.18s ease;
     }
     html.dark .glass-elevated {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(56, 189, 248, 0.07) 100%), rgba(12, 32, 44, 0.86);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 36px rgba(2, 8, 23, 0.34);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 60%, rgba(56, 189, 248, 0.08) 100%), rgba(10, 28, 38, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 36px rgba(2, 8, 23, 0.28);
+    }
+    .glass-select-menu {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05)), rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 20px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 18px 42px rgba(2, 8, 23, 0.34);
+    }
+    html.dark .glass-select-menu {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.025) 60%, rgba(45, 212, 191, 0.08)), rgba(10, 26, 36, 0.56);
+      border-color: rgba(255, 255, 255, 0.22);
     }
     .glass-nav {
       background: var(--nav-bg);
@@ -595,6 +611,7 @@
       }
       function openModal(html) {
         document.getElementById('modal-content').innerHTML = html;
+        enhanceGlassSelects(document.getElementById('modal-content'));
         document.getElementById('modal-backdrop').classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
       }
@@ -763,6 +780,67 @@
           <button data-action="save-recovery-password" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Update Password</button>
         `);
       }
+
+      function enhanceGlassSelects(root) {
+        const container = root || document;
+        container.querySelectorAll('select').forEach(sel => {
+          if (sel.dataset.glassEnhanced) return;
+          sel.dataset.glassEnhanced = '1';
+          sel.classList.add('hidden');
+          const wrap = document.createElement('div');
+          wrap.className = 'relative w-full';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = sel.className.replace('hidden', '') + ' flex items-center justify-between gap-2 text-left';
+          const lbl = document.createElement('span');
+          lbl.className = 'truncate flex-1';
+          const syncLabel = () => {
+            const opt = sel.options[sel.selectedIndex];
+            lbl.textContent = opt ? opt.textContent : '';
+          };
+          syncLabel();
+          const chev = document.createElement('span');
+          chev.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';
+          btn.appendChild(lbl);
+          btn.appendChild(chev);
+          sel.parentNode.insertBefore(wrap, sel);
+          wrap.appendChild(sel);
+          wrap.appendChild(btn);
+
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            document.querySelectorAll('.glass-select-portal').forEach(p => p.remove());
+            const portal = document.createElement('div');
+            portal.className = 'glass-select-portal fixed inset-0 z-[70] flex items-center justify-center p-5';
+            portal.style.background = 'rgba(2, 8, 18, 0.32)';
+            portal.style.backdropFilter = 'blur(4px)';
+            const menu = document.createElement('div');
+            menu.className = 'glass-select-menu w-full max-w-sm p-2 space-y-1 max-h-[60vh] overflow-y-auto';
+            Array.from(sel.options).forEach((opt, i) => {
+              const item = document.createElement('button');
+              item.type = 'button';
+              const active = i === sel.selectedIndex;
+              item.className = 'w-full px-3.5 py-2.5 rounded-xl text-left text-sm flex items-center justify-between gap-2 transition ' + (active ? 'font-bold' : '');
+              item.style.background = active ? 'var(--primary-soft)' : 'transparent';
+              item.style.color = active ? 'var(--primary)' : 'var(--text-primary)';
+              item.innerHTML = `<span class="truncate">${opt.textContent}</span>${active ? '<span class="text-xs font-bold">✓</span>' : ''}`;
+              item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sel.selectedIndex = i;
+                sel.value = opt.value;
+                syncLabel();
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                portal.remove();
+              });
+              menu.appendChild(item);
+            });
+            portal.appendChild(menu);
+            portal.addEventListener('click', (e) => { if (e.target === portal) portal.remove(); });
+            document.body.appendChild(portal);
+          });
+        });
+      }
+
       function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
       document.getElementById('modal-backdrop').addEventListener('click', (e) => {
         if (e.target.id === 'modal-backdrop') closeModal();
@@ -1547,10 +1625,18 @@
               const totalCredit = myBill.paidTotal + myBill.marketCredit;
               const netDiff = totalCredit - myBill.totalCharges;
               const isPos = netDiff >= 0;
-              const activeMems = state.members.filter(m => m.status === 'ACTIVE').sort((a,b) => a.full_name.localeCompare(b.full_name));
-              const dayIdx = Math.max(0, new Date().getDate() - 1);
+              const activeMems = state.members.filter(m => m.status === 'ACTIVE').sort((a,b) => a.full_name.toLowerCase().localeCompare(b.full_name.toLowerCase()) || a.uid.localeCompare(b.uid));
+              const nowD = new Date();
+              const startOfYear = new Date(nowD.getFullYear(), 0, 0);
+              const dayIdx = Math.floor((nowD - startOfYear) / 86400000);
               const todayBuyer = activeMems.length ? activeMems[dayIdx % activeMems.length] : null;
               const tmrwBuyer = activeMems.length ? activeMems[(dayIdx + 1) % activeMems.length] : null;
+              const todayRems = state.messages.filter(m => String(m.text || '').startsWith('আজ আপনার বাজারের পালা') && localIsoDate(new Date(m.sent_at || m.created_at)) === todayIso);
+              const morningSent = todayRems.some(m => new Date(m.sent_at || m.created_at).getHours() < 14);
+              const afternoonSent = todayRems.some(m => new Date(m.sent_at || m.created_at).getHours() >= 14);
+              const isAfternoon = nowD.getHours() >= 14;
+              const remSentSlot = isAfternoon ? afternoonSent : morningSent;
+              const isSelfBazar = todayBuyer && state.authUser && todayBuyer.uid === state.authUser.id;
               const pendingList = state.mealRequests.filter(r => r.status === 'PENDING');
               const myTodayRec = {};
               state.attendance.filter(a => a.date_iso === todayIso && a.member_uid === state.authUser.id && !String(a.id).includes('_GUEST_')).forEach(a => { myTodayRec[a.meal_period] = a.status; });
@@ -1617,7 +1703,7 @@
                       <div class="text-xs font-bold truncate">${prefs.lang === 'bn' ? `আজকের বাজারের পালা: ${todayBuyer.full_name}` : `Today's Bazar: ${todayBuyer.full_name}`}</div>
                       ${tmrwBuyer ? `<div class="text-[11px] truncate" style="color:var(--text-muted)">${prefs.lang === 'bn' ? `আগামীকাল: ${tmrwBuyer.full_name}` : `Tomorrow: ${tmrwBuyer.full_name}`}</div>` : ''}
                     </div>
-                    <button data-action="send-bazar-reminder" data-uid="${todayBuyer.uid}" data-name="${todayBuyer.full_name}" class="px-3 py-1.5 rounded-xl text-xs font-semibold glass-card whitespace-nowrap">${prefs.lang === 'bn' ? 'রিমাইন্ডার' : 'Remind'}</button>
+                    ${!isSelfBazar ? `<button ${remSentSlot ? 'disabled' : `data-action="send-bazar-reminder" data-uid="${todayBuyer.uid}" data-name="${todayBuyer.full_name}"`} class="px-3 py-1.5 rounded-xl text-[11px] font-semibold glass-card whitespace-nowrap ${remSentSlot ? 'opacity-60 cursor-not-allowed' : ''}">${remSentSlot ? (isAfternoon ? (prefs.lang === 'bn' ? 'আজকের রিমাইন্ডার পাঠানো হয়েছে' : 'Sent Today') : (prefs.lang === 'bn' ? 'সকালের রিমাইন্ডার পাঠানো হয়েছে' : 'Sent (AM)')) : (prefs.lang === 'bn' ? 'রিমাইন্ডার' : 'Remind')}</button>` : ''}
                   </div>` : ''}
               `;
             })()}
@@ -2358,6 +2444,12 @@
           closeModal(); await loadMessData(); render(); showToast(`${tName}-এর গেস্ট মিল আপডেট হয়েছে (${cnt} জন)`);
         } else if (action === 'send-bazar-reminder') {
           const tUid = el.dataset.uid, tName = el.dataset.name;
+          if (tUid === state.authUser.id) { showToast('আজ আপনারই বাজারের পালা'); return; }
+          const nowHr = new Date().getHours();
+          const isAft = nowHr >= 14;
+          const todayRems = state.messages.filter(m => String(m.text || '').startsWith('আজ আপনার বাজারের পালা') && localIsoDate(new Date(m.sent_at || m.created_at)) === todayIso);
+          const already = isAft ? todayRems.some(m => new Date(m.sent_at || m.created_at).getHours() >= 14) : todayRems.some(m => new Date(m.sent_at || m.created_at).getHours() < 14);
+          if (already) { showToast(isAft ? 'আজকের রিমাইন্ডার ইতিমধ্যে পাঠানো হয়েছে' : 'সকালের রিমাইন্ডার ইতিমধ্যে পাঠানো হয়েছে'); return; }
           const convId = `${state.mess.id}_${tUid}`;
           await supabase.from('messages').insert({
             id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
@@ -3109,7 +3201,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.20';
+        const WEB_VER = '2.0.21';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
