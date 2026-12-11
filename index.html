@@ -590,6 +590,8 @@
         closedSnapshots: {},
         messages: [],
         aiInput: '',
+        aiSessionId: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+        aiMessages: [], aiApiHistory: [], aiPendingTool: null, aiLoading: false, aiError: null,
         aiPreview: null,
         chatDraft: '',
         showPw: false,
@@ -868,6 +870,7 @@
         state.payments = [];
         state.closedSnapshots = {};
         state.messages = []; state._seededIds = false; state._seenMsgIds = new Set(); state._seenReqIds = new Set(); state.unreadChatCount = 0; state.chatDraft = '';
+        state.aiMessages = []; state.aiApiHistory = []; state.aiPendingTool = null; state.aiLoading = false; state.aiError = null;
         state.selectedMemberUid = null;
         state.chatMemberUid = null;
         state.route = 'dashboard';
@@ -1716,7 +1719,7 @@
                   ['payments', 'credit-card', t.payments],
                   ['members', 'users', t.members],
                   ['expenses', 'receipt-text', t.expenses],
-                  [isAdmin ? 'ai' : 'reports', isAdmin ? 'sparkles' : 'bar-chart-3', isAdmin ? t.ai : t.reports]
+                  ['ai', 'sparkles', t.ai]
                 ].map(([r, ic, lbl]) => `
                   <button data-tour="qa-${r}" data-action="nav" data-route="${r}" class="glass-card glass-press p-3 flex flex-col items-center justify-center gap-1.5">
                     <i data-lucide="${ic}" class="w-5 h-5" style="color:var(--primary)"></i>
@@ -1940,13 +1943,47 @@
               </div>
             </div>`;
         } else if (state.route === 'ai') {
+          const aiSamples = isAdmin
+            ? ['আজকে ১ কেজি আলু ৬০ টাকায় কিনছি আমার নামে', 'এই মাসে আমার কয়টা মিল হয়েছে?', 'কাল দুপুরের মিল বন্ধের রিকোয়েস্ট পাঠাও', 'ডার্ক থিম চালু করো']
+            : ['এই মাসে আমার কয়টা মিল হয়েছে?', 'কাল দুপুরের মিল বন্ধের রিকোয়েস্ট পাঠাও', 'আজকের বাজার মোট কত হয়েছে?', 'ডার্ক থিম চালু করো'];
           body += `
-            <div class="glass-elevated p-4">
-              <div class="flex items-center gap-2 mb-1"><span class="font-bold">Offline Bangla AI Parser</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:rgba(245,158,11,0.16);color:#f59e0b">BETA</span></div>
-              <textarea id="ai-input" rows="2" class="glass-input mb-2" placeholder="যেমন: আজ ২ কেজি আলু ৮০ টাকা">${state.aiInput}</textarea>
-              <button data-action="ai-parse" class="w-full py-2.5 rounded-xl text-white font-semibold text-sm" style="background:var(--primary)">Analyze Command</button>
-            </div>
-            ${state.aiPreview ? `<div class="glass-elevated p-4">${state.aiPreview.valid ? `<div class="text-sm mb-3"><b>${state.aiPreview.type}</b> • ৳${state.aiPreview.amount}</div><div class="flex gap-2"><button data-action="ai-cancel" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">Cancel</button><button data-action="ai-confirm" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">Confirm & Save</button></div>` : `<div class="text-sm text-rose-500">${state.aiPreview.error}</div>`}</div>` : ''}`;
+            <div class="flex flex-col gap-3" style="min-height:68vh">
+              <div class="glass-elevated p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2"><span class="font-bold text-base">বাংলা এআই</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:rgba(16,185,129,0.16);color:#10b981">LIVE AI</span></div>
+                  <div class="text-[11px]" style="color:var(--text-muted)">${isAdmin ? 'বাজার, মিল, জমা বা হিসাব—সব কথা বলেই করুন।' : 'মিল রিকোয়েস্ট, হিসাব বিশ্লেষণ ও সেটিংস বাংলায় বলুন।'}</div>
+                </div>
+                <button data-action="ai-new-chat" class="chip text-xs shrink-0">নতুন চ্যাট</button>
+              </div>
+              ${state.aiError ? `<div class="glass-card p-3 flex items-center justify-between text-xs text-rose-400"><span>${state.aiError}</span><button data-action="ai-dismiss-err" class="chip text-[11px]">ঠিক আছে</button></div>` : ''}
+              ${!state.aiMessages.length ? `
+                <div class="glass-card p-3.5 space-y-2">
+                  <div class="text-[11px] font-semibold" style="color:var(--text-muted)">উদাহরণ হিসেবে যেকোনো একটিতে ট্যাপ করুন:</div>
+                  ${aiSamples.map(s => `<button data-action="ai-sample" data-text="${s.replace(/"/g, '&quot;')}" class="w-full text-left px-3 py-2 rounded-xl text-xs glass-card glass-press truncate">${s}</button>`).join('')}
+                </div>` : ''}
+              <div id="ai-chat-scroll" class="flex-1 space-y-2.5 overflow-y-auto max-h-[50vh] pr-1">
+                ${state.aiMessages.map(m => {
+                  const mine = m.isUser;
+                  const rad = mine ? '16px 16px 4px 16px' : '16px 16px 16px 4px';
+                  const bg = mine ? 'var(--primary-soft)' : 'var(--glass-elevated)';
+                  return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div style="background:${bg};border:1px solid var(--glass-border-top);border-radius:${rad}" class="px-3.5 py-2.5 max-w-[85%] text-sm leading-snug whitespace-pre-wrap">${m.text}</div></div>`;
+                }).join('')}
+                ${state.aiPendingTool ? `
+                  <div class="glass-elevated p-3.5 border border-teal-400/40">
+                    <div class="text-xs font-bold mb-1" style="color:var(--primary)">কাজটি নিশ্চিত করুন</div>
+                    <div class="text-sm mb-3 whitespace-pre-wrap">${state.aiPendingTool.confirmText}</div>
+                    <div class="flex gap-2">
+                      <button data-action="ai-tool-cancel" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold" ${state.aiLoading ? 'disabled' : ''}>বাতিল</button>
+                      <button data-action="ai-tool-confirm" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)" ${state.aiLoading ? 'disabled' : ''}>হ্যাঁ, নিশ্চিত করুন</button>
+                    </div>
+                  </div>` : ''}
+              </div>
+              ${state.aiLoading ? `<div class="text-xs px-1" style="color:var(--text-muted)">বাংলা এআই চিন্তা করছে...</div>` : ''}
+              <div class="glass-elevated p-2 flex gap-2 items-center">
+                <input id="ai-chat-input" type="text" value="${(state.aiInput || '').replace(/"/g, '&quot;')}" placeholder="বাংলায় লিখুন..." class="glass-input !border-0 !bg-transparent" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
+                <button data-action="ai-send" class="px-4 py-2.5 rounded-xl text-white shrink-0" style="background:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="send" class="w-4 h-4"></i></button>
+              </div>
+            </div>`;
         } else if (state.route === 'reports') {
           body += monthBarHtml(isClosed) + `
             <div class="glass-elevated p-4 space-y-2.5">
@@ -2683,29 +2720,33 @@
           const del = await supabase.from('messages').delete().eq('id', el.dataset.id);
           if (!dbOk(del, 'Could not delete message')) return;
           await loadMessData(); render(true);
-        } else if (action === 'ai-parse') {
-          state.aiInput = document.getElementById('ai-input').value;
-          state.aiPreview = parseBanglaCommand(state.aiInput);
+        } else if (action === 'ai-new-chat') {
+          state.aiSessionId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+          state.aiMessages = []; state.aiApiHistory = []; state.aiPendingTool = null; state.aiError = null;
           render();
-        } else if (action === 'ai-cancel') {
-          state.aiPreview = null; render();
-        } else if (action === 'ai-confirm') {
-          const pv = state.aiPreview;
-          if (pv?.valid) {
-            if (pv.type === 'MARKET') {
-              await supabase.from('market_purchases').insert({
-                mess_id: state.mess.id, month_key: state.monthKey, purchase_date_iso: pv.dateIso,
-                item_name: pv.itemName, quantity: pv.qty, unit: pv.unit, unit_price: pv.unitPrice,
-                total_price: pv.amount, paid_by_uid: (!pv.paidByUid || pv.paidByUid === 'MESS_FUND') ? null : pv.paidByUid, created_by_uid: state.authUser.id
-              });
-            } else if (pv.type === 'PAYMENT') {
-              await supabase.from('payments').insert({
-                mess_id: state.mess.id, month_key: state.monthKey, member_uid: pv.memberUid,
-                amount: pv.amount, payment_date_iso: pv.dateIso, payment_method: 'CASH', recorded_by_uid: state.authUser.id
-              });
-            }
-            state.aiPreview = null; state.aiInput = '';
-            await loadMessData(); render(); showToast('Saved');
+        } else if (action === 'ai-dismiss-err') {
+          state.aiError = null; render();
+        } else if (action === 'ai-sample') {
+          await sendWebAiMessage(el.dataset.text || '');
+        } else if (action === 'ai-send') {
+          const inp = document.getElementById('ai-chat-input');
+          const txt = inp ? inp.value.trim() : '';
+          if (txt) { state.aiInput = ''; await sendWebAiMessage(txt); }
+        } else if (action === 'ai-tool-cancel') {
+          const pending = state.aiPendingTool;
+          state.aiPendingTool = null;
+          if (pending) {
+            state.aiApiHistory.push({ role: 'user', content: `[TOOL_RESULT tool="${pending.tool}" status="cancelled"] User cancelled.` });
+            await callWebAiWorker();
+          } else { render(); }
+        } else if (action === 'ai-tool-confirm') {
+          const pending = state.aiPendingTool;
+          state.aiPendingTool = null;
+          if (pending) {
+            state.aiLoading = true; render();
+            const resMsg = await executeWebAiTool(pending.tool, pending.args || {});
+            state.aiApiHistory.push({ role: 'user', content: resMsg });
+            await callWebAiWorker();
           }
         } else if (action === 'save-my-profile') {
           const n = document.getElementById('prof-name').value.trim();
@@ -3201,7 +3242,187 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.21';
+      const AI_WORKER_URL = 'https://messmate-ai-worker.imvengeance238.workers.dev/chat';
+      const AI_WORKER_SECRET = 'imvengeance238.messmate.bangla-ai';
+
+      function buildWebAiContext() {
+        const myUid = state.authUser?.id || '';
+        const isAdmin = state.mess?.current_admin_uid === myUid;
+        return {
+          userId: myUid,
+          userName: state.userProfile?.full_name || 'User',
+          role: isAdmin ? 'ADMIN' : 'MEMBER',
+          messId: state.mess?.id || '',
+          activeMonth: state.monthKey || '',
+          today: todayIso,
+          language: prefs.lang === 'bn' ? 'BANGLA' : 'ENGLISH',
+          sessionId: state.aiSessionId || 'default',
+          members: (state.members || []).map(m => ({ id: m.uid, name: m.full_name, role: m.role || 'MEMBER' }))
+        };
+      }
+
+      async function sendWebAiMessage(text) {
+        const clean = String(text || '').trim();
+        if (!clean || state.aiLoading) return;
+        state.aiMessages.push({ id: String(Date.now()) + Math.random(), isUser: true, text: clean });
+        state.aiApiHistory.push({ role: 'user', content: clean });
+        state.aiLoading = true;
+        state.aiError = null;
+        state.aiPendingTool = null;
+        render();
+        await callWebAiWorker();
+      }
+
+      async function callWebAiWorker() {
+        state.aiLoading = true;
+        render();
+        try {
+          const res = await fetch(AI_WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-MessMate-Secret': AI_WORKER_SECRET },
+            body: JSON.stringify({ messages: state.aiApiHistory, context: buildWebAiContext() })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.text || data.error || 'AI server error');
+          if (data.type === 'tool_call') {
+            if (data.tool === 'analyze_meals') {
+              const toolOut = await executeWebAiTool(data.tool, data.args || {});
+              state.aiApiHistory.push({ role: 'user', content: toolOut });
+              await callWebAiWorker();
+              return;
+            }
+            state.aiPendingTool = { tool: data.tool, args: data.args || {}, confirmText: data.confirmText || 'নিশ্চিত করতে চান?' };
+            state.aiLoading = false;
+          } else {
+            const reply = data.text || 'আমি ঠিক বুঝতে পারিনি।';
+            state.aiApiHistory.push({ role: 'assistant', content: reply });
+            state.aiMessages.push({ id: String(Date.now()) + Math.random(), isUser: false, text: reply });
+            state.aiLoading = false;
+          }
+        } catch (err) {
+          state.aiLoading = false;
+          state.aiError = err.message || 'AI সার্ভারে সংযোগ করা যায়নি।';
+        }
+        render();
+        const box = document.getElementById('ai-chat-scroll');
+        if (box) box.scrollTop = box.scrollHeight;
+      }
+
+      async function executeWebAiTool(tool, args) {
+        const myUid = state.authUser?.id || '';
+        const isAdmin = state.mess?.current_admin_uid === myUid;
+        try {
+          if (tool === 'add_bazar') {
+            const date = args.date || todayIso;
+            const payer = (state.members || []).find(m => m.uid === args.paidBy);
+            if (!payer) return '[TOOL_RESULT tool="add_bazar" status="error"] Invalid paidBy memberId.';
+            const items = Array.isArray(args.items) ? args.items : [];
+            if (!items.length) return '[TOOL_RESULT tool="add_bazar" status="error"] No items provided.';
+            let total = 0;
+            for (const it of items) {
+              const qty = Number(it.quantity || 1);
+              const uPrice = Number(it.unitPrice || 0);
+              const tPrice = Number((qty * uPrice).toFixed(2));
+              total += tPrice;
+              const ins = await supabase.from('market_purchases').insert({
+                mess_id: state.mess.id, month_key: date.slice(0, 7), purchase_date_iso: date,
+                item_name: it.name || 'Bazar', quantity: qty, unit: it.unit || 'pc',
+                unit_price: uPrice, total_price: tPrice, paid_by_uid: payer.uid, created_by_uid: myUid
+              });
+              if (ins.error) return `[TOOL_RESULT tool="add_bazar" status="error"] ${ins.error.message}`;
+            }
+            await loadMessData();
+            return `[TOOL_RESULT tool="add_bazar" status="success"] Saved ${items.length} item(s) totaling ৳${total.toFixed(2)} under ${payer.full_name} on ${date}.`;
+          }
+          if (tool === 'set_meal') {
+            if (!isAdmin) return '[TOOL_RESULT tool="set_meal" status="error"] Permission denied: Only Mess Admin can toggle meals. Suggest send_meal_off_request instead.';
+            const target = (state.members || []).find(m => m.uid === args.memberId);
+            if (!target) return '[TOOL_RESULT tool="set_meal" status="error"] Member not found.';
+            const date = args.date || todayIso;
+            const meal = String(args.meal || 'LUNCH').toUpperCase();
+            const status = args.on ? 'PRESENT' : 'ABSENT';
+            const up = await supabase.from('attendance').upsert({
+              id: `${state.mess.id}_${target.uid}_${date}_${meal}`,
+              mess_id: state.mess.id, member_uid: target.uid, date_iso: date,
+              meal_period: meal, status, updated_by_uid: myUid
+            });
+            if (up.error) return `[TOOL_RESULT tool="set_meal" status="error"] ${up.error.message}`;
+            await loadMessData();
+            return `[TOOL_RESULT tool="set_meal" status="success"] ${target.full_name} ${meal} on ${date} set to ${status}.`;
+          }
+          if (tool === 'send_meal_off_request') {
+            const fromD = new Date((args.fromDate || todayIso) + 'T00:00:00');
+            const toD = new Date((args.toDate || args.fromDate || todayIso) + 'T00:00:00');
+            const meals = Array.isArray(args.meals) ? args.meals : ['LUNCH'];
+            const reason = args.reason || 'Requested via Bangla AI';
+            let count = 0;
+            for (let d = new Date(fromD); d <= toD && count < 42; d.setDate(d.getDate() + 1)) {
+              const iso = d.toISOString().slice(0, 10);
+              for (const m of meals) {
+                const ins = await supabase.from('meal_requests').insert({
+                  mess_id: state.mess.id, member_uid: myUid, member_name: state.userProfile?.full_name || 'Member',
+                  date_iso: iso, meal_period: String(m).toUpperCase(), reason, status: 'PENDING'
+                });
+                if (!ins.error) count++;
+              }
+            }
+            await loadMessData();
+            return `[TOOL_RESULT tool="send_meal_off_request" status="success"] Sent ${count} request(s) to Admin.`;
+          }
+          if (tool === 'add_payment') {
+            if (!isAdmin) return '[TOOL_RESULT tool="add_payment" status="error"] Permission denied: Only Mess Admin can record payments.';
+            const target = (state.members || []).find(m => m.uid === args.memberId);
+            if (!target) return '[TOOL_RESULT tool="add_payment" status="error"] Member not found.';
+            const amt = Number(args.amount || 0);
+            if (amt <= 0) return '[TOOL_RESULT tool="add_payment" status="error"] Amount must be positive.';
+            const method = String(args.paymentMethod || 'CASH').toUpperCase();
+            const ins = await supabase.from('payments').insert({
+              mess_id: state.mess.id, month_key: state.monthKey, member_uid: target.uid,
+              amount: amt, payment_date_iso: todayIso, payment_method: method, recorded_by_uid: myUid
+            });
+            if (ins.error) return `[TOOL_RESULT tool="add_payment" status="error"] ${ins.error.message}`;
+            await loadMessData();
+            return `[TOOL_RESULT tool="add_payment" status="success"] Recorded ৳${amt.toFixed(2)} (${method}) for ${target.full_name}.`;
+          }
+          if (tool === 'change_setting') {
+            if (args.key === 'theme') prefs.themeMode = String(args.value || 'SYSTEM').toUpperCase();
+            else if (args.key === 'language') prefs.lang = String(args.value || '').toUpperCase() === 'ENGLISH' ? 'en' : 'bn';
+            else if (args.key === 'pull_refresh_animation') prefs.refreshTheme = String(args.value || 'SHIMMER_WAVE').toUpperCase();
+            else return `[TOOL_RESULT tool="change_setting" status="error"] Unknown setting key.`;
+            savePrefs(); applyTheme(); render(true);
+            return `[TOOL_RESULT tool="change_setting" status="success"] Updated ${args.key} to ${args.value}.`;
+          }
+          if (tool === 'analyze_meals') {
+            const fromS = args.from || (state.monthKey + '-01');
+            const toS = args.to || todayIso;
+            const weights = { BREAKFAST: 0.5, LUNCH: 1.0, DINNER: 0.5 };
+            const att = (state.attendance || []).filter(a => a.status === 'PRESENT' && a.date_iso >= fromS && a.date_iso <= toS);
+            const pur = (state.purchases || []).filter(p => p.purchase_date_iso >= fromS && p.purchase_date_iso <= toS);
+            const totalMarket = pur.reduce((s, p) => s + Number(p.total_price || 0), 0);
+            const totalMeals = att.reduce((s, a) => s + (weights[a.meal_period] || 0), 0);
+            const rate = totalMeals > 0 ? totalMarket / totalMeals : 0;
+            if (args.memberId) {
+              const mObj = (state.members || []).find(m => m.uid === args.memberId);
+              const mAtt = att.filter(a => a.member_uid === args.memberId);
+              const mw = mAtt.reduce((s, a) => s + (weights[a.meal_period] || 0), 0);
+              const b = mAtt.filter(a => a.meal_period === 'BREAKFAST').length;
+              const l = mAtt.filter(a => a.meal_period === 'LUNCH').length;
+              const d = mAtt.filter(a => a.meal_period === 'DINNER').length;
+              return `[TOOL_RESULT tool="analyze_meals" status="success"] ${fromS} to ${toS} for ${mObj?.full_name || args.memberId}: weightedMeals=${mw} (breakfast=${b}, lunch=${l}, dinner=${d}), messTotalMeals=${totalMeals}, messMarket=৳${totalMarket.toFixed(2)}, estMealRate=৳${rate.toFixed(2)}, estMealCost=৳${(mw * rate).toFixed(2)}.`;
+            }
+            const breakdown = (state.members || []).map(m => {
+              const mw = att.filter(a => a.member_uid === m.uid).reduce((s, a) => s + (weights[a.meal_period] || 0), 0);
+              return `${m.full_name}: ${mw} meals`;
+            }).join('; ');
+            return `[TOOL_RESULT tool="analyze_meals" status="success"] ${fromS} to ${toS} (Whole Mess): totalMeals=${totalMeals}, totalMarket=৳${totalMarket.toFixed(2)}, estMealRate=৳${rate.toFixed(2)}. Breakdown: ${breakdown}`;
+          }
+          return `[TOOL_RESULT tool="${tool}" status="error"] Unknown tool.`;
+        } catch (e) {
+          return `[TOOL_RESULT tool="${tool}" status="error"] ${e.message || 'Execution failed'}`;
+        }
+      }
+
+        const WEB_VER = '2.0.22';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
