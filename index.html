@@ -3273,24 +3273,43 @@
         await callWebAiWorker();
       }
 
-      async function callWebAiWorker() {
+      async function fetchAiWithRetry(payloadObj) {
+        let lastErr;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 60000);
+          try {
+            const res = await fetch(AI_WORKER_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-MessMate-Secret': AI_WORKER_SECRET },
+              body: JSON.stringify(payloadObj),
+              signal: ctrl.signal
+            });
+            clearTimeout(timer);
+            return res;
+          } catch (e) {
+            clearTimeout(timer);
+            lastErr = e;
+          }
+        }
+        throw lastErr;
+      }
+
+      async function callWebAiWorker(toolDepth = 0) {
         state.aiLoading = true;
         render();
         try {
-          const res = await fetch(AI_WORKER_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-MessMate-Secret': AI_WORKER_SECRET },
-            body: JSON.stringify({ messages: state.aiApiHistory, context: buildWebAiContext() })
-          });
+          const res = await fetchAiWithRetry({ messages: state.aiApiHistory, context: buildWebAiContext() });
           const data = await res.json();
           if (!res.ok) throw new Error(data.text || data.error || 'AI server error');
           if (data.type === 'tool_call') {
-            if (data.tool === 'analyze_meals') {
+            if (data.tool === 'analyze_meals' && toolDepth < 2) {
               const toolOut = await executeWebAiTool(data.tool, data.args || {});
               state.aiApiHistory.push({ role: 'user', content: toolOut });
-              await callWebAiWorker();
+              await callWebAiWorker(toolDepth + 1);
               return;
             }
+            if (toolDepth >= 2) throw new Error('AI উত্তর তৈরি করতে বেশি সময় নিচ্ছে, আবার চেষ্টা করুন।');
             state.aiPendingTool = { tool: data.tool, args: data.args || {}, confirmText: data.confirmText || 'নিশ্চিত করতে চান?' };
             state.aiLoading = false;
           } else {
@@ -3300,8 +3319,11 @@
             state.aiLoading = false;
           }
         } catch (err) {
+          if (state.aiApiHistory.length && state.aiApiHistory[state.aiApiHistory.length - 1].role === 'user') {
+            state.aiApiHistory.pop();
+          }
           state.aiLoading = false;
-          state.aiError = err.message || 'AI সার্ভারে সংযোগ করা যায়নি।';
+          state.aiError = err.name === 'AbortError' ? 'নেটওয়ার্ক ধীরগতির কারণে AI সার্ভার থেকে উত্তর আসতে দেরি হচ্ছে।' : (err.message || 'AI সার্ভারে সংযোগ করা যায়নি।');
         }
         render();
         const box = document.getElementById('ai-chat-scroll');
@@ -3422,7 +3444,7 @@
         }
       }
 
-        const WEB_VER = '2.0.22';
+        const WEB_VER = '2.0.23';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
