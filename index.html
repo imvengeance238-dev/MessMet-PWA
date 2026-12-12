@@ -1944,7 +1944,7 @@
             </div>`;
         } else if (state.route === 'ai') {
           const aiSamples = isAdmin
-            ? ['আজকে ১ কেজি আলু ৬০ টাকায় কিনছি আমার নামে', 'এই মাসে আমার কয়টা মিল হয়েছে?', 'কাল দুপুরের মিল বন্ধের রিকোয়েস্ট পাঠাও', 'ডার্ক থিম চালু করো']
+            ? ['আজকে ১ কেজি আলু ৬০ টাকায় কিনছি আমার নামে', 'এই মাসে আমার কয়টা মিল হয়েছে?', 'আজ দুপুরের আমার মিল বন্ধ করো', 'ডার্ক থিম চালু করো']
             : ['এই মাসে আমার কয়টা মিল হয়েছে?', 'কাল দুপুরের মিল বন্ধের রিকোয়েস্ট পাঠাও', 'আজকের বাজার মোট কত হয়েছে?', 'ডার্ক থিম চালু করো'];
           body += `
             <div id="chat-shell">
@@ -3462,7 +3462,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.25';
+        const WEB_VER = '2.0.26';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
