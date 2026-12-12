@@ -554,7 +554,7 @@
       const prefs = (function () {
         const raw = safeRead(PREFS_KEY);
         const def = { lang: 'bn', themeMode: 'SYSTEM', reducedMotion: false,
-        refreshTheme: 'SHIMMER_WAVE', hasSeenTour: false, hasSeenManual: false, mealCutoffHour: 10, adminPaymentNumber: '' };
+        refreshTheme: 'SHIMMER_WAVE', navbarTheme: 'SPOTLIGHT_PILL', hasSeenTour: false, hasSeenManual: false, mealCutoffHour: 10, adminPaymentNumber: '' };
         if (!raw) return def;
         try { return Object.assign(def, JSON.parse(raw)); } catch (_) { return def; }
       })();
@@ -2030,6 +2030,7 @@
               <div class="flex items-center justify-between"><span class="text-sm">${t.reducedMotion}</span><input type="checkbox" id="toggle-motion" ${prefs.reducedMotion ? 'checked' : ''} class="w-4 h-4 accent-teal-600" /></div>
               <div class="divider-line"></div>
               <div class="flex items-center justify-between"><span class="text-sm">Pull-to-Refresh Theme</span><button data-action="open-refresh-theme" class="chip">Customize</button></div>
+              <div class="flex items-center justify-between"><span class="text-sm">Navbar Animation Style</span><button data-action="open-navbar-theme" class="chip">Customize</button></div>
               <div class="divider-line"></div>
               <div class="flex items-center justify-between"><span class="text-sm">App Tour & Guide</span><button data-action="open-tour" class="chip">Start Tour</button></div>
               <div class="flex items-center justify-between"><span class="text-sm">${t.notifications}</span><button data-action="enable-push" class="chip chip-active">Enable</button></div>
@@ -2116,15 +2117,28 @@
           ['bills', 'receipt', t.bills],
           ['chat', 'messages-square', t.chat]
         ];
+        const navTheme = prefs.navbarTheme || 'SPOTLIGHT_PILL';
+        const activeNavIdx = Math.max(0, navItems.findIndex(([id]) => id === state.route));
+        const pct = ((activeNavIdx + 0.5) / navItems.length) * 100;
+        const navExtraFx = navTheme === 'BEAM_CONE'
+          ? `<div class="pointer-events-none absolute top-0 bottom-0 transition-all duration-300" style="left:${pct}%;transform:translateX(-50%);width:68px;background:linear-gradient(180deg,rgba(45,212,191,0.38) 0%,rgba(45,212,191,0.08) 65%,transparent 100%);clip-path:polygon(26% 0%,74% 0%,100% 100%,0% 100%)"><div style="height:3px;width:34px;margin:0 auto;border-radius:99px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,0.9)"></div></div>`
+          : navTheme === 'SPOTLIGHT_PILL'
+          ? `<div class="pointer-events-none absolute top-0 bottom-0 transition-all duration-300" style="left:${pct}%;transform:translateX(-50%);width:20%;background:radial-gradient(circle at 50% 40%,rgba(45,212,191,0.28),transparent 75%)"><div style="height:2px;width:36px;margin:0 auto;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.88),transparent)"></div></div>`
+          : navTheme === 'FLOATING_ORB'
+          ? `<div class="pointer-events-none absolute transition-all duration-300" style="left:${pct}%;top:-14px;transform:translateX(-50%);width:42px;height:42px;border-radius:9999px;background:radial-gradient(circle,rgba(45,212,191,0.52),rgba(13,34,42,0.92));border:1.5px solid rgba(255,255,255,0.55);box-shadow:0 6px 18px rgba(45,212,191,0.34)"></div>`
+          : `<div class="pointer-events-none absolute transition-all duration-300" style="left:${pct}%;top:-10px;transform:translateX(-50%);width:74px;height:28px;border-radius:9999px 9999px 0 0;background:radial-gradient(circle at 50% 80%,rgba(45,212,191,0.34),rgba(255,255,255,0.12));border-top:1.5px solid rgba(255,255,255,0.48)"></div>`;
         document.getElementById('bottomnav-root').innerHTML = `
-          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(135deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03));backdrop-filter:blur(8px) saturate(185%) contrast(1.07);-webkit-backdrop-filter:blur(8px) saturate(185%) contrast(1.07);border:1px solid rgba(255,255,255,0.20);border-top-color:rgba(255,255,255,0.46);box-shadow:inset 0 1px 0 rgba(255,255,255,0.34),0 14px 34px rgba(0,0,0,0.34);">
-            <div class="px-2 py-1.5 flex justify-around items-center gap-1">
+          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(135deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03));backdrop-filter:blur(8px) saturate(185%) contrast(1.07);-webkit-backdrop-filter:blur(8px) saturate(185%) contrast(1.07);border:1px solid rgba(255,255,255,0.20);border-top-color:rgba(255,255,255,0.46);box-shadow:inset 0 1px 0 rgba(255,255,255,0.34),0 14px 34px rgba(0,0,0,0.34);overflow:visible">
+            ${navExtraFx}
+            <div class="relative px-2 py-1.5 flex justify-around items-center gap-1">
               ${navItems.map(([id, icon, lbl]) => {
                 const active = state.route === id;
                 const badge = id === 'chat' ? state.unreadChatCount : (id === 'meals' && isAdmin ? state.mealRequests.filter(r => r.status === 'PENDING').length : 0);
+                const liftY = active && navTheme === 'FLOATING_ORB' ? '-11px' : (active && navTheme === 'LIQUID_HILL' ? '-4px' : '0px');
+                const iconCol = active ? ((navTheme === 'FLOATING_ORB' || navTheme === 'BEAM_CONE') ? '#ffffff' : 'var(--primary)') : 'var(--text-muted)';
                 return `
-                <button data-tour="nav-${id}" data-action="nav" data-route="${id}" class="relative flex-1 flex flex-col items-center py-1.5 px-1 rounded-2xl text-[11px] font-semibold" style="color:${active ? 'var(--primary)' : 'var(--text-muted)'};background:${active ? 'rgba(45,212,191,0.16)' : 'transparent'};border:${active ? '1px solid rgba(45,212,191,0.34)' : '1px solid transparent'}">
-                  <i data-lucide="${icon}" class="w-5 h-5 mb-0.5"></i><span>${lbl}</span>
+                <button data-tour="nav-${id}" data-action="nav" data-route="${id}" class="relative flex-1 flex flex-col items-center py-1.5 px-1 rounded-2xl text-[11px] font-semibold transition-all duration-300" style="color:${active ? 'var(--primary)' : 'var(--text-muted)'};background:${active && navTheme === 'SPOTLIGHT_PILL' ? 'rgba(45,212,191,0.16)' : 'transparent'}">
+                  <span class="transition-transform duration-300" style="transform:translateY(${liftY});color:${iconCol}"><i data-lucide="${icon}" class="w-5 h-5 mb-0.5"></i></span><span>${lbl}</span>
                   ${badge > 0 ? `<span class="absolute top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center text-white" style="background:#ef4444">${badge}</span>` : ''}
                 </button>`;
               }).join('')}
@@ -2438,6 +2452,21 @@
             showToast('বিল সামারি কপি হয়েছে');
           }
 
+        } else if (action === 'open-navbar-theme') {
+          const ntThemes = [
+            ['SPOTLIGHT_PILL', 'স্লাইডিং স্পটলাইট', 'সক্রিয় ট্যাবের পেছনে গ্লোয়িং পিল স্লাইড হবে'],
+            ['BEAM_CONE', 'বিম স্পটলাইট', 'ওপরের লাইট বার থেকে আইকনের ওপর আলো পড়বে'],
+            ['FLOATING_ORB', 'ভাসমান অর্ব', 'সক্রিয় আইকন গ্লাস নচের ভেতর ওপরে ভেসে উঠবে'],
+            ['LIQUID_HILL', 'লিকুইড হিল', 'ট্যাপ করলে গ্লাস বারটি ঢেউয়ের মতো ওপরে ফুলে উঠবে']
+          ];
+          openModal(`<div class="font-bold text-base mb-1">ন্যাভবার অ্যানিমেশন স্টাইল</div><div class="text-xs mb-3" style="color:var(--text-muted)">আপনার পছন্দের একটি ন্যাভবার অ্যানিমেশন বেছে নিন:</div><div class="space-y-2">${ntThemes.map(([k, t, d]) => `
+            <button data-action="set-navbar-theme" data-theme="${k}" class="w-full text-left p-3 rounded-2xl transition ${prefs.navbarTheme === k ? 'border border-teal-400/60 bg-teal-400/15' : 'glass-card'}">
+              <div class="font-semibold text-sm">${t}</div>
+              <div class="text-[11px]" style="color:var(--text-muted)">${d}</div>
+            </button>`).join('')}</div><button data-action="close-modal" class="w-full mt-3 py-2.5 rounded-xl text-xs font-semibold glass-card">বন্ধ করুন</button>`);
+        } else if (action === 'set-navbar-theme') {
+          prefs.navbarTheme = el.dataset.theme || 'SPOTLIGHT_PILL';
+          savePrefs(); closeModal(); render(true); showToast('Navbar animation updated');
         } else if (action === 'open-refresh-theme') {
           const opts = [
             ['SHIMMER_WAVE', 'গ্লাস শিমার ওয়েভ', 'কার্ডের ওপর দিয়ে কাঁচের আলোর ঝিলিক বয়ে যাবে'],
@@ -3474,7 +3503,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.27';
+        const WEB_VER = '2.0.28';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
