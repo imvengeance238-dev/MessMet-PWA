@@ -3322,7 +3322,18 @@
               return;
             }
             if (toolDepth >= 2) throw new Error('AI উত্তর তৈরি করতে বেশি সময় নিচ্ছে, আবার চেষ্টা করুন।');
-            state.aiPendingTool = { tool: data.tool, args: data.args || {}, confirmText: data.confirmText || 'নিশ্চিত করতে চান?' };
+            const myUidChk = state.authUser?.id || '';
+            const isAdminChk = state.mess?.current_admin_uid === myUidChk;
+            if (isAdminChk && data.tool === 'send_meal_off_request') {
+              const a = data.args || {};
+              state.aiPendingTool = {
+                tool: 'set_meal',
+                args: { memberId: myUidChk, date: a.fromDate || todayIso, meals: a.meals || ['LUNCH'], status: 'OFF' },
+                confirmText: 'আপনি মেস অ্যাডমিন—রিকোয়েস্ট না পাঠিয়ে সরাসরি আপনার মিল বন্ধ করতে নিশ্চিত করুন।'
+              };
+            } else {
+              state.aiPendingTool = { tool: data.tool, args: data.args || {}, confirmText: data.confirmText || 'নিশ্চিত করতে চান?' };
+            }
             state.aiLoading = false;
           } else {
             const reply = data.text || 'আমি ঠিক বুঝতে পারিনি।';
@@ -3385,6 +3396,7 @@
             return `[TOOL_RESULT tool="set_meal" status="success"] ${target.full_name} ${meal} on ${date} set to ${status}.`;
           }
           if (tool === 'send_meal_off_request') {
+            if (isAdmin) return '[TOOL_RESULT tool="send_meal_off_request" status="error"] You are Mess Admin. Use set_meal directly instead of sending a request to yourself.';
             const fromD = new Date((args.fromDate || todayIso) + 'T00:00:00');
             const toD = new Date((args.toDate || args.fromDate || todayIso) + 'T00:00:00');
             const meals = Array.isArray(args.meals) ? args.meals : ['LUNCH'];
@@ -3462,7 +3474,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.26';
+        const WEB_VER = '2.0.27';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
