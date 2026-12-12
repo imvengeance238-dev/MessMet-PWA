@@ -3254,11 +3254,6 @@
       })();
     
 
-      bootstrapSession();
-    })();
-
-      // Show clean "What's New" card once when a new Web version loads
-      (function checkWebChangelog() {
       const AI_WORKER_URL = 'https://messmate-ai-worker.imvengeance238.workers.dev/chat';
       const AI_WORKER_SECRET = 'imvengeance238.messmate.bangla-ai';
 
@@ -3461,7 +3456,13 @@
         }
       }
 
-        const WEB_VER = '2.0.24';
+
+      bootstrapSession();
+    })();
+
+      // Show clean "What's New" card once when a new Web version loads
+      (function checkWebChangelog() {
+        const WEB_VER = '2.0.25';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
