@@ -1412,7 +1412,7 @@
         const activeSelStart = document.activeElement?.selectionStart;
         const prevChatEl = document.getElementById('chat-draft');
         if (prevChatEl) state.chatDraft = prevChatEl.value;
-        const prevAiEl = document.getElementById('ai-input');
+        const prevAiEl = document.getElementById('ai-chat-input');
         if (prevAiEl) state.aiInput = prevAiEl.value;
         applyTheme();
         const t = STRINGS[prefs.lang] || STRINGS.en;
@@ -1586,7 +1586,7 @@
         };
 
         document.getElementById('app').classList.add('app-has-topbar');
-        document.body.classList.toggle('chat-locked', state.route === 'chat');
+        document.body.classList.toggle('chat-locked', state.route === 'chat' || state.route === 'ai');
         document.getElementById('topbar-root').innerHTML = `
           <header id="fixed-topbar" class="fixed top-0 left-0 right-0 z-40 glass-nav !border-t-0 border-b border-slate-500/15" style="padding-top:env(safe-area-inset-top)">
             <div class="max-w-2xl mx-auto px-3 h-14 flex items-center justify-between">
@@ -1947,41 +1947,44 @@
             ? ['আজকে ১ কেজি আলু ৬০ টাকায় কিনছি আমার নামে', 'এই মাসে আমার কয়টা মিল হয়েছে?', 'কাল দুপুরের মিল বন্ধের রিকোয়েস্ট পাঠাও', 'ডার্ক থিম চালু করো']
             : ['এই মাসে আমার কয়টা মিল হয়েছে?', 'কাল দুপুরের মিল বন্ধের রিকোয়েস্ট পাঠাও', 'আজকের বাজার মোট কত হয়েছে?', 'ডার্ক থিম চালু করো'];
           body += `
-            <div class="flex flex-col gap-3" style="min-height:68vh">
-              <div class="glass-elevated p-3.5 flex items-center justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2"><span class="font-bold text-base">বাংলা এআই</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:rgba(16,185,129,0.16);color:#10b981">LIVE AI</span></div>
-                  <div class="text-[11px]" style="color:var(--text-muted)">${isAdmin ? 'বাজার, মিল, জমা বা হিসাব—সব কথা বলেই করুন।' : 'মিল রিকোয়েস্ট, হিসাব বিশ্লেষণ ও সেটিংস বাংলায় বলুন।'}</div>
+            <div id="chat-shell">
+              <div class="glass-elevated p-3 flex items-center justify-between gap-2.5 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background:var(--primary-soft);border:1px solid rgba(45,212,191,0.35);color:var(--primary)"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5"><span class="font-bold text-sm truncate">বাংলা এআই</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:rgba(16,185,129,0.16);color:#10b981">LIVE</span></div>
+                    <div class="text-[11px] truncate" style="color:var(--text-muted)">${isAdmin ? 'বাজার, মিল, জমা ও হিসাব বাংলায় বলুন' : 'মিল রিকোয়েস্ট, হিসাব ও সেটিংস বাংলায় বলুন'}</div>
+                  </div>
                 </div>
-                <button data-action="ai-new-chat" class="chip text-xs shrink-0">নতুন চ্যাট</button>
+                <button type="button" data-action="ai-new-chat" class="chip text-xs shrink-0">নতুন চ্যাট</button>
               </div>
-              ${state.aiError ? `<div class="glass-card p-3 flex items-center justify-between text-xs text-rose-400"><span>${state.aiError}</span><button data-action="ai-dismiss-err" class="chip text-[11px]">ঠিক আছে</button></div>` : ''}
-              ${!state.aiMessages.length ? `
-                <div class="glass-card p-3.5 space-y-2">
-                  <div class="text-[11px] font-semibold" style="color:var(--text-muted)">উদাহরণ হিসেবে যেকোনো একটিতে ট্যাপ করুন:</div>
-                  ${aiSamples.map(s => `<button data-action="ai-sample" data-text="${s.replace(/"/g, '&quot;')}" class="w-full text-left px-3 py-2 rounded-xl text-xs glass-card glass-press truncate">${s}</button>`).join('')}
-                </div>` : ''}
-              <div id="ai-chat-scroll" class="flex-1 space-y-2.5 overflow-y-auto max-h-[50vh] pr-1">
-                ${state.aiMessages.map(m => {
+              ${state.aiError ? `<div class="glass-card p-3 flex items-center justify-between gap-2 text-xs text-rose-400 shrink-0"><span>${state.aiError}</span><button type="button" data-action="ai-dismiss-err" class="chip text-[11px] shrink-0">ঠিক আছে</button></div>` : ''}
+              <div id="ai-chat-scroll" class="flex-1 overflow-y-auto overscroll-contain space-y-2.5 pr-1" style="min-height:0">
+                ${!state.aiMessages.length ? `
+                  <div class="space-y-2 pt-1">
+                    <div class="text-[11px] font-semibold px-1" style="color:var(--text-muted)">কথা শুরু করতে নিচের যেকোনো একটিতে ট্যাপ করুন:</div>
+                    ${aiSamples.map(s => `<button type="button" data-action="ai-sample" data-text="${s.replace(/"/g, '&quot;')}" class="w-full text-left px-3.5 py-2.5 rounded-2xl text-xs glass-elevated flex items-center gap-2.5 active:scale-[0.98] transition-transform"><i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0 pointer-events-none" style="color:var(--primary)"></i><span class="flex-1 leading-snug pointer-events-none">${s}</span><i data-lucide="chevron-right" class="w-4 h-4 shrink-0 opacity-60 pointer-events-none"></i></button>`).join('')}
+                  </div>` : state.aiMessages.map(m => {
                   const mine = m.isUser;
-                  const rad = mine ? '16px 16px 4px 16px' : '16px 16px 16px 4px';
+                  const rad = mine ? '18px 18px 4px 18px' : '18px 18px 18px 4px';
                   const bg = mine ? 'var(--primary-soft)' : 'var(--glass-elevated)';
-                  return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div style="background:${bg};border:1px solid var(--glass-border-top);border-radius:${rad}" class="px-3.5 py-2.5 max-w-[85%] text-sm leading-snug whitespace-pre-wrap">${m.text}</div></div>`;
+                  const bdr = mine ? 'rgba(45,212,191,0.35)' : 'var(--glass-border-top)';
+                  return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div style="background:${bg};border:1px solid ${bdr};border-radius:${rad}" class="px-3.5 py-2.5 max-w-[85%] text-sm leading-snug whitespace-pre-wrap">${!mine ? `<div class="text-[10px] font-bold mb-0.5" style="color:var(--primary)">বাংলা এআই</div>` : ''}${m.text}</div></div>`;
                 }).join('')}
                 ${state.aiPendingTool ? `
                   <div class="glass-elevated p-3.5 border border-teal-400/40">
                     <div class="text-xs font-bold mb-1" style="color:var(--primary)">কাজটি নিশ্চিত করুন</div>
                     <div class="text-sm mb-3 whitespace-pre-wrap">${state.aiPendingTool.confirmText}</div>
                     <div class="flex gap-2">
-                      <button data-action="ai-tool-cancel" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold" ${state.aiLoading ? 'disabled' : ''}>বাতিল</button>
-                      <button data-action="ai-tool-confirm" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)" ${state.aiLoading ? 'disabled' : ''}>হ্যাঁ, নিশ্চিত করুন</button>
+                      <button type="button" data-action="ai-tool-cancel" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold" ${state.aiLoading ? 'disabled' : ''}>বাতিল</button>
+                      <button type="button" data-action="ai-tool-confirm" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)" ${state.aiLoading ? 'disabled' : ''}>হ্যাঁ, নিশ্চিত করুন</button>
                     </div>
                   </div>` : ''}
               </div>
-              ${state.aiLoading ? `<div class="text-xs px-1" style="color:var(--text-muted)">বাংলা এআই চিন্তা করছে...</div>` : ''}
-              <div class="glass-elevated p-2 flex gap-2 items-center">
+              ${state.aiLoading ? `<div class="text-xs px-1 shrink-0" style="color:var(--text-muted)">বাংলা এআই চিন্তা করছে...</div>` : ''}
+              <div class="glass-elevated p-2 flex gap-2 items-center shrink-0">
                 <input id="ai-chat-input" type="text" value="${(state.aiInput || '').replace(/"/g, '&quot;')}" placeholder="বাংলায় লিখুন..." class="glass-input !border-0 !bg-transparent" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
-                <button data-action="ai-send" class="px-4 py-2.5 rounded-xl text-white shrink-0" style="background:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="send" class="w-4 h-4"></i></button>
+                <button type="button" data-action="ai-send" class="px-4 py-2.5 rounded-xl text-white shrink-0" style="background:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="send" class="w-4 h-4 pointer-events-none"></i></button>
               </div>
             </div>`;
         } else if (state.route === 'reports') {
@@ -2129,7 +2132,7 @@
           </nav>`;
 
         if (window.lucide) window.lucide.createIcons();
-        const chatBox = document.getElementById('chat-scroll-box');
+        const chatBox = document.getElementById('chat-scroll-box') || document.getElementById('ai-chat-scroll');
         if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
         const newChatEl = document.getElementById('chat-draft');
         if (newChatEl && state.chatDraft) newChatEl.value = state.chatDraft;
@@ -2257,10 +2260,23 @@
         }
       }
 
+      document.addEventListener('keydown', async (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.id === 'ai-chat-input') {
+          e.preventDefault();
+          const txt = e.target.value.trim();
+          if (txt && !state.aiLoading && !state.aiPendingTool) {
+            state.aiInput = '';
+            e.target.value = '';
+            await sendWebAiMessage(txt);
+          }
+        }
+      });
+
       document.addEventListener('click', async (e) => {
         const el = e.target.closest('[data-action]');
         if (!el) return;
         const action = el.dataset.action;
+        try {
 
         if (action === 'set-auth-mode') {
           const nextMode = el.dataset.mode;
@@ -2895,6 +2911,7 @@
         } else if (action === 'tour-skip') {
           prefs.hasSeenTour = true; savePrefs(); closeAppTour();
         } else if (action === 'close-modal') closeModal();
+        } catch (err) { console.error('Action error:', err); showToast(err?.message || 'কিছু একটা সমস্যা হয়েছে'); }
       });
 
       document.addEventListener('change', async (e) => {
@@ -3017,7 +3034,7 @@
               shell.style.bottom = '';
               shell.style.height = '';
             }
-            const box = document.getElementById('chat-scroll-box');
+            const box = document.getElementById('chat-scroll-box') || document.getElementById('ai-chat-scroll');
             if (box) box.scrollTop = box.scrollHeight;
           }
         };
@@ -3157,7 +3174,7 @@
         const fx = () => document.getElementById('ptr-fx');
         const appRoot = () => document.getElementById('app');
         document.addEventListener('touchstart', (e) => {
-          if (window.scrollY <= 1 && state.entryStage === 'app' && state.route !== 'chat' && e.touches.length === 1) {
+          if (window.scrollY <= 1 && state.entryStage === 'app' && state.route !== 'chat' && state.route !== 'ai' && e.touches.length === 1) {
             startY = e.touches[0].clientY;
             pulling = true;
             lastDy = 0;
@@ -3444,7 +3461,7 @@
         }
       }
 
-        const WEB_VER = '2.0.23';
+        const WEB_VER = '2.0.24';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
