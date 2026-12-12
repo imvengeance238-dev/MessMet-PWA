@@ -593,6 +593,7 @@
         aiSessionId: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
         aiMessages: [], aiApiHistory: [], aiPendingTool: null, aiLoading: false, aiError: null,
         aiPreview: null,
+        quickMenuOpen: false,
         chatDraft: '',
         showPw: false,
         unreadChatCount: 0,
@@ -1710,24 +1711,7 @@
                   </div>` : ''}
               `;
             })()}
-            <div class="glass-elevated p-4">
-              <div class="text-sm font-bold mb-2.5">${t.quickActions}</div>
-              <div class="grid grid-cols-3 gap-2.5">
-                ${[
-                  ['meals', 'utensils', t.meals],
-                  ['market', 'shopping-basket', t.market],
-                  ['payments', 'credit-card', t.payments],
-                  ['members', 'users', t.members],
-                  ['expenses', 'receipt-text', t.expenses],
-                  ['ai', 'sparkles', t.ai]
-                ].map(([r, ic, lbl]) => `
-                  <button data-tour="qa-${r}" data-action="nav" data-route="${r}" class="glass-card glass-press p-3 flex flex-col items-center justify-center gap-1.5">
-                    <i data-lucide="${ic}" class="w-5 h-5" style="color:var(--primary)"></i>
-                    <span class="text-xs font-semibold truncate max-w-full">${lbl}</span>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
+
             <div data-tour="home-metrics" class="grid grid-cols-2 gap-3">
               ${isAdmin ? `
                 <div data-tour="metric-members" class="glass-card p-4"><div class="text-xs" style="color:var(--text-muted)">${t.totalMembers}</div><div class="text-2xl font-bold mt-1">${state.members.filter(m => m.status === 'ACTIVE').length}</div></div>
@@ -2117,33 +2101,49 @@
           ['bills', 'receipt', t.bills],
           ['chat', 'messages-square', t.chat]
         ];
-        const navTheme = prefs.navbarTheme || 'SPOTLIGHT_PILL';
-        const activeNavIdx = Math.max(0, navItems.findIndex(([id]) => id === state.route));
-        const pct = ((activeNavIdx + 0.5) / navItems.length) * 100;
-        const navExtraFx = navTheme === 'BEAM_CONE'
-          ? `<div class="pointer-events-none absolute top-0 bottom-0 transition-all duration-300" style="left:${pct}%;transform:translateX(-50%);width:68px;background:linear-gradient(180deg,rgba(45,212,191,0.38) 0%,rgba(45,212,191,0.08) 65%,transparent 100%);clip-path:polygon(26% 0%,74% 0%,100% 100%,0% 100%)"><div style="height:3px;width:34px;margin:0 auto;border-radius:99px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,0.9)"></div></div>`
-          : navTheme === 'SPOTLIGHT_PILL'
-          ? `<div class="pointer-events-none absolute top-0 bottom-0 transition-all duration-300" style="left:${pct}%;transform:translateX(-50%);width:20%;background:radial-gradient(circle at 50% 40%,rgba(45,212,191,0.28),transparent 75%)"><div style="height:2px;width:36px;margin:0 auto;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.88),transparent)"></div></div>`
-          : navTheme === 'FLOATING_ORB'
-          ? `<div class="pointer-events-none absolute transition-all duration-300" style="left:${pct}%;top:-14px;transform:translateX(-50%);width:42px;height:42px;border-radius:9999px;background:radial-gradient(circle,rgba(45,212,191,0.52),rgba(13,34,42,0.92));border:1.5px solid rgba(255,255,255,0.55);box-shadow:0 6px 18px rgba(45,212,191,0.34)"></div>`
-          : `<div class="pointer-events-none absolute transition-all duration-300" style="left:${pct}%;top:-10px;transform:translateX(-50%);width:74px;height:28px;border-radius:9999px 9999px 0 0;background:radial-gradient(circle at 50% 80%,rgba(45,212,191,0.34),rgba(255,255,255,0.12));border-top:1.5px solid rgba(255,255,255,0.48)"></div>`;
+        const quickMenuItems = [
+          ['meals', 'utensils', t.meals],
+          ['market', 'shopping-basket', t.market],
+          ['payments', 'credit-card', t.payments],
+          ['members', 'users', t.members],
+          ['expenses', 'receipt-text', t.expenses],
+          ['ai', 'sparkles', t.ai],
+          ['reports', 'bar-chart-3', t.reports],
+          ['settings', 'settings', t.settings],
+          ['profile', 'user', prefs.lang === 'bn' ? 'প্রোফাইল' : 'Profile']
+        ];
         document.getElementById('bottomnav-root').innerHTML = `
-          <nav id="floating-bottom-nav" class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[26px]" style="bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(135deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03));backdrop-filter:blur(8px) saturate(185%) contrast(1.07);-webkit-backdrop-filter:blur(8px) saturate(185%) contrast(1.07);border:1px solid rgba(255,255,255,0.20);border-top-color:rgba(255,255,255,0.46);box-shadow:inset 0 1px 0 rgba(255,255,255,0.34),0 14px 34px rgba(0,0,0,0.34);overflow:visible">
-            ${navExtraFx}
-            <div class="relative px-2 py-1.5 flex justify-around items-center gap-1">
-              ${navItems.map(([id, icon, lbl]) => {
-                const active = state.route === id;
-                const badge = id === 'chat' ? state.unreadChatCount : (id === 'meals' && isAdmin ? state.mealRequests.filter(r => r.status === 'PENDING').length : 0);
-                const liftY = active && navTheme === 'FLOATING_ORB' ? '-11px' : (active && navTheme === 'LIQUID_HILL' ? '-4px' : '0px');
-                const iconCol = active ? ((navTheme === 'FLOATING_ORB' || navTheme === 'BEAM_CONE') ? '#ffffff' : 'var(--primary)') : 'var(--text-muted)';
-                return `
-                <button data-tour="nav-${id}" data-action="nav" data-route="${id}" class="relative flex-1 flex flex-col items-center py-1.5 px-1 rounded-2xl text-[11px] font-semibold transition-all duration-300" style="color:${active ? 'var(--primary)' : 'var(--text-muted)'};background:${active && navTheme === 'SPOTLIGHT_PILL' ? 'rgba(45,212,191,0.16)' : 'transparent'}">
-                  <span class="transition-transform duration-300" style="transform:translateY(${liftY});color:${iconCol}"><i data-lucide="${icon}" class="w-5 h-5 mb-0.5"></i></span><span>${lbl}</span>
-                  ${badge > 0 ? `<span class="absolute top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center text-white" style="background:#ef4444">${badge}</span>` : ''}
-                </button>`;
-              }).join('')}
+          ${state.quickMenuOpen ? `
+            <div data-action="close-quick-menu" class="fixed inset-0 z-30" style="background:rgba(0,0,0,0.28)"></div>
+            <div class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[28px] p-3.5" style="bottom:calc(78px + env(safe-area-inset-bottom));background:linear-gradient(145deg,rgba(255,255,255,0.16),rgba(255,255,255,0.05));backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);border:1px solid rgba(255,255,255,0.24);border-top-color:rgba(255,255,255,0.50);box-shadow:0 20px 44px rgba(0,0,0,0.42);transform-origin:92% 100%;animation:viewRise 0.22s cubic-bezier(0.22,1,0.36,1)">
+              <div class="grid grid-cols-3 gap-2.5">
+                ${quickMenuItems.map(([r, ic, lbl]) => `
+                  <button type="button" data-action="quick-nav" data-route="${r}" class="glass-card glass-press p-3 flex flex-col items-center justify-center gap-1.5 rounded-2xl">
+                    <i data-lucide="${ic}" class="w-5 h-5 pointer-events-none" style="color:${r === 'ai' ? 'var(--primary)' : 'inherit'}"></i>
+                    <span class="text-[11px] font-semibold truncate max-w-full pointer-events-none">${lbl}</span>
+                  </button>
+                `).join('')}
+              </div>
             </div>
-          </nav>`;
+          ` : ''}
+          <div class="fixed left-3 right-3 z-40 max-w-xl mx-auto flex items-center gap-2.5" style="bottom:calc(10px + env(safe-area-inset-bottom))">
+            <nav id="floating-bottom-nav" class="flex-1 rounded-[28px]" style="background:linear-gradient(135deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03));backdrop-filter:blur(10px) saturate(185%) contrast(1.07);-webkit-backdrop-filter:blur(10px) saturate(185%) contrast(1.07);border:1px solid rgba(255,255,255,0.20);border-top-color:rgba(255,255,255,0.46);box-shadow:inset 0 1px 0 rgba(255,255,255,0.34),0 14px 34px rgba(0,0,0,0.34)">
+              <div class="relative px-1.5 py-1.5 flex justify-around items-center gap-1">
+                ${navItems.map(([id, icon, lbl]) => {
+                  const active = state.route === id;
+                  const badge = id === 'chat' ? state.unreadChatCount : (id === 'meals' && isAdmin ? state.mealRequests.filter(r => r.status === 'PENDING').length : 0);
+                  return `
+                  <button type="button" data-tour="nav-${id}" data-action="nav" data-route="${id}" class="relative flex-1 flex flex-col items-center py-1.5 px-1 rounded-2xl text-[11px] font-semibold transition-all" style="color:${active ? 'var(--primary)' : 'var(--text-muted)'};background:${active ? 'rgba(45,212,191,0.16)' : 'transparent'};border:${active ? '1px solid rgba(45,212,191,0.34)' : '1px solid transparent'}">
+                    <i data-lucide="${icon}" class="w-5 h-5 mb-0.5 pointer-events-none"></i><span class="pointer-events-none">${lbl}</span>
+                    ${badge > 0 ? `<span class="absolute top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center text-white" style="background:#ef4444">${badge}</span>` : ''}
+                  </button>`;
+                }).join('')}
+              </div>
+            </nav>
+            <button type="button" data-action="toggle-quick-menu" class="w-[54px] h-[54px] rounded-full shrink-0 flex items-center justify-center transition-transform active:scale-95" style="background:${state.quickMenuOpen ? 'rgba(45,212,191,0.24)' : 'linear-gradient(135deg,rgba(255,255,255,0.16),rgba(255,255,255,0.05))'};backdrop-filter:blur(12px) saturate(185%);-webkit-backdrop-filter:blur(12px) saturate(185%);border:1px solid ${state.quickMenuOpen ? 'rgba(45,212,191,0.52)' : 'rgba(255,255,255,0.26)'};border-top-color:rgba(255,255,255,0.52);box-shadow:0 12px 28px rgba(0,0,0,0.34);color:${state.quickMenuOpen ? 'var(--primary)' : 'inherit'}">
+              <i data-lucide="plus" class="w-6 h-6 pointer-events-none transition-transform duration-200" style="transform:rotate(${state.quickMenuOpen ? '45deg' : '0deg'})"></i>
+            </button>
+          </div>`;
 
         if (window.lucide) window.lucide.createIcons();
         const chatBox = document.getElementById('chat-scroll-box') || document.getElementById('ai-chat-scroll');
@@ -2403,7 +2403,13 @@
           state.entryStage = 'auth';
           state.authMode = 'login';
           render();
-        } else if (action === 'nav') navigateTo(el.dataset.route);
+        } else if (action === 'toggle-quick-menu') {
+          state.quickMenuOpen = !state.quickMenuOpen; render(true);
+        } else if (action === 'close-quick-menu') {
+          state.quickMenuOpen = false; render(true);
+        } else if (action === 'quick-nav') {
+          state.quickMenuOpen = false; navigateTo(el.dataset.route);
+        } else if (action === 'nav') { state.quickMenuOpen = false; navigateTo(el.dataset.route); }
         else if (action === 'back') navigateBack();
         else if (action === 'prev-month') shiftMonth(-1);
         else if (action === 'next-month') shiftMonth(1);
@@ -3005,7 +3011,7 @@
               // Elastic Liquid Glass Touch & Drag Physics (GPU transform-only, zero layout reflow)
       (function initElasticLiquidTouch() {
         let dragEl = null, sX = 0, sY = 0;
-        const sel = 'button, .btn, .lg-transparent, #floating-bottom-nav';
+        const sel = 'button, .btn, .lg-transparent';
         const releaseEl = () => {
           if (!dragEl) return;
           dragEl.style.transition = 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)';
@@ -3097,7 +3103,7 @@
         const topbar = document.getElementById('fixed-topbar');
         if (topbar) topbar.classList.toggle('topbar-scrolled', window.scrollY > 6);
         if (typeof prefs === 'undefined' || typeof state === 'undefined') return;
-        if (prefs.reducedMotion || state.entryStage !== 'app' || state.route === 'chat' || !lgScrollObserver) return;
+        if (prefs.reducedMotion || state.entryStage !== 'app' || state.route === 'chat' || state.route === 'ai' || !lgScrollObserver) return;
         lgScrollObserver.disconnect();
         const routeChanged = lastScrollAnimRoute !== state.route;
         lastScrollAnimRoute = state.route;
@@ -3154,49 +3160,6 @@
         const bubble = e.target.closest('.msg-bubble');
         if (bubble) { e.preventDefault(); openMsgOptionsModal(bubble.dataset.msgId); }
       });
-      // Interactive drag-to-slide across floating bottom nav tabs
-      (function initFloatingNavDrag() {
-        let dragging = false, startX = 0, moved = false;
-        document.addEventListener('pointerdown', (e) => {
-          const nav = e.target.closest('#floating-bottom-nav');
-          if (!nav) return;
-          dragging = true; moved = false; startX = e.clientX;
-        }, { passive: true });
-        document.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
-          if (Math.abs(e.clientX - startX) > 10) moved = true;
-          if (!moved) return;
-          const nav = document.getElementById('floating-bottom-nav');
-          if (!nav) return;
-          const btns = Array.from(nav.querySelectorAll('button[data-route]'));
-          const r = nav.getBoundingClientRect();
-          const idx = Math.max(0, Math.min(btns.length - 1, Math.floor((e.clientX - r.left) / (r.width / btns.length))));
-          btns.forEach((b, i) => {
-            b.style.background = i === idx ? 'rgba(45,212,191,0.24)' : 'transparent';
-            b.style.color = i === idx ? 'var(--primary)' : 'var(--text-muted)';
-          });
-        }, { passive: true });
-        document.addEventListener('pointerup', (e) => {
-          if (!dragging) return;
-          const wasMoved = moved;
-          dragging = false; moved = false;
-          if (!wasMoved) return;
-          const nav = document.getElementById('floating-bottom-nav');
-          if (!nav) return;
-          const btns = Array.from(nav.querySelectorAll('button[data-route]'));
-          const r = nav.getBoundingClientRect();
-          const idx = Math.max(0, Math.min(btns.length - 1, Math.floor((e.clientX - r.left) / (r.width / btns.length))));
-          const targetRoute = btns[idx]?.dataset?.route;
-          if (targetRoute && targetRoute !== state.route) {
-            state.route = targetRoute;
-            try { localStorage.setItem('mm_last_route', state.route); } catch (_) {}
-            render();
-          } else {
-            render(true);
-          }
-        }, { passive: true });
-      })();
-    
       // Full-screen GPU-only Pull-to-Refresh supporting all 4 themes + rubbery bounce
       (function initWebPullToRefresh() {
         let startY = 0, pulling = false, lastDy = 0;
