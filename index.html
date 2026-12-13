@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MessMate" />
-  <meta name="theme-color" content="#1b1a1d" />
+  <meta name="theme-color" content="#0F766E" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <script>
@@ -24,11 +24,9 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>tailwind.config={theme:{extend:{colors:{teal:{300:'#b9aecb',400:'#a79bb8',500:'#8a7e9b',700:'#a79bb8'},emerald:{400:'#8fae95',500:'#7f9e86'},rose:{400:'#c58690',500:'#b87682',600:'#a35a67'},amber:{400:'#c4a46c',500:'#b8975a',600:'#c4a46c'}}}}}</script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-top: #F3F5F9;
@@ -168,6 +166,38 @@
     .view-animate { animation: viewFadeIn 0.14s cubic-bezier(0.2, 0.9, 0.3, 1); }
     .glass-press { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
     .glass-press:active { transform: scale(0.97); }
+    @keyframes aiDotBounce {
+      0%, 80%, 100% { transform: translateY(0) scale(0.8); opacity: 0.45; }
+      40% { transform: translateY(-5px) scale(1.1); opacity: 1; }
+    }
+    .ai-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--primary); animation: aiDotBounce 1.15s infinite ease-in-out; }
+    .ai-dot:nth-child(2) { animation-delay: 0.16s; }
+    .ai-dot:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes aiMenuPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ai-plus-menu { animation: aiMenuPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .ai-plus-btn { transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease; }
+    .ai-plus-btn.open { transform: rotate(45deg) scale(1.05); }
+    .ai-send-btn {
+      width: 0;
+      min-width: 0;
+      opacity: 0;
+      margin-left: 0;
+      transform: scale(0.35);
+      pointer-events: none;
+      overflow: hidden;
+      transition: width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease, transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), margin-left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ai-send-btn.visible {
+      width: 44px;
+      min-width: 44px;
+      opacity: 1;
+      margin-left: 8px;
+      transform: scale(1);
+      pointer-events: auto;
+    }
     @keyframes pulseRing {
       0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.28); }
       50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(45, 212, 191, 0); }
@@ -406,49 +436,6 @@
       border-color: rgba(45,212,191,0.9) !important;
       background: rgba(45,212,191,0.22) !important;
     }
-  
-    /* ===== Liquid Glass redesign: charcoal, matte, no glow ===== */
-    :root,html.dark{--bg-top:#1b1a1d;--bg-bottom:#221f26;--glass-surface:rgba(255,255,255,.05);--glass-elevated:rgba(255,255,255,.07);--glass-border-top:rgba(255,255,255,.2);--glass-border-bottom:rgba(255,255,255,.09);--text-primary:#e8e5ea;--text-muted:#a09ba6;--primary:#a79bb8;--primary-soft:rgba(167,155,184,.14);--divider:rgba(255,255,255,.09);--nav-bg:rgba(30,28,33,.68);color-scheme:dark}
-    html,body{background-color:#1b1a1d}
-    body{font-family:Manrope,"Hind Siliguri",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
-    #mm-bg-fixed,html.dark #mm-bg-fixed{background:#1b1a1d}
-    #mm-bg-fixed::before{content:"";position:absolute;width:70vmax;height:58vmax;right:-30vmax;bottom:-22vmax;border-radius:48% 52% 40% 60%;background:#29232f;filter:blur(8px)}
-    #mm-bg-fixed::after{content:"";position:absolute;width:34vmax;height:20vmax;left:-8vmax;top:36%;border-radius:64px;transform:rotate(-14deg);background:#24262c;filter:blur(8px)}
-    .lg-orb{filter:blur(8px);opacity:1}
-    .lg-orb-1{width:46vmax;height:46vmax;top:-20vmax;right:-14vmax;background:#2b2632}
-    .lg-orb-2{width:26vmax;height:26vmax;bottom:8%;left:-9vmax;background:#272a30}
-    :root:root .glass-card,:root:root .glass-elevated,:root:root .lg-transparent{
-      background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.07),transparent 55%),linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.03));
-      -webkit-backdrop-filter:blur(26px) saturate(120%);backdrop-filter:blur(26px) saturate(120%);
-      border:1px solid rgba(255,255,255,.1);border-top-color:rgba(255,255,255,.22);border-left-color:rgba(255,255,255,.15);
-      border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.3),0 18px 38px rgba(0,0,0,.34)}
-    :root:root .glass-elevated{background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.09),transparent 55%),linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border-radius:30px}
-    :root:root .glass-select-menu{background:rgba(36,33,42,.78);-webkit-backdrop-filter:blur(30px) saturate(120%);backdrop-filter:blur(30px) saturate(120%);border:1px solid rgba(255,255,255,.14);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 22px 46px rgba(0,0,0,.5)}
-    :root:root .glass-nav{background:rgba(30,28,33,.62);-webkit-backdrop-filter:blur(24px) saturate(120%);backdrop-filter:blur(24px) saturate(120%);border-bottom:1px solid rgba(255,255,255,.09);border-radius:0 0 26px 26px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.05)}
-    .topbar-scrolled{box-shadow:0 14px 28px rgba(0,0,0,.42)!important}
-    #bottomnav-root>*{background:rgba(30,28,33,.66)!important;-webkit-backdrop-filter:blur(24px) saturate(120%)!important;backdrop-filter:blur(24px) saturate(120%)!important;border-top:1px solid rgba(255,255,255,.1)!important;border-radius:26px 26px 0 0}
-    :root:root .glass-input,:root:root .lg-input-clear{background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.07);color:var(--text-primary);border-radius:999px;padding:12px 20px;box-shadow:inset 0 2px 6px rgba(0,0,0,.28)}
-    :root:root textarea.glass-input,:root:root textarea.lg-input-clear{border-radius:22px}
-    :root:root .glass-input:focus,:root:root .lg-input-clear:focus{border-color:rgba(255,255,255,.34);background:rgba(0,0,0,.3);transform:none}
-    ::placeholder{color:#8a858f;opacity:1}
-    select option{background:#26232b;color:#e8e5ea}
-    .chip{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text-muted);padding:7px 14px}
-    .chip-active{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:var(--text-primary);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
-    button:hover:not(:disabled){filter:brightness(1.1)}
-    :focus-visible{outline:2px solid rgba(232,229,234,.6);outline-offset:2px}
-    ::selection{background:rgba(167,155,184,.35)}
-    *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
-    /* remove every glow / light-emitting effect */
-    @keyframes pulseRing{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-    @keyframes splashBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
-    @keyframes headerMorphPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-    @keyframes ptrPerimeterPulse{0%{opacity:.2}45%{opacity:.7;border-color:rgba(255,255,255,.4)}100%{opacity:0}}
-    .ptr-full-shimmer{background:linear-gradient(165deg,transparent 15%,rgba(255,255,255,.05) 45%,rgba(255,255,255,.09) 52%,transparent 85%)}
-    .ptr-drop-fall{background:rgba(255,255,255,.4)}
-    .ptr-center-splash{border:2px solid rgba(255,255,255,.3);box-shadow:none}
-    .ptr-perimeter-box{border:1.5px solid rgba(255,255,255,.25);box-shadow:none}
-    .header-morph-active{border-color:rgba(255,255,255,.4)!important;background:rgba(255,255,255,.12)!important}
-    @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
 <body>
@@ -471,10 +458,10 @@
   </main>
   <div id="bottomnav-root"></div>
 
-  <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full text-xs font-semibold max-w-[90vw] text-center" style="bottom:calc(92px + env(safe-area-inset-bottom));background:rgba(14,30,38,0.44);backdrop-filter:blur(4px) saturate(135%);-webkit-backdrop-filter:blur(4px) saturate(135%);border:1px solid rgba(167,155,184,0.45);border-top-color:rgba(255,255,255,0.34);color:#F0FDFA;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 32px rgba(0,0,0,0.42);"></div>
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full text-xs font-semibold max-w-[90vw] text-center" style="bottom:calc(92px + env(safe-area-inset-bottom));background:rgba(14,30,38,0.44);backdrop-filter:blur(4px) saturate(135%);-webkit-backdrop-filter:blur(4px) saturate(135%);border:1px solid rgba(45,212,191,0.45);border-top-color:rgba(255,255,255,0.34);color:#F0FDFA;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 14px 32px rgba(0,0,0,0.42);"></div>
 
     <div id="tour-overlay" class="fixed inset-0 z-50 hidden" style="touch-action:none;overscroll-behavior:contain;pointer-events:auto;">
-    <div id="tour-spot" style="position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(5,10,18,0.74),0 0 0 3px var(--primary);transition:all 0.28s cubic-bezier(0.22,1,0.36,1);pointer-events:none;"></div>
+    <div id="tour-spot" style="position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(5,10,18,0.74),0 0 0 3px var(--primary),0 0 22px rgba(45,212,191,0.45);transition:all 0.28s cubic-bezier(0.22,1,0.36,1);pointer-events:none;"></div>
     <div id="tour-card" class="glass-elevated p-4 space-y-2.5" style="position:fixed;left:16px;right:16px;max-width:400px;margin:0 auto;transition:all 0.25s ease;"></div>
   </div>
   <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -640,7 +627,7 @@
         messages: [],
         aiInput: '',
         aiSessionId: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
-        aiMessages: [], aiApiHistory: [], aiPendingTool: null, aiLoading: false, aiError: null, aiAttachment: null,
+        aiMessages: [], aiApiHistory: [], aiPendingTool: null, aiLoading: false, aiError: null, aiAttachment: null, aiPlusOpen: false,
         aiPreview: null,
         quickMenuOpen: false,
         chatDraft: '',
@@ -1513,7 +1500,7 @@
                 </div>
                 <div class="auth-piece lg-transparent p-5 space-y-3.5" style="--tx:0px;--ty:56px;--dx:0px;--dy:64px;--rot:0deg;--d:100ms">
                   <input id="forgot-email" type="email" placeholder="${prefs.lang === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address'}" class="auth-piece lg-input-clear" style="--tx:-56px;--ty:12px;--dx:-60px;--dy:16px;--rot:-2deg;--d:140ms" />
-                  <button data-action="auth-send-reset" ${state.busy ? 'disabled' : ''} class="auth-piece w-full py-3 rounded-2xl text-white font-semibold text-sm" style="--tx:56px;--ty:28px;--dx:60px;--dy:40px;--rot:2deg;--d:180ms;background:linear-gradient(135deg,#5b5269,#7a6f8c);box-shadow:0 10px 24px rgba(0,0,0,0.35)">
+                  <button data-action="auth-send-reset" ${state.busy ? 'disabled' : ''} class="auth-piece w-full py-3 rounded-2xl text-white font-semibold text-sm" style="--tx:56px;--ty:28px;--dx:60px;--dy:40px;--rot:2deg;--d:180ms;background:linear-gradient(135deg,#0F766E,#14B8A6);box-shadow:0 8px 24px rgba(20,184,166,0.34)">
                     ${prefs.lang === 'bn' ? 'রিসেট লিংক পাঠান' : 'Send Reset Link'}
                   </button>
                 </div>
@@ -1540,7 +1527,7 @@
               <div class="auth-piece lg-transparent p-5 space-y-3" style="--tx:0px;--ty:24px;--dx:0px;--dy:-18px;--rot:0deg;--d:75ms">
                 <input id="auth-email" type="email" placeholder="${prefs.lang === 'bn' ? 'ইমেইল' : 'Email Address'}" class="auth-piece lg-input-clear" style="--tx:-64px;--ty:-14px;--dx:-72px;--dy:-16px;--rot:-2deg;--d:105ms" />
                 <input id="auth-pass" type="password" placeholder="${prefs.lang === 'bn' ? 'পাসওয়ার্ড' : 'Password'}" class="auth-piece lg-input-clear" style="--tx:64px;--ty:10px;--dx:72px;--dy:14px;--rot:2deg;--d:135ms" />
-                <button data-action="auth-email-submit" ${state.busy ? 'disabled' : ''} class="auth-piece w-full py-3 rounded-2xl text-white font-semibold text-sm" style="--tx:0px;--ty:46px;--dx:0px;--dy:54px;--rot:0deg;--d:165ms;background:linear-gradient(135deg,#5b5269,#7a6f8c);box-shadow:0 10px 24px rgba(0,0,0,0.35)">
+                <button data-action="auth-email-submit" ${state.busy ? 'disabled' : ''} class="auth-piece w-full py-3 rounded-2xl text-white font-semibold text-sm" style="--tx:0px;--ty:46px;--dx:0px;--dy:54px;--rot:0deg;--d:165ms;background:linear-gradient(135deg,#0F766E,#14B8A6);box-shadow:0 8px 24px rgba(20,184,166,0.34)">
                   ${isReg ? (prefs.lang === 'bn' ? 'অ্যাকাউন্ট খুলুন' : 'Create Account') : (prefs.lang === 'bn' ? 'সাইন ইন' : 'Sign In')}
                 </button>
                 <div class="flex items-center justify-between text-xs pt-1">
@@ -1655,7 +1642,7 @@
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 border border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300">
                   <i data-lucide="cloud-check" class="w-3.5 h-3.5"></i> ${t.synced}
                 </span>
-                ${state.route !== 'reports' ? `<button data-action="nav" data-route="reports" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></button>` : ''}
+                ${state.route === 'ai' ? `<button type="button" data-action="ai-new-chat" class="chip text-[11px] shrink-0 mr-1">নতুন চ্যাট</button>` : ''}${state.route !== 'reports' ? `<button data-action="nav" data-route="reports" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></button>` : ''}
                 ${state.route !== 'settings' ? `<button data-tour="tour-settings" data-action="nav" data-route="settings" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="settings" class="w-5 h-5"></i></button>` : ''}
                 ${state.route !== 'profile' ? `<button data-action="nav" data-route="profile" class="ml-0.5 rounded-full">${avatarHtml(me.full_name, me.photo_url, 32)}</button>` : ''}
               </div>
@@ -1705,7 +1692,7 @@
                 <div data-tour="tour-live-balance" class="glass-elevated p-4 space-y-2.5">
                   <div class="flex items-center justify-between">
                     <span class="font-bold text-sm">${prefs.lang === 'bn' ? 'আমার চলতি ব্যালেন্স' : 'My Live Balance'}</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" style="background:${isPos ? 'rgba(127,158,134,0.16);color:#10b981' : 'rgba(184,151,90,0.16);color:#f59e0b'}">${isPos ? '+' : '-'}৳${Math.abs(netDiff).toFixed(2)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" style="background:${isPos ? 'rgba(16,185,129,0.16);color:#10b981' : 'rgba(245,158,11,0.16);color:#f59e0b'}">${isPos ? '+' : '-'}৳${Math.abs(netDiff).toFixed(2)}</span>
                   </div>
                   <div class="grid grid-cols-3 gap-2 text-xs">
                     <div>
@@ -1889,7 +1876,7 @@
               const badgeTxt = !showRate
                 ? (prefs.lang === 'bn' ? 'চলমান মাস' : 'Open Month')
                 : (isDue ? `Due ৳${shownDue.toFixed(2)}` : (shownDue < -0.005 ? `Refund ৳${(-shownDue).toFixed(2)}` : 'Settled'));
-              const badgeStyle = isDue ? 'background:rgba(184,151,90,0.16);color:#f59e0b' : 'background:rgba(127,158,134,0.16);color:#10b981';
+              const badgeStyle = isDue ? 'background:rgba(245,158,11,0.16);color:#f59e0b' : 'background:rgba(16,185,129,0.16);color:#10b981';
               return `
               <div class="glass-card p-4 space-y-3">
                 <div class="flex items-center justify-between"><span class="font-bold text-base">${b.name}</span><span class="px-2.5 py-1 rounded-full text-xs font-bold" style="${badgeStyle}">${badgeTxt}</span></div>
@@ -1990,36 +1977,46 @@
           const aiSamples = isAdmin
             ? ['আজকে ১ কেজি আলু ৬০ টাকায় কিনছি আমার নামে', 'এই মাসে আমার কয়টা মিল হয়েছে?', 'আজ দুপুরের আমার মিল বন্ধ করো', 'ডার্ক থিম চালু করো']
             : ['এই মাসে আমার কয়টা মিল হয়েছে?', 'কাল দুপুরের মিল বন্ধের রিকোয়েস্ট পাঠাও', 'আজকের বাজার মোট কত হয়েছে?', 'ডার্ক থিম চালু করো'];
+          const hasSendContent = !!((state.aiInput || '').trim() || state.aiAttachment);
           body += `
             <div id="chat-shell" class="ai-fullscreen">
-              <div class="glass-elevated p-3 flex items-center justify-between gap-2.5 shrink-0" style="border-color:rgba(167,155,184,0.30)">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background:radial-gradient(circle at 30% 30%,rgba(167,155,184,0.45),rgba(91,82,105,0.18));border:1px solid rgba(167,155,184,0.55);box-shadow:none;color:var(--primary)"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5"><span class="font-bold text-sm truncate">বাংলা এআই সহকারী</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:rgba(127,158,134,0.18);color:#10b981">LIVE</span></div>
-                    <div class="text-[11px] truncate" style="color:var(--text-muted)">${isAdmin ? 'বাজার, মিল, জমা, ফাইল ও হিসাব বিশ্লেষণ' : 'মিল রিকোয়েস্ট, ফাইল ও হিসাব বিশ্লেষণ'}</div>
-                  </div>
-                </div>
-                <button type="button" data-action="ai-new-chat" class="chip text-xs shrink-0">নতুন চ্যাট</button>
-              </div>
               ${state.aiError ? `<div class="glass-card p-3 flex items-center justify-between gap-2 text-xs text-rose-400 shrink-0"><span>${state.aiError}</span><button type="button" data-action="ai-dismiss-err" class="chip text-[11px] shrink-0">ঠিক আছে</button></div>` : ''}
               <div id="ai-chat-scroll" class="flex-1 overflow-y-auto overscroll-contain space-y-3 pr-1" style="min-height:0">
                 ${!state.aiMessages.length ? `
-                  <div class="space-y-2.5 pt-2">
-                    <div class="glass-card p-4 text-center space-y-1.5" style="border-color:rgba(167,155,184,0.24)">
-                      <div class="w-12 h-12 mx-auto rounded-full flex items-center justify-center" style="background:radial-gradient(circle,rgba(167,155,184,0.34),transparent 72%);border:1px solid rgba(167,155,184,0.45);color:var(--primary)"><i data-lucide="sparkles" class="w-6 h-6"></i></div>
-                      <div class="text-sm font-bold">কেমন সাহায্য করতে পারি?</div>
+                  <div class="space-y-2.5 pt-3">
+                    <div class="glass-card p-5 text-center space-y-2" style="border-color:rgba(45,212,191,0.24)">
+                      <div class="w-14 h-14 mx-auto rounded-full p-1" style="box-shadow:0 0 24px rgba(45,212,191,0.35)"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></div>
+                      <div class="text-base font-bold">বাংলা এআই সহকারী</div>
                       <div class="text-[11px]" style="color:var(--text-muted)">বাংলায় লিখুন অথবা PDF, ছবি, CSV/TXT ফাইল সংযুক্ত করুন</div>
                     </div>
-                    <div class="text-[11px] font-semibold px-1" style="color:var(--text-muted)">দ্রুত শুরু করতে ট্যাপ করুন:</div>
+                    <div class="text-[11px] font-semibold px-1" style="color:var(--text-muted)">দ্রুত শুরু করতে নিচের যেকোনো একটিতে ট্যাপ করুন:</div>
                     ${aiSamples.map(s => `<button type="button" data-action="ai-sample" data-text="${s.replace(/"/g, '&quot;')}" class="w-full text-left px-3.5 py-2.5 rounded-2xl text-xs glass-elevated flex items-center gap-2.5 active:scale-[0.98] transition-transform"><i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0 pointer-events-none" style="color:var(--primary)"></i><span class="flex-1 leading-snug pointer-events-none">${s}</span><i data-lucide="chevron-right" class="w-4 h-4 shrink-0 opacity-60 pointer-events-none"></i></button>`).join('')}
                   </div>` : state.aiMessages.map(m => {
                   const mine = m.isUser;
                   if (mine) {
-                    return `<div class="flex justify-end"><div style="background:var(--primary-soft);border:1px solid rgba(167,155,184,0.38);border-radius:20px 20px 6px 20px" class="px-3.5 py-2.5 max-w-[85%] text-sm leading-snug whitespace-pre-wrap">${escapeHtml(m.text)}</div></div>`;
+                    return `<div class="flex justify-end"><div data-ai-msg-id="${m.id}" style="background:var(--primary-soft);border:1px solid rgba(45,212,191,0.38);border-radius:20px 20px 6px 20px" class="ai-msg-bubble px-3.5 py-2.5 max-w-[85%] text-sm leading-snug whitespace-pre-wrap select-none">${escapeHtml(m.text)}</div></div>`;
                   }
-                  return `<div class="flex justify-start"><div class="glass-elevated px-4 py-3 max-w-[92%] text-sm leading-relaxed whitespace-pre-wrap" style="border-radius:20px;border-color:rgba(167,155,184,0.22)"><div class="flex items-center gap-1.5 text-[11px] font-bold mb-1" style="color:var(--primary)"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>বাংলা এআই</span></div>${escapeHtml(m.text)}</div></div>`;
+                  return `
+                    <div class="flex flex-col items-start gap-1.5">
+                      <div data-ai-msg-id="${m.id}" class="ai-msg-bubble glass-elevated px-4 py-3 max-w-[92%] text-sm leading-relaxed whitespace-pre-wrap select-none" style="border-radius:20px;border-color:rgba(45,212,191,0.22)">
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold mb-1" style="color:var(--primary)"><span class="w-4 h-4 inline-block"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></span><span>বাংলা এআই</span></div>
+                        ${escapeHtml(m.text)}
+                      </div>
+                      <div class="flex items-center gap-1.5 pl-1">
+                        <button type="button" data-action="ai-copy-msg" data-id="${m.id}" class="px-2.5 py-1 rounded-full text-[11px] font-medium glass-card flex items-center gap-1 opacity-80 hover:opacity-100"><i data-lucide="copy" class="w-3 h-3 pointer-events-none"></i><span class="pointer-events-none">কপি</span></button>
+                        <button type="button" data-action="ai-regen-msg" data-id="${m.id}" class="px-2.5 py-1 rounded-full text-[11px] font-medium glass-card flex items-center gap-1 opacity-80 hover:opacity-100"><i data-lucide="rotate-cw" class="w-3 h-3 pointer-events-none"></i><span class="pointer-events-none">আবার বলুন</span></button>
+                        <button type="button" data-action="ai-new-chat" class="px-2.5 py-1 rounded-full text-[11px] font-medium glass-card flex items-center gap-1 opacity-80 hover:opacity-100"><i data-lucide="plus" class="w-3 h-3 pointer-events-none"></i><span class="pointer-events-none">নতুন চ্যাট</span></button>
+                      </div>
+                    </div>`;
                 }).join('')}
+                ${state.aiLoading ? `
+                  <div class="flex justify-start">
+                    <div class="glass-elevated px-4 py-3 rounded-2xl flex items-center gap-2.5" style="border-color:rgba(45,212,191,0.28)">
+                      <span class="w-5 h-5 inline-block animate-pulse"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></span>
+                      <div class="flex items-center gap-1"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></div>
+                      <span class="text-xs font-medium" style="color:var(--primary)">বাংলা এআই চিন্তা করছে...</span>
+                    </div>
+                  </div>` : ''}
                 ${state.aiPendingTool ? `
                   <div class="glass-elevated p-3.5 border border-teal-400/40">
                     <div class="text-xs font-bold mb-1" style="color:var(--primary)">কাজটি নিশ্চিত করুন</div>
@@ -2030,21 +2027,35 @@
                     </div>
                   </div>` : ''}
               </div>
-              ${state.aiLoading ? `<div class="text-xs px-1 shrink-0 flex items-center gap-1.5" style="color:var(--primary)"><i data-lucide="sparkles" class="w-3.5 h-3.5 animate-pulse"></i><span>বাংলা এআই বিশ্লেষণ করছে...</span></div>` : ''}
               ${state.aiAttachment ? `
-                <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-full text-xs shrink-0" style="background:rgba(167,155,184,0.14);border:1px solid rgba(167,155,184,0.34)">
+                <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-full text-xs shrink-0" style="background:rgba(45,212,191,0.14);border:1px solid rgba(45,212,191,0.34)">
                   <span class="truncate font-semibold" style="color:var(--primary)">📎 ${escapeHtml(state.aiAttachment.name)}</span>
                   <button type="button" data-action="ai-clear-file" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold hover:bg-slate-500/20">✕</button>
                 </div>` : ''}
-              <div class="flex gap-2 items-center shrink-0">
-                <div class="glass-elevated !rounded-full px-3.5 py-1.5 flex-1 flex items-center gap-2">
-                  <label title="ফাইল সংযুক্ত করুন (PDF, ছবি, TXT, MD, CSV)" class="p-1.5 rounded-full cursor-pointer shrink-0 opacity-75 hover:opacity-100">
-                    <i data-lucide="paperclip" class="w-4 h-4"></i>
+              ${state.aiPlusOpen ? `
+                <div class="ai-plus-menu glass-elevated p-2.5 grid grid-cols-2 gap-2 shrink-0" style="border-color:rgba(45,212,191,0.30)">
+                  <label class="px-3 py-2 rounded-xl glass-card flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                    <i data-lucide="paperclip" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>ফাইল / ছবি</span>
                     <input id="ai-file-input" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,application/pdf,image/*,text/plain,text/markdown,text/csv" class="hidden" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
                   </label>
-                  <input id="ai-chat-input" type="text" value="${(state.aiInput || '').replace(/"/g, '&quot;')}" placeholder="বাংলায় লিখুন..." class="glass-input !border-0 !bg-transparent !py-1.5 text-sm" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
+                  <button type="button" data-action="ai-new-chat" class="px-3 py-2 rounded-xl glass-card flex items-center gap-2 text-xs font-semibold text-left">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>নতুন চ্যাট</span>
+                  </button>
+                  <button type="button" data-action="ai-sample" data-text="এই মাসে আমার কয়টা মিল হয়েছে?" class="px-3 py-2 rounded-xl glass-card flex items-center gap-2 text-xs font-semibold text-left">
+                    <i data-lucide="utensils" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>আমার মিল হিসাব</span>
+                  </button>
+                  <button type="button" data-action="ai-sample" data-text="আজকের বাজার মোট কত হয়েছে?" class="px-3 py-2 rounded-xl glass-card flex items-center gap-2 text-xs font-semibold text-left">
+                    <i data-lucide="shopping-basket" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>আজকের বাজার</span>
+                  </button>
+                </div>` : ''}
+              <div class="flex items-center shrink-0">
+                <div class="glass-elevated !rounded-full px-2 py-1.5 flex-1 flex items-center gap-1.5">
+                  <button type="button" data-action="ai-toggle-plus" class="ai-plus-btn ${state.aiPlusOpen ? 'open' : ''} w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background:rgba(45,212,191,0.16);color:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}>
+                    <i data-lucide="plus" class="w-5 h-5 pointer-events-none"></i>
+                  </button>
+                  <input id="ai-chat-input" type="text" value="${(state.aiInput || '').replace(/"/g, '&quot;')}" placeholder="বাংলায় লিখুন..." class="glass-input !border-0 !bg-transparent !py-1.5 text-sm flex-1 min-w-0" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
                 </div>
-                <button type="button" data-action="ai-send" class="w-11 h-11 rounded-full flex items-center justify-center text-white shrink-0 transition-transform active:scale-95" style="background:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="send" class="w-4 h-4 pointer-events-none"></i></button>
+                <button id="ai-send-btn" type="button" data-action="ai-send" class="ai-send-btn ${hasSendContent ? 'visible' : ''} h-11 rounded-full flex items-center justify-center text-white shrink-0 active:scale-95" style="background:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="send" class="w-4 h-4 pointer-events-none"></i></button>
               </div>
             </div>`;
         } else if (state.route === 'reports') {
@@ -2208,14 +2219,14 @@
                   const active = state.route === id;
                   const badge = id === 'chat' ? state.unreadChatCount : (id === 'meals' && isAdmin ? state.mealRequests.filter(r => r.status === 'PENDING').length : 0);
                   return `
-                  <button type="button" data-tour="nav-${id}" data-action="nav" data-route="${id}" class="relative flex-1 flex flex-col items-center py-1.5 px-1 rounded-2xl text-[11px] font-semibold transition-all" style="color:${active ? 'var(--primary)' : 'var(--text-muted)'};background:${active ? 'rgba(167,155,184,0.16)' : 'transparent'};border:${active ? '1px solid rgba(167,155,184,0.34)' : '1px solid transparent'}">
+                  <button type="button" data-tour="nav-${id}" data-action="nav" data-route="${id}" class="relative flex-1 flex flex-col items-center py-1.5 px-1 rounded-2xl text-[11px] font-semibold transition-all" style="color:${active ? 'var(--primary)' : 'var(--text-muted)'};background:${active ? 'rgba(45,212,191,0.16)' : 'transparent'};border:${active ? '1px solid rgba(45,212,191,0.34)' : '1px solid transparent'}">
                     <i data-lucide="${icon}" class="w-5 h-5 mb-0.5 pointer-events-none"></i><span class="pointer-events-none">${lbl}</span>
-                    ${badge > 0 ? (id === 'chat' ? `<span class="absolute top-1.5 right-3 w-2.5 h-2.5 rounded-full" style="background:#10b981;box-shadow:0 0 8px rgba(127,158,134,0.65)"></span>` : `<span class="absolute top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center text-white" style="background:#ef4444">${badge}</span>`) : ''}
+                    ${badge > 0 ? (id === 'chat' ? `<span class="absolute top-1.5 right-3 w-2.5 h-2.5 rounded-full" style="background:#10b981;box-shadow:0 0 8px rgba(16,185,129,0.65)"></span>` : `<span class="absolute top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center text-white" style="background:#ef4444">${badge}</span>`) : ''}
                   </button>`;
                 }).join('')}
               </div>
             </nav>
-            <button type="button" data-action="toggle-quick-menu" class="w-[54px] h-[54px] rounded-full shrink-0 flex items-center justify-center transition-transform active:scale-95" style="background:${state.quickMenuOpen ? 'rgba(167,155,184,0.24)' : 'linear-gradient(135deg,rgba(255,255,255,0.16),rgba(255,255,255,0.05))'};backdrop-filter:blur(12px) saturate(185%);-webkit-backdrop-filter:blur(12px) saturate(185%);border:1px solid ${state.quickMenuOpen ? 'rgba(167,155,184,0.52)' : 'rgba(255,255,255,0.26)'};border-top-color:rgba(255,255,255,0.52);box-shadow:0 12px 28px rgba(0,0,0,0.34);color:${state.quickMenuOpen ? 'var(--primary)' : 'inherit'}">
+            <button type="button" data-action="toggle-quick-menu" class="w-[54px] h-[54px] rounded-full shrink-0 flex items-center justify-center transition-transform active:scale-95" style="background:${state.quickMenuOpen ? 'rgba(45,212,191,0.24)' : 'linear-gradient(135deg,rgba(255,255,255,0.16),rgba(255,255,255,0.05))'};backdrop-filter:blur(12px) saturate(185%);-webkit-backdrop-filter:blur(12px) saturate(185%);border:1px solid ${state.quickMenuOpen ? 'rgba(45,212,191,0.52)' : 'rgba(255,255,255,0.26)'};border-top-color:rgba(255,255,255,0.52);box-shadow:0 12px 28px rgba(0,0,0,0.34);color:${state.quickMenuOpen ? 'var(--primary)' : 'inherit'}">
               <i data-lucide="plus" class="w-6 h-6 pointer-events-none transition-transform duration-200" style="transform:rotate(${state.quickMenuOpen ? '45deg' : '0deg'})"></i>
             </button>
           </div>`;
@@ -2348,6 +2359,14 @@
           openGisButtonModal();
         }
       }
+
+      document.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'ai-chat-input') {
+          state.aiInput = e.target.value;
+          const sendBtn = document.getElementById('ai-send-btn');
+          if (sendBtn) sendBtn.classList.toggle('visible', !!(e.target.value.trim() || state.aiAttachment));
+        }
+      });
 
       document.addEventListener('keydown', async (e) => {
         if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.id === 'ai-chat-input') {
@@ -2643,7 +2662,7 @@
           const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
           grad.addColorStop(0, '#09151E'); grad.addColorStop(1, '#0F222E');
           ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = '#a79bb8'; ctx.font = 'bold 42px sans-serif'; ctx.fillText('MessMate AI — মাসিক রসিদ', 60, 96);
+          ctx.fillStyle = '#2DD4BF'; ctx.font = 'bold 42px sans-serif'; ctx.fillText('MessMate AI — মাসিক রসিদ', 60, 96);
           ctx.fillStyle = '#94A3B8'; ctx.font = '28px sans-serif'; ctx.fillText(`মাস: ${state.monthKey} • মিল রেট: ${showRate ? '৳' + summary.displayRate.toFixed(2) : 'মাস শেষে'}`, 60, 148);
           ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(`মোট মিল: ${summary.totalMeals}   |   মোট বাজার: ৳${summary.totalMarket.toFixed(2)}`, 60, 210);
           ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.moveTo(60, 244); ctx.lineTo(1020, 244); ctx.stroke();
@@ -2658,7 +2677,7 @@
             y += rowH;
           });
           if (prefs.adminPaymentNumber) {
-            ctx.fillStyle = '#a79bb8'; ctx.font = 'bold 28px sans-serif';
+            ctx.fillStyle = '#2DD4BF'; ctx.font = 'bold 28px sans-serif';
             ctx.fillText(`বিকাশ/নগদ (অ্যাডমিন): ${prefs.adminPaymentNumber}`, 60, y + 40);
           }
           canvas.toBlob(async (blob) => {
@@ -2846,6 +2865,30 @@
           const del = await supabase.from('messages').delete().eq('id', el.dataset.id);
           if (!dbOk(del, 'Could not delete message')) return;
           await loadMessData(); render(true);
+        } else if (action === 'ai-toggle-plus') {
+          state.aiPlusOpen = !state.aiPlusOpen; render();
+        } else if (action === 'ai-copy-msg') {
+          const msg = state.aiMessages.find(m => m.id === el.dataset.id);
+          if (msg && navigator.clipboard) {
+            navigator.clipboard.writeText(msg.text || '').then(() => showToast('কপি করা হয়েছে')).catch(() => {});
+          }
+          closeModal();
+        } else if (action === 'ai-regen-msg') {
+          closeModal();
+          const lastUser = [...state.aiMessages].reverse().find(m => m.isUser);
+          if (lastUser && !state.aiLoading) {
+            await sendWebAiMessage(lastUser.text);
+          }
+        } else if (action === 'ai-resend-msg') {
+          closeModal();
+          const msg = state.aiMessages.find(m => m.id === el.dataset.id);
+          if (msg && !state.aiLoading) {
+            await sendWebAiMessage(msg.text);
+          }
+        } else if (action === 'ai-del-msg') {
+          closeModal();
+          state.aiMessages = state.aiMessages.filter(m => m.id !== el.dataset.id);
+          render();
         } else if (action === 'ai-new-chat') {
           state.aiSessionId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
           state.aiMessages = []; state.aiApiHistory = []; state.aiPendingTool = null; state.aiError = null;
@@ -2853,6 +2896,7 @@
         } else if (action === 'ai-dismiss-err') {
           state.aiError = null; render();
         } else if (action === 'ai-sample') {
+          state.aiPlusOpen = false;
           await sendWebAiMessage(el.dataset.text || '');
         } else if (action === 'ai-clear-file') {
           state.aiAttachment = null; render();
@@ -3217,7 +3261,31 @@
       let lpTimer = null;
       let lpStartX = 0;
       let lpStartY = 0;
+      function openAiMsgOptionsModal(msgId) {
+        const msg = state.aiMessages.find(m => m.id === msgId);
+        if (!msg) return;
+        openModal(`
+          <div class="font-bold text-base mb-1">মেসেজ অপশন</div>
+          <div class="text-xs opacity-75 mb-3 p-2.5 rounded-xl bg-slate-500/10 max-h-24 overflow-y-auto">${escapeHtml(msg.text)}</div>
+          <div class="space-y-2">
+            <button type="button" data-action="ai-copy-msg" data-id="${msg.id}" class="w-full py-2.5 rounded-xl bg-slate-500/15 text-xs font-semibold">কপি করুন</button>
+            ${msg.isUser
+              ? `<button type="button" data-action="ai-resend-msg" data-id="${msg.id}" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">আবার পাঠান</button>`
+              : `<button type="button" data-action="ai-regen-msg" data-id="${msg.id}" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">আবার উত্তর দিন</button>`}
+            <button type="button" data-action="ai-del-msg" data-id="${msg.id}" class="w-full py-2.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-semibold">মুছে ফেলুন</button>
+          </div>
+        `);
+      }
+
       document.addEventListener('pointerdown', (e) => {
+        const aiBubble = e.target.closest('.ai-msg-bubble');
+        if (aiBubble) {
+          lpStartX = e.clientX; lpStartY = e.clientY;
+          const aiMsgId = aiBubble.dataset.aiMsgId;
+          clearTimeout(lpTimer);
+          lpTimer = setTimeout(() => { openAiMsgOptionsModal(aiMsgId); }, 450);
+          return;
+        }
         const bubble = e.target.closest('.msg-bubble');
         if (!bubble) return;
         lpStartX = e.clientX; lpStartY = e.clientY;
@@ -3235,6 +3303,8 @@
         document.addEventListener(ev, () => { clearTimeout(lpTimer); lpTimer = null; });
       });
       document.addEventListener('contextmenu', (e) => {
+        const aiBubble = e.target.closest('.ai-msg-bubble');
+        if (aiBubble) { e.preventDefault(); openAiMsgOptionsModal(aiBubble.dataset.aiMsgId); return; }
         const bubble = e.target.closest('.msg-bubble');
         if (bubble) { e.preventDefault(); openMsgOptionsModal(bubble.dataset.msgId); }
       });
@@ -3273,10 +3343,10 @@
           if (!box) return;
           if (theme === 'LIQUID_DROP') {
             const sc = Math.min(1.8, 0.5 + lastDy / 55);
-            box.innerHTML = `<svg style="display:block;margin:calc(54px + env(safe-area-inset-top)) auto 0;transform:scaleY(${sc.toFixed(2)});transform-origin:top center" width="56" height="46" viewBox="0 0 56 46"><path d="M8,0 Q22,20 28,40 Q34,20 48,0 Z" fill="rgba(167,155,184,0.50)"/><circle cx="28" cy="34" r="7" fill="rgba(255,255,255,0.62)"/></svg>`;
+            box.innerHTML = `<svg style="display:block;margin:calc(54px + env(safe-area-inset-top)) auto 0;transform:scaleY(${sc.toFixed(2)});transform-origin:top center" width="56" height="46" viewBox="0 0 56 46"><path d="M8,0 Q22,20 28,40 Q34,20 48,0 Z" fill="rgba(45,212,191,0.50)"/><circle cx="28" cy="34" r="7" fill="rgba(255,255,255,0.62)"/></svg>`;
           } else if (theme === 'AURORA_RIM') {
             const op = Math.min(0.9, lastDy / 95).toFixed(2);
-            box.innerHTML = `<div style="position:fixed;inset:3px;border-radius:22px;border:2px solid rgba(167,155,184,${op});box-shadow:none"></div>`;
+            box.innerHTML = `<div style="position:fixed;inset:3px;border-radius:22px;border:2px solid rgba(45,212,191,${op});box-shadow:0 0 18px rgba(45,212,191,${(op * 0.5).toFixed(2)})"></div>`;
           } else if (theme === 'HEADER_MORPH' && lastDy > 24) {
             const pill = document.querySelector('#fixed-topbar .rounded-full');
             if (pill) {
@@ -3610,7 +3680,7 @@
                 openModal(`
                   <div class="font-bold text-base mb-1">নতুন আপডেট (v${WEB_VER})</div>
                   <div class="text-xs mb-3" style="color:var(--text-muted)">এই আপডেটে নতুন যা যুক্ত হয়েছে:</div>
-                  <div class="p-3 rounded-2xl text-xs space-y-1.5 mb-3" style="background:rgba(167,155,184,0.10);border:1px solid rgba(167,155,184,0.28)">
+                  <div class="p-3 rounded-2xl text-xs space-y-1.5 mb-3" style="background:rgba(45,212,191,0.10);border:1px solid rgba(45,212,191,0.28)">
                     <div>• ক্লিয়ার ট্রান্সপারেন্ট Liquid Glass UI (ঘোলা ব্লার মুক্ত)</div>
                     <div>• আরও স্মুথ ০.৭২s কার্ড স্ক্রল অ্যানিমেশন ও রাবারি বাউন্স</div>
                     <div>• ৪টি কাস্টম Pull-to-Refresh থিম ও স্লাইড ফ্লোটিং বার</div>
