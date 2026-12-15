@@ -436,6 +436,33 @@
       border-color: rgba(45,212,191,0.9) !important;
       background: rgba(45,212,191,0.22) !important;
     }
+
+    .thinking-3d-wrap { display: flex; align-items: center; gap: 10px; }
+    .thinking-3d-orb {
+      position: relative; width: 32px; height: 32px; perspective: 420px; transform-style: preserve-3d;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .thinking-3d-ring {
+      position: absolute; inset: 2px; border-radius: 9999px; border: 1.6px solid rgba(45,212,191,0.85);
+      transform-style: preserve-3d;
+    }
+    .thinking-3d-ring.r1 { animation: orbSpinA 2.1s linear infinite; }
+    .thinking-3d-ring.r2 { border-color: rgba(56,189,248,0.75); animation: orbSpinB 2.9s linear infinite; }
+    .thinking-3d-core {
+      width: 12px; height: 12px; border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #fff, #2dd4bf 55%, rgba(15,118,110,0.4));
+      box-shadow: 0 0 12px rgba(45,212,191,0.75);
+      animation: orbPulse 0.9s ease-in-out infinite alternate;
+    }
+    .thinking-3d-orb.rec .thinking-3d-ring.r1 { border-color: rgba(244,63,94,0.9); }
+    .thinking-3d-orb.rec .thinking-3d-ring.r2 { border-color: rgba(251,113,133,0.8); }
+    .thinking-3d-orb.rec .thinking-3d-core {
+      background: radial-gradient(circle at 35% 35%, #fff, #f43f5e 60%, rgba(190,18,60,0.4));
+      box-shadow: 0 0 14px rgba(244,63,94,0.85);
+    }
+    @keyframes orbSpinA { from { transform: rotateX(58deg) rotateY(0deg); } to { transform: rotateX(58deg) rotateY(360deg); } }
+    @keyframes orbSpinB { from { transform: rotateY(58deg) rotateX(360deg); } to { transform: rotateY(58deg) rotateX(0deg); } }
+    @keyframes orbPulse { from { transform: scale(0.86); } to { transform: scale(1.14); } }
   </style>
 </head>
 <body>
@@ -627,7 +654,7 @@
         messages: [],
         aiInput: '',
         aiSessionId: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
-        aiMessages: [], aiApiHistory: [], aiPendingTool: null, aiLoading: false, aiError: null, aiAttachment: null, aiPlusOpen: false,
+        aiMessages: [], aiApiHistory: [], aiPendingTool: null, aiLoading: false, aiRecording: false, aiTranscribing: false, aiError: null, aiAttachment: null, aiPlusOpen: false,
         aiPreview: null,
         quickMenuOpen: false,
         chatDraft: '',
@@ -1642,7 +1669,7 @@
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 border border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300">
                   <i data-lucide="cloud-check" class="w-3.5 h-3.5"></i> ${t.synced}
                 </span>
-                ${state.route === 'ai' ? `<button type="button" data-action="ai-new-chat" class="chip text-[11px] shrink-0 mr-1">নতুন চ্যাট</button>` : ''}${state.route !== 'reports' ? `<button data-action="nav" data-route="reports" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></button>` : ''}
+                ${state.route === 'ai' ? `<button type="button" data-action="ai-open-history" class="chip text-[11px] shrink-0 mr-1">হিস্ট্রি</button><button type="button" data-action="ai-new-chat" class="chip text-[11px] shrink-0 mr-1">নতুন চ্যাট</button>` : ''}${state.route !== 'reports' ? `<button data-action="nav" data-route="reports" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></button>` : ''}
                 ${state.route !== 'settings' ? `<button data-tour="tour-settings" data-action="nav" data-route="settings" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="settings" class="w-5 h-5"></i></button>` : ''}
                 ${state.route !== 'profile' ? `<button data-action="nav" data-route="profile" class="ml-0.5 rounded-full">${avatarHtml(me.full_name, me.photo_url, 32)}</button>` : ''}
               </div>
@@ -2009,12 +2036,15 @@
                       </div>
                     </div>`;
                 }).join('')}
-                ${state.aiLoading ? `
+                ${(state.aiLoading || state.aiTranscribing || state.aiRecording) ? `
                   <div class="flex justify-start">
-                    <div class="glass-elevated px-4 py-3 rounded-2xl flex items-center gap-2.5" style="border-color:rgba(45,212,191,0.28)">
-                      <span class="w-5 h-5 inline-block animate-pulse"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></span>
-                      <div class="flex items-center gap-1"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span></div>
-                      <span class="text-xs font-medium" style="color:var(--primary)">বাংলা এআই চিন্তা করছে...</span>
+                    <div class="glass-elevated px-4 py-3 rounded-2xl thinking-3d-wrap" style="border-color:rgba(45,212,191,0.28)">
+                      <div class="thinking-3d-orb ${state.aiRecording ? 'rec' : ''}">
+                        <div class="thinking-3d-ring r1"></div>
+                        <div class="thinking-3d-ring r2"></div>
+                        <div class="thinking-3d-core"></div>
+                      </div>
+                      <span class="text-xs font-medium" style="color:${state.aiRecording ? '#fb7185' : 'var(--primary)'}">${state.aiRecording ? 'ভয়েস শোনা হচ্ছে... থামাতে আবার ট্যাপ করুন' : (state.aiTranscribing ? 'Whisper ভয়েস AI বাংলায় লিখছে...' : 'ডুয়াল বাংলা এআই চিন্তা করছে...')}</span>
                     </div>
                   </div>` : ''}
                 ${state.aiPendingTool ? `
@@ -2053,7 +2083,8 @@
                   <button type="button" data-action="ai-toggle-plus" class="ai-plus-btn ${state.aiPlusOpen ? 'open' : ''} w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background:rgba(45,212,191,0.16);color:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}>
                     <i data-lucide="plus" class="w-5 h-5 pointer-events-none"></i>
                   </button>
-                  <input id="ai-chat-input" type="text" value="${(state.aiInput || '').replace(/"/g, '&quot;')}" placeholder="বাংলায় লিখুন..." class="glass-input !border-0 !bg-transparent !py-1.5 text-sm flex-1 min-w-0" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
+                  <input id="ai-chat-input" type="text" value="${(state.aiInput || '').replace(/"/g, '&quot;')}" placeholder="বাংলায় লিখুন..." class="glass-input !border-0 !bg-transparent !py-1.5 text-sm flex-1 min-w-0" ${state.aiLoading || state.aiTranscribing || state.aiPendingTool ? 'disabled' : ''} />
+                  <button type="button" data-action="ai-voice" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background:${state.aiRecording ? 'rgba(244,63,94,0.22)' : 'rgba(45,212,191,0.14)'};color:${state.aiRecording ? '#f43f5e' : 'var(--primary)'}" ${state.aiLoading || state.aiTranscribing || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="${state.aiRecording ? 'square' : 'mic'}" class="w-4 h-4 pointer-events-none"></i></button>
                 </div>
                 <button id="ai-send-btn" type="button" data-action="ai-send" class="ai-send-btn ${hasSendContent ? 'visible' : ''} h-11 rounded-full flex items-center justify-center text-white shrink-0 active:scale-95" style="background:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="send" class="w-4 h-4 pointer-events-none"></i></button>
               </div>
@@ -2889,6 +2920,68 @@
           closeModal();
           state.aiMessages = state.aiMessages.filter(m => m.id !== el.dataset.id);
           render();
+        } else if (action === 'ai-open-history') {
+          await openWebAiHistoryModal();
+        } else if (action === 'ai-load-session') {
+          const sid = el.dataset.sid;
+          const uid = state.authUser?.id || '';
+          closeModal();
+          if (sid && uid) {
+            state.aiLoading = true; render();
+            const res = await fetch(AI_WORKER_BASE + '/chats/' + encodeURIComponent(sid) + '?userId=' + encodeURIComponent(uid), {
+              headers: { 'X-MessMate-Secret': AI_WORKER_SECRET }
+            });
+            const data = await res.json();
+            const msgs = data.messages || [];
+            state.aiSessionId = sid;
+            state.aiMessages = msgs.map(m => ({ id: m.id, isUser: m.role !== 'assistant', text: m.content, attachments: m.attachments || [] }));
+            state.aiApiHistory = msgs.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }));
+            state.aiPendingTool = null; state.aiError = null; state.aiLoading = false;
+            render();
+          }
+        } else if (action === 'ai-confirm-del-session') {
+          const sid = el.dataset.sid;
+          const title = el.dataset.title || 'চ্যাট';
+          openModal(`
+            <div class="font-bold text-base mb-2">চ্যাট ডিলিট করবেন?</div>
+            <div class="text-xs mb-4" style="color:var(--text-muted)">"${escapeHtml(title)}" চ্যাটটি ও এর ফাইলগুলো ক্লাউড থেকে স্থায়ীভাবে মুছে যাবে।</div>
+            <div class="flex gap-2">
+              <button type="button" data-action="ai-open-history" class="flex-1 py-2.5 rounded-xl bg-slate-500/15 text-xs font-semibold">বাতিল</button>
+              <button type="button" data-action="ai-exec-del-session" data-sid="${sid}" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">ডিলিট</button>
+            </div>
+          `);
+        } else if (action === 'ai-exec-del-session') {
+          const sid = el.dataset.sid;
+          const uid = state.authUser?.id || '';
+          if (sid && uid) {
+            await fetch(AI_WORKER_BASE + '/chats/' + encodeURIComponent(sid) + '?userId=' + encodeURIComponent(uid), {
+              method: 'DELETE',
+              headers: { 'X-MessMate-Secret': AI_WORKER_SECRET }
+            });
+            if (state.aiSessionId === sid) {
+              state.aiSessionId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+              state.aiMessages = []; state.aiApiHistory = []; state.aiPendingTool = null;
+            }
+            showToast('চ্যাট ডিলিট হয়েছে');
+            await openWebAiHistoryModal();
+          }
+        } else if (action === 'ai-open-file') {
+          const fid = el.dataset.fileId;
+          const fname = el.dataset.fileName || 'file';
+          const uid = state.authUser?.id || '';
+          if (fid && uid) {
+            const res = await fetch(AI_WORKER_BASE + '/files/' + encodeURIComponent(fid) + '?userId=' + encodeURIComponent(uid), {
+              headers: { 'X-MessMate-Secret': AI_WORKER_SECRET }
+            });
+            if (res.ok) {
+              const blob = await res.blob();
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a'); a.href = url; a.download = fname; a.target = '_blank'; a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 10000);
+            } else {
+              showToast('ফাইল পাওয়া যায়নি');
+            }
+          }
         } else if (action === 'ai-new-chat') {
           state.aiSessionId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
           state.aiMessages = []; state.aiApiHistory = []; state.aiPendingTool = null; state.aiError = null;
@@ -2900,6 +2993,8 @@
           await sendWebAiMessage(el.dataset.text || '');
         } else if (action === 'ai-clear-file') {
           state.aiAttachment = null; render();
+        } else if (action === 'ai-voice') {
+          await toggleWebVoiceCapture();
         } else if (action === 'ai-send') {
           const inp = document.getElementById('ai-chat-input');
           const txt = inp ? inp.value.trim() : '';
@@ -3394,7 +3489,8 @@
       })();
     
 
-      const AI_WORKER_URL = 'https://messmate-ai-worker.imvengeance238.workers.dev/chat';
+      const AI_WORKER_BASE = 'https://messmate-ai-worker.imvengeance238.workers.dev';
+      const AI_WORKER_URL = AI_WORKER_BASE + '/chat';
       const AI_WORKER_SECRET = 'imvengeance238.messmate.bangla-ai';
 
       function buildWebAiContext() {
@@ -3411,6 +3507,56 @@
           sessionId: state.aiSessionId || 'default',
           members: (state.members || []).map(m => ({ id: m.uid, name: m.full_name, role: m.role || 'MEMBER' }))
         };
+      }
+
+
+      async function uploadWebAiFile(fileName, mimeType, base64Data) {
+        const uid = state.authUser?.id || '';
+        if (!uid || !base64Data) return null;
+        try {
+          const res = await fetch(AI_WORKER_BASE + '/files', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-MessMate-Secret': AI_WORKER_SECRET },
+            body: JSON.stringify({
+              userId: uid,
+              sessionId: state.aiSessionId || 'default',
+              fileName: fileName,
+              mimeType: mimeType || 'application/octet-stream',
+              base64Data: base64Data
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.file) return data.file;
+        } catch (_) {}
+        return null;
+      }
+
+      async function openWebAiHistoryModal() {
+        const uid = state.authUser?.id || '';
+        if (!uid) return;
+        openModal(`<div class="font-bold text-base mb-1">ক্লাউড চ্যাট হিস্ট্রি</div><div class="text-xs opacity-70 mb-3">হিস্ট্রি লোড হচ্ছে...</div>`);
+        try {
+          const res = await fetch(AI_WORKER_BASE + '/chats?userId=' + encodeURIComponent(uid), {
+            headers: { 'X-MessMate-Secret': AI_WORKER_SECRET }
+          });
+          const data = await res.json();
+          const sessions = data.sessions || [];
+          openModal(`
+            <div class="font-bold text-base mb-1">ক্লাউড চ্যাট হিস্ট্রি</div>
+            <div class="text-[11px] mb-3" style="color:var(--text-muted)">আপনার সব চ্যাট ও ফাইল ক্লাউডফ্লেয়ারে সংরক্ষিত আছে</div>
+            ${sessions.length ? `<div class="space-y-2 max-h-[52vh] overflow-y-auto pr-1">${sessions.map(s => `
+              <div class="glass-card p-2.5 flex items-center gap-2 ${s.id === state.aiSessionId ? 'border border-teal-400/50' : ''}">
+                <button type="button" data-action="ai-load-session" data-sid="${s.id}" class="flex-1 text-left min-w-0">
+                  <div class="text-xs font-semibold truncate">${escapeHtml(s.title || 'চ্যাট')}</div>
+                  <div class="text-[10px]" style="color:var(--text-muted)">${s.messageCount || 0} মেসেজ • ${s.updatedAt ? new Date(s.updatedAt).toLocaleDateString() : ''}</div>
+                </button>
+                <button type="button" data-action="ai-confirm-del-session" data-sid="${s.id}" data-title="${escapeHtml(s.title || 'চ্যাট')}" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 shrink-0"><i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i></button>
+              </div>`).join('')}</div>` : `<div class="text-xs opacity-70 py-4 text-center">এখনো কোনো সেভ করা চ্যাট নেই।</div>`}
+            <button type="button" data-action="close-modal" class="w-full mt-3 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">বন্ধ করুন</button>
+          `);
+        } catch (err) {
+          openModal(`<div class="font-bold text-base mb-2">ত্রুটি</div><div class="text-xs text-rose-400 mb-3">${escapeHtml(err.message || 'হিস্ট্রি লোড করা যায়নি')}</div><button type="button" data-action="close-modal" class="w-full py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">বন্ধ করুন</button>`);
+        }
       }
 
       document.addEventListener('change', async (e) => {
@@ -3434,27 +3580,41 @@
               canvas.getContext('2d').drawImage(img, 0, 0, w, h);
               const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
               URL.revokeObjectURL(imgUrl);
-              state.aiAttachment = { name, mimeType: 'image/jpeg', textContent: null, imageBase64: dataUrl.split(',')[1] };
+              const b64Img = dataUrl.split(',')[1];
+              state.aiAttachment = { name, mimeType: 'image/jpeg', textContent: null, imageBase64: b64Img, uploadedFile: null };
               render();
+              uploadWebAiFile(name, 'image/jpeg', b64Img).then(f => { if (f && state.aiAttachment && state.aiAttachment.name === name) { state.aiAttachment.uploadedFile = f; render(); } });
             };
             img.onerror = () => { URL.revokeObjectURL(imgUrl); showToast('Could not read image'); };
             img.src = imgUrl;
           } else if (mime.startsWith('text/') || /\.(txt|md|csv|json)$/.test(lower)) {
             const text = (await file.text()).slice(0, 12000);
-            state.aiAttachment = { name, mimeType: mime || 'text/plain', textContent: text, imageBase64: null };
+            const tMime = mime || 'text/plain';
+            state.aiAttachment = { name, mimeType: tMime, textContent: text, imageBase64: null, uploadedFile: null };
             render();
+            if (file.size <= 6 * 1024 * 1024) {
+              const b64Txt = btoa(unescape(encodeURIComponent(text)));
+              uploadWebAiFile(name, tMime, b64Txt).then(f => { if (f && state.aiAttachment && state.aiAttachment.name === name) { state.aiAttachment.uploadedFile = f; render(); } });
+            }
           } else if (mime === 'application/pdf' || lower.endsWith('.pdf')) {
             const buf = await file.arrayBuffer();
-            const raw = new TextDecoder('latin1').decode(new Uint8Array(buf.slice(0, 262144)));
+            const bytes = new Uint8Array(buf);
+            const raw = new TextDecoder('latin1').decode(bytes.slice(0, 262144));
             const matches = raw.match(/[A-Za-z0-9\u0980-\u09FF.,:;!?()\-+\/\s]{4,}/g) || [];
             const extracted = matches.filter(s => !/^(obj|endobj|stream|endstream|xref|trailer|startxref)$/.test(s.trim())).join(' ').replace(/\s+/g, ' ').slice(0, 10000);
             state.aiAttachment = {
               name,
               mimeType: 'application/pdf',
               textContent: extracted || '[PDF attached: ' + name + ' (' + Math.round(file.size / 1024) + ' KB)]',
-              imageBase64: null
+              imageBase64: null,
+              uploadedFile: null
             };
             render();
+            if (bytes.length <= 6 * 1024 * 1024) {
+              let bin = '';
+              for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+              uploadWebAiFile(name, 'application/pdf', btoa(bin)).then(f => { if (f && state.aiAttachment && state.aiAttachment.name === name) { state.aiAttachment.uploadedFile = f; render(); } });
+            }
           } else {
             showToast('Supported: PDF, PNG/JPG, TXT, MD, CSV');
           }
@@ -3462,6 +3622,70 @@
           showToast('File read error');
         }
       });
+
+
+      let webMediaRec = null;
+      let webAudioChunks = [];
+      let webAudioStream = null;
+      async function toggleWebVoiceCapture() {
+        if (state.aiRecording && webMediaRec) {
+          try { webMediaRec.stop(); } catch (_) {}
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('এই ব্রাউজারে ভয়েস রেকর্ডিং সাপোর্ট করে না');
+          return;
+        }
+        try {
+          webAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          webAudioChunks = [];
+          webMediaRec = new MediaRecorder(webAudioStream);
+          webMediaRec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) webAudioChunks.push(ev.data); };
+          webMediaRec.onstop = async () => {
+            state.aiRecording = false;
+            if (webAudioStream) { webAudioStream.getTracks().forEach(t => t.stop()); webAudioStream = null; }
+            const blob = new Blob(webAudioChunks, { type: webMediaRec?.mimeType || 'audio/webm' });
+            webMediaRec = null;
+            if (blob.size < 256) { render(); return; }
+            state.aiTranscribing = true;
+            render();
+            try {
+              const b64 = await new Promise((resolve, reject) => {
+                const fr = new FileReader();
+                fr.onloadend = () => resolve(String(fr.result || '').split(',')[1] || '');
+                fr.onerror = reject;
+                fr.readAsDataURL(blob);
+              });
+              const r = await fetch(AI_WORKER_URL.replace('/chat', '/transcribe'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-MessMate-Secret': AI_WORKER_SECRET },
+                body: JSON.stringify({ audioBase64: b64, mimeType: blob.type || 'audio/webm', language: 'bn' })
+              });
+              const d = await r.json();
+              if (!r.ok) throw new Error(d.error || 'Voice transcribe failed');
+              const txt = String(d.text || '').trim();
+              if (txt) {
+                state.aiInput = state.aiInput ? (state.aiInput + ' ' + txt) : txt;
+              } else {
+                showToast('ভয়েস থেকে কোনো কথা বোঝা যায়নি');
+              }
+            } catch (err) {
+              state.aiError = err?.message || 'ভয়েস ট্রান্সক্রাইব করা যায়নি।';
+            } finally {
+              state.aiTranscribing = false;
+              render();
+            }
+          };
+          webMediaRec.start();
+          state.aiRecording = true;
+          state.aiError = null;
+          render();
+        } catch (err) {
+          state.aiRecording = false;
+          showToast('মাইক্রোফোন অনুমতি দেওয়া হয়নি');
+          render();
+        }
+      }
 
       async function sendWebAiMessage(text) {
         const clean = String(text || '').trim();
@@ -3670,7 +3894,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.28';
+        const WEB_VER = '2.0.29';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
