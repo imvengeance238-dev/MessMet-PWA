@@ -180,23 +180,102 @@
     .ai-plus-menu { animation: aiMenuPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
     .ai-plus-btn { transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease; }
     .ai-plus-btn.open { transform: rotate(45deg) scale(1.05); }
-    .ai-send-btn {
+    @keyframes liquidMenuPop {
+      0% { opacity: 0; transform: translateY(22px) scale(0.72); }
+      55% { opacity: 1; transform: translateY(-6px) scale(1.035); }
+      78% { transform: translateY(2px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .liquid-menu-sheet {
+      transform-origin: 88% 100%;
+      animation: liquidMenuPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes capsuleGlossBounce {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.028); }
+      75% { transform: scale(0.992); }
+      100% { transform: scale(1); }
+    }
+    .floating-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 60%, rgba(45, 212, 191, 0.08) 100%), rgba(255, 255, 255, 0.36);
+      backdrop-filter: blur(18px) saturate(185%);
+      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-top-color: rgba(255, 255, 255, 0.68);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(2, 8, 23, 0.16);
+    }
+    html.dark .floating-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 60%, rgba(45, 212, 191, 0.09) 100%), rgba(16, 26, 36, 0.60);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top-color: rgba(255, 255, 255, 0.40);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 10px 26px rgba(0, 0, 0, 0.32);
+    }
+    .ai-floating-capsule {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(45, 212, 191, 0.14) 100%), rgba(31, 39, 45, 0.64);
+      backdrop-filter: blur(20px) saturate(190%);
+      -webkit-backdrop-filter: blur(20px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-top-color: rgba(255, 255, 255, 0.56);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 10px 26px rgba(0, 0, 0, 0.26);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    html:not(.dark) .ai-floating-capsule {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(15, 118, 110, 0.10) 100%), rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(15, 118, 110, 0.24);
+      border-top-color: rgba(255, 255, 255, 0.92);
+      color: var(--text-primary);
+    }
+    .ai-floating-capsule:active {
+      transform: scale(0.93);
+    }
+    .ai-composer-capsule {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 60%, rgba(45, 212, 191, 0.10) 100%), rgba(16, 28, 38, 0.56);
+      backdrop-filter: blur(22px) saturate(195%);
+      -webkit-backdrop-filter: blur(22px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-top-color: rgba(255, 255, 255, 0.48);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 10px 28px rgba(0, 0, 0, 0.26);
+      transition: box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    html:not(.dark) .ai-composer-capsule {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.56) 100%);
+      border: 1px solid rgba(100, 116, 139, 0.22);
+      border-top-color: rgba(255, 255, 255, 0.96);
+    }
+    .ai-composer-capsule.expanded {
+      border-color: rgba(45, 212, 191, 0.52);
+      border-top-color: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.38), 0 0 0 3px rgba(45, 212, 191, 0.14), 0 14px 34px rgba(0, 0, 0, 0.32);
+      animation: capsuleGlossBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ai-side-btn {
       width: 0;
       min-width: 0;
       opacity: 0;
-      margin-left: 0;
-      transform: scale(0.35);
+      transform: scale(0.28);
       pointer-events: none;
       overflow: hidden;
-      transition: width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease, transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), margin-left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) 0.09s,
+                  min-width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) 0.09s,
+                  opacity 0.22s ease 0.09s,
+                  transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) 0.09s,
+                  margin 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) 0.09s;
     }
-    .ai-send-btn.visible {
+    .ai-side-btn.left { margin-right: 0; }
+    .ai-side-btn.right { margin-left: 0; }
+    .ai-side-btn.visible {
       width: 44px;
       min-width: 44px;
       opacity: 1;
-      margin-left: 8px;
       transform: scale(1);
       pointer-events: auto;
+    }
+    .ai-side-btn.left.visible { margin-right: 8px; }
+    .ai-side-btn.right.visible { margin-left: 8px; }
+    .ai-send-btn {
+      width: 44px;
+      min-width: 44px;
+      opacity: 1;
     }
     @keyframes pulseRing {
       0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.28); }
@@ -1663,20 +1742,36 @@
 
         document.getElementById('app').classList.add('app-has-topbar');
         document.body.classList.toggle('chat-locked', state.route === 'chat' || state.route === 'ai');
-        document.getElementById('topbar-root').innerHTML = `
-          <header id="fixed-topbar" class="fixed top-0 left-0 right-0 z-40 glass-nav !border-t-0 border-b border-slate-500/15" style="padding-top:env(safe-area-inset-top)">
-            <div class="max-w-2xl mx-auto px-3 h-14 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                ${!isTop ? `<button data-action="back" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>` : ''}
-                <span class="text-lg font-bold tracking-tight">${titles[state.route] || t.appName}</span>
+        const pendingReqCount = isAdmin ? (state.mealRequests || []).filter(r => r.status === 'PENDING').length : 0;
+        const notifBadgeCount = pendingReqCount + (state.unreadChatCount || 0);
+        document.getElementById('topbar-root').innerHTML = state.route === 'ai' ? `
+          <header id="fixed-topbar" class="fixed top-0 left-0 right-0 z-40 pointer-events-none" style="padding-top:calc(8px + env(safe-area-inset-top))">
+            <div class="max-w-2xl mx-auto px-3 h-12 flex items-center justify-between">
+              <button type="button" data-action="ai-open-history" aria-label="AI History" class="pointer-events-auto floating-pill w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition-transform">
+                <i data-lucide="menu" class="w-5 h-5 pointer-events-none"></i>
+              </button>
+              <div class="pointer-events-auto floating-pill px-4 h-10 rounded-full flex items-center gap-2">
+                <span class="w-5 h-5 inline-block"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></span>
+                <span class="text-sm font-bold tracking-tight">AI Mate</span>
               </div>
-              <div class="flex items-center gap-1.5">
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 border border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300">
-                  <i data-lucide="cloud-check" class="w-3.5 h-3.5"></i> ${t.synced}
-                </span>
-                ${state.route === 'ai' ? `<button type="button" data-action="ai-open-history" class="chip text-[11px] shrink-0 mr-1">হিস্ট্রি</button><button type="button" data-action="ai-new-chat" class="chip text-[11px] shrink-0 mr-1">নতুন চ্যাট</button>` : ''}${state.route !== 'reports' ? `<button data-action="nav" data-route="reports" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></button>` : ''}
-                ${state.route !== 'settings' ? `<button data-tour="tour-settings" data-action="nav" data-route="settings" class="p-2 rounded-full hover:bg-slate-500/10"><i data-lucide="settings" class="w-5 h-5"></i></button>` : ''}
-                ${state.route !== 'profile' ? `<button data-action="nav" data-route="profile" class="ml-0.5 rounded-full">${avatarHtml(me.full_name, me.photo_url, 32)}</button>` : ''}
+              <button type="button" data-action="ai-new-chat" aria-label="New Chat" class="pointer-events-auto floating-pill w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition-transform" style="color:var(--primary)">
+                <i data-lucide="square-pen" class="w-4 h-4 pointer-events-none"></i>
+              </button>
+            </div>
+          </header>` : `
+          <header id="fixed-topbar" class="fixed top-0 left-0 right-0 z-40 pointer-events-none" style="padding-top:calc(8px + env(safe-area-inset-top))">
+            <div class="max-w-2xl mx-auto px-3 h-12 flex items-center justify-between gap-2">
+              <div class="pointer-events-auto floating-pill px-3.5 h-10 rounded-full flex items-center gap-2 min-w-0">
+                ${!isTop ? `<button type="button" data-action="back" class="w-7 h-7 -ml-1 rounded-full flex items-center justify-center hover:bg-slate-500/15"><i data-lucide="arrow-left" class="w-4 h-4 pointer-events-none"></i></button>` : ''}
+                <span class="text-[15px] font-bold tracking-tight truncate">${titles[state.route] || t.appName}</span>
+              </div>
+              <div class="pointer-events-auto floating-pill px-1.5 h-10 rounded-full flex items-center gap-0.5 shrink-0">
+                <button type="button" data-action="open-notifications" aria-label="Notifications" class="relative w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-500/15 active:scale-95 transition-transform">
+                  <i data-lucide="bell" class="w-[18px] h-[18px] pointer-events-none"></i>
+                  ${notifBadgeCount > 0 ? `<span class="absolute top-1 right-1 w-2 h-2 rounded-full" style="background:#ef4444;box-shadow:0 0 6px rgba(239,68,68,0.8)"></span>` : ''}
+                </button>
+                ${state.route !== 'settings' ? `<button type="button" data-tour="tour-settings" data-action="nav" data-route="settings" aria-label="Settings" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-500/15 active:scale-95 transition-transform"><i data-lucide="settings" class="w-[18px] h-[18px] pointer-events-none"></i></button>` : ''}
+                ${state.route !== 'profile' ? `<button type="button" data-action="nav" data-route="profile" aria-label="Profile" class="ml-0.5 rounded-full active:scale-95 transition-transform">${avatarHtml(me.full_name, me.photo_url, 30)}</button>` : ''}
               </div>
             </div>
           </header>`;
@@ -2083,16 +2178,20 @@
                     <i data-lucide="shopping-basket" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>আজকের বাজার</span>
                   </button>
                 </div>` : ''}
-              <div class="flex items-center shrink-0">
-                <div class="glass-elevated !rounded-full px-2 py-1.5 flex-1 flex items-center gap-1.5">
-                  <button type="button" data-action="ai-toggle-plus" class="ai-plus-btn ${state.aiPlusOpen ? 'open' : ''} w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background:rgba(45,212,191,0.16);color:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}>
-                    <i data-lucide="plus" class="w-5 h-5 pointer-events-none"></i>
-                  </button>
-                  <input id="ai-chat-input" type="text" value="${(state.aiInput || '').replace(/"/g, '&quot;')}" placeholder="বাংলায় লিখুন..." class="glass-input !border-0 !bg-transparent !py-1.5 text-sm flex-1 min-w-0" ${state.aiLoading || state.aiTranscribing || state.aiPendingTool ? 'disabled' : ''} />
-                  <button type="button" data-action="ai-voice" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background:${state.aiRecording ? 'rgba(244,63,94,0.22)' : 'rgba(45,212,191,0.14)'};color:${state.aiRecording ? '#f43f5e' : 'var(--primary)'}" ${state.aiLoading || state.aiTranscribing || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="${state.aiRecording ? 'square' : 'mic'}" class="w-4 h-4 pointer-events-none"></i></button>
+              ${(() => {
+                const capsuleActive = !!(state.aiComposerExpanded || hasSendContent || state.aiPlusOpen || state.aiRecording);
+                return `
+              <div class="flex items-center shrink-0 pt-1">
+                <button type="button" data-action="ai-toggle-plus" aria-label="Attach" class="ai-side-btn left ${capsuleActive ? 'visible' : ''} floating-pill h-11 rounded-full flex items-center justify-center shrink-0 active:scale-90" style="color:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}>
+                  <i data-lucide="${state.aiPlusOpen ? 'x' : 'paperclip'}" class="w-4 h-4 pointer-events-none transition-transform duration-200"></i>
+                </button>
+                <div id="ai-composer-shell" class="ai-composer-capsule ${capsuleActive ? 'expanded' : ''} rounded-full px-3 py-1.5 flex-1 flex items-center gap-2 min-w-0">
+                  <input id="ai-chat-input" type="text" value="${(state.aiInput || '').replace(/"/g, '&quot;')}" placeholder="${prefs.lang === 'bn' ? 'AI Mate কে জিজ্ঞাসা করুন...' : 'Ask AI Mate...'}" class="glass-input !border-0 !bg-transparent !py-1.5 text-sm flex-1 min-w-0" ${state.aiLoading || state.aiTranscribing || state.aiPendingTool ? 'disabled' : ''} />
+                  <button type="button" data-action="ai-voice" aria-label="Voice input" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform" style="background:${state.aiRecording ? 'rgba(244,63,94,0.22)' : 'rgba(45,212,191,0.14)'};color:${state.aiRecording ? '#f43f5e' : 'var(--primary)'}" ${state.aiLoading || state.aiTranscribing || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="${state.aiRecording ? 'square' : 'mic'}" class="w-4 h-4 pointer-events-none"></i></button>
                 </div>
-                <button id="ai-send-btn" type="button" data-action="ai-send" class="ai-send-btn ${hasSendContent ? 'visible' : ''} h-11 rounded-full flex items-center justify-center text-white shrink-0 active:scale-95" style="background:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="send" class="w-4 h-4 pointer-events-none"></i></button>
-              </div>
+                <button id="ai-send-btn" type="button" data-action="ai-send" aria-label="Send" class="ai-side-btn right ai-send-btn ${capsuleActive ? 'visible' : ''} h-11 rounded-full flex items-center justify-center text-white shrink-0 active:scale-90" style="background:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="send" class="w-4 h-4 pointer-events-none"></i></button>
+              </div>`;
+              })()}
             </div>`;
         } else if (state.route === 'reports') {
           body += monthBarHtml(isClosed) + `
@@ -2224,24 +2323,31 @@
           ['chat', 'messages-square', t.chat]
         ];
         const quickMenuItems = [
-          ['meals', 'utensils', t.meals],
-          ['market', 'shopping-basket', t.market],
-          ['payments', 'credit-card', t.payments],
-          ['members', 'users', t.members],
-          ['expenses', 'receipt-text', t.expenses],
-          ['ai', 'sparkles', t.ai],
-          ['reports', 'bar-chart-3', t.reports],
-          ['settings', 'settings', t.settings],
-          ['profile', 'user', prefs.lang === 'bn' ? 'প্রোফাইল' : 'Profile']
+          ['meals', 'utensils', t.meals, 'quick-nav'],
+          ['market', 'shopping-basket', t.market, 'quick-nav'],
+          ['payments', 'credit-card', t.payments, 'quick-nav'],
+          ['members', 'users', t.members, 'quick-nav'],
+          ['expenses', 'receipt-text', t.expenses, 'quick-nav'],
+          ['cutoff', 'clock', prefs.lang === 'bn' ? 'মিল কাট-অফ' : 'Meal Cutoff', 'open-cutoff-modal'],
+          ['chat', 'messages-square', t.chat, 'quick-nav'],
+          ['settings', 'settings', t.settings, 'quick-nav'],
+          ['profile', 'user', prefs.lang === 'bn' ? 'প্রোফাইল' : 'Profile', 'quick-nav']
         ];
+        const showAiCapsule = state.route === 'dashboard' && !state.quickMenuOpen;
         document.getElementById('bottomnav-root').innerHTML = state.route === 'ai' ? '' : `
+          ${showAiCapsule ? `
+            <button type="button" data-action="nav" data-route="ai" aria-label="Open AI Mate" class="ai-floating-capsule fixed right-4 z-30 h-11 px-4 rounded-full flex items-center gap-2 text-white" style="bottom:calc(78px + env(safe-area-inset-bottom))">
+              <span class="w-5 h-5 inline-block pointer-events-none"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></span>
+              <span class="text-xs font-bold tracking-wide pointer-events-none">AI Mate</span>
+            </button>
+          ` : ''}
           ${state.quickMenuOpen ? `
-            <div data-action="close-quick-menu" class="fixed inset-0 z-30" style="background:rgba(0,0,0,0.28)"></div>
-            <div class="fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[28px] p-3.5" style="bottom:calc(78px + env(safe-area-inset-bottom));background:linear-gradient(145deg,rgba(255,255,255,0.16),rgba(255,255,255,0.05));backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);border:1px solid rgba(255,255,255,0.24);border-top-color:rgba(255,255,255,0.50);box-shadow:0 20px 44px rgba(0,0,0,0.42);transform-origin:92% 100%;animation:viewRise 0.22s cubic-bezier(0.22,1,0.36,1)">
+            <div data-action="close-quick-menu" class="fixed inset-0 z-30" style="background:rgba(0,0,0,0.32)"></div>
+            <div class="liquid-menu-sheet fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[28px] p-3.5" style="bottom:calc(78px + env(safe-area-inset-bottom));background:linear-gradient(145deg,rgba(255,255,255,0.18),rgba(255,255,255,0.06));backdrop-filter:blur(24px) saturate(195%);-webkit-backdrop-filter:blur(24px) saturate(195%);border:1px solid rgba(255,255,255,0.26);border-top-color:rgba(255,255,255,0.54);box-shadow:0 22px 46px rgba(0,0,0,0.44)">
               <div class="grid grid-cols-3 gap-2.5">
-                ${quickMenuItems.map(([r, ic, lbl]) => `
-                  <button type="button" data-action="quick-nav" data-route="${r}" class="glass-card glass-press p-3 flex flex-col items-center justify-center gap-1.5 rounded-2xl">
-                    <i data-lucide="${ic}" class="w-5 h-5 pointer-events-none" style="color:${r === 'ai' ? 'var(--primary)' : 'inherit'}"></i>
+                ${quickMenuItems.map(([r, ic, lbl, act]) => `
+                  <button type="button" data-action="${act}" data-route="${r}" class="glass-card glass-press p-3 flex flex-col items-center justify-center gap-1.5 rounded-2xl active:scale-95 transition-transform">
+                    <i data-lucide="${ic}" class="w-5 h-5 pointer-events-none" style="color:${r === 'cutoff' ? 'var(--primary)' : 'inherit'}"></i>
                     <span class="text-[11px] font-semibold truncate max-w-full pointer-events-none">${lbl}</span>
                   </button>
                 `).join('')}
@@ -2263,7 +2369,7 @@
               </div>
             </nav>
             <button type="button" data-action="toggle-quick-menu" class="w-[54px] h-[54px] rounded-full shrink-0 flex items-center justify-center transition-transform active:scale-95" style="background:${state.quickMenuOpen ? 'rgba(45,212,191,0.24)' : 'linear-gradient(135deg,rgba(255,255,255,0.16),rgba(255,255,255,0.05))'};backdrop-filter:blur(12px) saturate(185%);-webkit-backdrop-filter:blur(12px) saturate(185%);border:1px solid ${state.quickMenuOpen ? 'rgba(45,212,191,0.52)' : 'rgba(255,255,255,0.26)'};border-top-color:rgba(255,255,255,0.52);box-shadow:0 12px 28px rgba(0,0,0,0.34);color:${state.quickMenuOpen ? 'var(--primary)' : 'inherit'}">
-              <i data-lucide="plus" class="w-6 h-6 pointer-events-none transition-transform duration-200" style="transform:rotate(${state.quickMenuOpen ? '45deg' : '0deg'})"></i>
+              <i data-lucide="${state.quickMenuOpen ? 'x' : 'menu'}" class="w-5 h-5 pointer-events-none transition-transform duration-300" style="transform:scale(${state.quickMenuOpen ? '1.05' : '1'})"></i>
             </button>
           </div>`;
 
@@ -2539,6 +2645,45 @@
           state.quickMenuOpen = false; render(true);
         } else if (action === 'quick-nav') {
           state.quickMenuOpen = false; navigateTo(el.dataset.route);
+        } else if (action === 'open-cutoff-modal') {
+          state.quickMenuOpen = false; render(true);
+          const hr = Number(prefs.mealCutoffHour || 10);
+          const isAdm = isAdminRole();
+          openModal(`
+            <div class="font-bold text-base mb-1 flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4" style="color:var(--primary)"></i><span>${prefs.lang === 'bn' ? 'মিল কাট-অফ টাইম' : 'Meal Cut-off Time'}</span></div>
+            <div class="text-xs mb-3" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'এই সময়ের পর পাঠানো মিল রিকোয়েস্ট Late Request হিসেবে চিহ্নিত হবে।' : 'Meal requests submitted after this hour are marked as Late.'}</div>
+            <div class="glass-card p-3 flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-semibold">${prefs.lang === 'bn' ? 'কাট-অফ ঘণ্টা (0–23)' : 'Cut-off Hour (0–23)'}</span>
+              ${isAdm ? `<input id="modal-cutoff-hr" type="number" min="0" max="23" value="${hr}" class="glass-input !w-20 text-center font-bold" />` : `<span class="text-sm font-bold" style="color:var(--primary)">${String(hr).padStart(2,'0')}:00</span>`}
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-action="close-modal" class="flex-1 py-2.5 rounded-xl bg-slate-500/15 text-xs font-semibold">${prefs.lang === 'bn' ? 'বন্ধ করুন' : 'Close'}</button>
+              ${isAdm ? `<button type="button" data-action="save-cutoff-modal" class="flex-1 py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">${prefs.lang === 'bn' ? 'সেভ করুন' : 'Save'}</button>` : ''}
+            </div>
+          `);
+          if (window.lucide) window.lucide.createIcons();
+        } else if (action === 'save-cutoff-modal') {
+          const val = Math.max(0, Math.min(23, parseInt(document.getElementById('modal-cutoff-hr')?.value || '10', 10) || 10));
+          prefs.mealCutoffHour = val; savePrefs(); closeModal(); render();
+          showToast(prefs.lang === 'bn' ? `মিল কাট-অফ টাইম ${String(val).padStart(2,'0')}:00 সেভ হয়েছে` : `Cut-off time saved: ${String(val).padStart(2,'0')}:00`);
+        } else if (action === 'open-notifications') {
+          const pend = (state.mealRequests || []).filter(r => r.status === 'PENDING');
+          const unread = state.unreadChatCount || 0;
+          const items = [];
+          if (isAdminRole() && pend.length) {
+            items.push(`<button type="button" data-action="nav-close-modal" data-route="meals" class="w-full glass-card p-3 flex items-center justify-between text-left"><span class="text-xs font-semibold">${prefs.lang === 'bn' ? `${pend.length}টি পেন্ডিং মিল রিকোয়েস্ট` : `${pend.length} pending meal request(s)`}</span><i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i></button>`);
+          }
+          if (unread > 0) {
+            items.push(`<button type="button" data-action="nav-close-modal" data-route="chat" class="w-full glass-card p-3 flex items-center justify-between text-left"><span class="text-xs font-semibold">${prefs.lang === 'bn' ? `${unread}টি নতুন মেসেজ` : `${unread} unread message(s)`}</span><i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i></button>`);
+          }
+          openModal(`
+            <div class="font-bold text-base mb-2 flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4" style="color:var(--primary)"></i><span>${prefs.lang === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}</span></div>
+            <div class="space-y-2 mb-3">${items.length ? items.join('') : `<div class="text-xs py-4 text-center" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'কোনো নতুন নোটিফিকেশন নেই।' : 'No new notifications.'}</div>`}</div>
+            <button type="button" data-action="close-modal" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">${prefs.lang === 'bn' ? 'ঠিক আছে' : 'Done'}</button>
+          `);
+          if (window.lucide) window.lucide.createIcons();
+        } else if (action === 'nav-close-modal') {
+          closeModal(); navigateTo(el.dataset.route);
         } else if (action === 'nav') { state.quickMenuOpen = false; navigateTo(el.dataset.route); }
         else if (action === 'back') navigateBack();
         else if (action === 'prev-month') shiftMonth(-1);
@@ -3632,24 +3777,67 @@
       let webMediaRec = null;
       let webAudioChunks = [];
       let webAudioStream = null;
-      async function toggleWebVoiceCapture() {
-        if (state.aiRecording && webMediaRec) {
-          try { webMediaRec.stop(); } catch (_) {}
-          return;
+      let webSpeechRec = null;
+      function pickSupportedAudioMime() {
+        if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+        const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+        return candidates.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; } }) || '';
+      }
+      function startBrowserSpeechFallback() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast('এই ব্রাউজারে ভয়েস টাইপিং সাপোর্ট করে না');
+          return false;
         }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('এই ব্রাউজারে ভয়েস রেকর্ডিং সাপোর্ট করে না');
+        try {
+          webSpeechRec = new SR();
+          webSpeechRec.lang = prefs.lang === 'en' ? 'en-US' : 'bn-BD';
+          webSpeechRec.interimResults = false;
+          webSpeechRec.maxAlternatives = 1;
+          webSpeechRec.onresult = (ev) => {
+            const txt = String(ev.results?.[0]?.[0]?.transcript || '').trim();
+            if (txt) {
+              state.aiInput = state.aiInput ? (state.aiInput + ' ' + txt) : txt;
+              state.aiComposerExpanded = true;
+            }
+          };
+          webSpeechRec.onerror = () => {
+            state.aiRecording = false; webSpeechRec = null; render();
+            showToast('ভয়েস বোঝা যায়নি, আবার চেষ্টা করুন');
+          };
+          webSpeechRec.onend = () => {
+            state.aiRecording = false; webSpeechRec = null; render();
+          };
+          webSpeechRec.start();
+          state.aiRecording = true;
+          state.aiComposerExpanded = true;
+          state.aiError = null;
+          render();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+      async function toggleWebVoiceCapture() {
+        if (state.aiRecording) {
+          if (webSpeechRec) { try { webSpeechRec.stop(); } catch (_) {} return; }
+          if (webMediaRec) { try { webMediaRec.stop(); } catch (_) {} return; }
+        }
+        if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          startBrowserSpeechFallback();
           return;
         }
         try {
           webAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           webAudioChunks = [];
-          webMediaRec = new MediaRecorder(webAudioStream);
+          const chosenMime = pickSupportedAudioMime();
+          webMediaRec = chosenMime ? new MediaRecorder(webAudioStream, { mimeType: chosenMime }) : new MediaRecorder(webAudioStream);
+          const actualMime = (webMediaRec.mimeType || chosenMime || 'audio/webm').split(';')[0];
           webMediaRec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) webAudioChunks.push(ev.data); };
           webMediaRec.onstop = async () => {
             state.aiRecording = false;
             if (webAudioStream) { webAudioStream.getTracks().forEach(t => t.stop()); webAudioStream = null; }
-            const blob = new Blob(webAudioChunks, { type: webMediaRec?.mimeType || 'audio/webm' });
+            const blob = new Blob(webAudioChunks, { type: actualMime });
             webMediaRec = null;
             if (blob.size < 256) { render(); return; }
             state.aiTranscribing = true;
@@ -3664,31 +3852,37 @@
               const r = await fetch(AI_WORKER_URL.replace('/chat', '/transcribe'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-MessMate-Secret': AI_WORKER_SECRET },
-                body: JSON.stringify({ audioBase64: b64, mimeType: blob.type || 'audio/webm', language: 'bn' })
+                body: JSON.stringify({ audioBase64: b64, mimeType: actualMime, language: prefs.lang === 'en' ? 'en' : 'bn' })
               });
               const d = await r.json();
               if (!r.ok) throw new Error(d.error || 'Voice transcribe failed');
               const txt = String(d.text || '').trim();
               if (txt) {
                 state.aiInput = state.aiInput ? (state.aiInput + ' ' + txt) : txt;
+                state.aiComposerExpanded = true;
               } else {
                 showToast('ভয়েস থেকে কোনো কথা বোঝা যায়নি');
               }
             } catch (err) {
-              state.aiError = err?.message || 'ভয়েস ট্রান্সক্রাইব করা যায়নি।';
+              if (!startBrowserSpeechFallback()) {
+                state.aiError = err?.message || 'ভয়েস ট্রান্সক্রাইব করা যায়নি।';
+              }
             } finally {
               state.aiTranscribing = false;
               render();
             }
           };
-          webMediaRec.start();
+          webMediaRec.start(250);
           state.aiRecording = true;
+          state.aiComposerExpanded = true;
           state.aiError = null;
           render();
         } catch (err) {
           state.aiRecording = false;
-          showToast('মাইক্রোফোন অনুমতি দেওয়া হয়নি');
-          render();
+          if (!startBrowserSpeechFallback()) {
+            showToast('মাইক্রোফোন অনুমতি দেওয়া হয়নি');
+            render();
+          }
         }
       }
 
@@ -3985,12 +4179,21 @@
       }
 
 
+      document.addEventListener('focusin', (e) => {
+        if (e.target && e.target.id === 'ai-chat-input' && !state.aiComposerExpanded) {
+          state.aiComposerExpanded = true;
+          const shell = document.getElementById('ai-composer-shell');
+          if (shell) shell.classList.add('expanded');
+          document.querySelectorAll('.ai-side-btn').forEach(b => b.classList.add('visible'));
+        }
+      });
+
       bootstrapSession();
     })();
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.30';
+        const WEB_VER = '2.0.31';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
