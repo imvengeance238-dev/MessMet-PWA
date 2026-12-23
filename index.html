@@ -84,40 +84,54 @@
     }
     html.dark #mm-bg-fixed {
       background:
-        radial-gradient(62% 45% at 18% 8%, rgba(45, 212, 191, 0.16) 0%, rgba(45, 212, 191, 0) 70%),
-        radial-gradient(55% 42% at 88% 22%, rgba(56, 189, 248, 0.12) 0%, rgba(56, 189, 248, 0) 70%),
-        radial-gradient(65% 50% at 50% 96%, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0) 70%),
-        linear-gradient(160deg, #05090E 0%, #07151A 52%, #070B12 100%);
+        radial-gradient(80% 55% at 50% -10%, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, #090B0E 0%, #0E1116 55%, #080A0D 100%);
     }
     .glass-card {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(45, 212, 191, 0.07) 100%), rgba(255, 255, 255, 0.30);
-      backdrop-filter: blur(12px) saturate(165%);
-      -webkit-backdrop-filter: blur(12px) saturate(165%);
-      border: 1px solid var(--glass-border-bottom);
-      border-top-color: var(--glass-border-top);
-      border-left-color: rgba(255, 255, 255, 0.42);
-      border-radius: 22px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(2, 8, 23, 0.12);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.20s ease, border-color 0.18s ease, background 0.18s ease;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.22) 100%);
+      backdrop-filter: blur(4px) saturate(140%);
+      -webkit-backdrop-filter: blur(4px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-top-color: rgba(255, 255, 255, 0.88);
+      border-left-color: rgba(255, 255, 255, 0.72);
+      border-right-color: rgba(15, 23, 42, 0.10);
+      border-bottom-color: rgba(15, 23, 42, 0.14);
+      border-radius: 24px;
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.72), inset -1px -1px 0 rgba(255, 255, 255, 0.18), 0 8px 22px rgba(2, 8, 23, 0.08);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.2s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.18s ease;
     }
     html.dark .glass-card {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 55%, rgba(45, 212, 191, 0.06) 100%), rgba(12, 30, 40, 0.26);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 10px 26px rgba(2, 8, 23, 0.22);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 52%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-top-color: rgba(255, 255, 255, 0.28);
+      border-left-color: rgba(255, 255, 255, 0.19);
+      border-right-color: rgba(255, 255, 255, 0.05);
+      border-bottom-color: rgba(255, 255, 255, 0.04);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.18), inset -1px -1px 0 rgba(0, 0, 0, 0.32), 0 10px 26px rgba(0, 0, 0, 0.34);
     }
     .glass-elevated {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(56, 189, 248, 0.08) 100%), rgba(255, 255, 255, 0.40);
-      backdrop-filter: blur(16px) saturate(175%);
-      -webkit-backdrop-filter: blur(16px) saturate(175%);
-      border: 1px solid var(--glass-border-bottom);
-      border-top-color: rgba(255, 255, 255, 0.52);
-      border-left-color: rgba(255, 255, 255, 0.38);
-      border-radius: 22px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 14px 32px rgba(2, 8, 23, 0.16);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.20s ease, background 0.18s ease;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.28) 100%);
+      backdrop-filter: blur(6px) saturate(150%);
+      -webkit-backdrop-filter: blur(6px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      border-top-color: rgba(255, 255, 255, 0.94);
+      border-left-color: rgba(255, 255, 255, 0.78);
+      border-right-color: rgba(15, 23, 42, 0.12);
+      border-bottom-color: rgba(15, 23, 42, 0.16);
+      border-radius: 26px;
+      box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.80), inset -1px -1px 0 rgba(255, 255, 255, 0.20), 0 12px 28px rgba(2, 8, 23, 0.12);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.2s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.18s ease;
     }
     html.dark .glass-elevated {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 60%, rgba(56, 189, 248, 0.08) 100%), rgba(10, 28, 38, 0.36);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 36px rgba(2, 8, 23, 0.28);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.022) 54%, rgba(255, 255, 255, 0.055) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-top-color: rgba(255, 255, 255, 0.34);
+      border-left-color: rgba(255, 255, 255, 0.22);
+      border-right-color: rgba(255, 255, 255, 0.06);
+      border-bottom-color: rgba(255, 255, 255, 0.05);
+      box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.24), inset -1px -1px 0 rgba(0, 0, 0, 0.38), 0 14px 32px rgba(0, 0, 0, 0.42);
     }
     .glass-select-menu {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05)), rgba(255, 255, 255, 0.58);
@@ -197,10 +211,12 @@
     }
     .liquid-menu-sheet {
       transform-origin: 88% 100%;
-      animation: liquidMenuPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      will-change: transform, opacity;
+      transform: translateZ(0);
+      animation: liquidMenuPop 0.28s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
     }
     .liquid-menu-sheet.closing {
-      animation: liquidMenuClose 0.24s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+      animation: liquidMenuClose 0.18s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
     }
     @keyframes attachPillIn {
       0% { opacity: 0; transform: translateY(18px) scale(0.55); }
@@ -224,8 +240,10 @@
     .ai-attach-pill {
       pointer-events: auto;
       opacity: 0;
+      will-change: transform, opacity;
+      transform: translateZ(0);
       transform-origin: 20% 100%;
-      animation: attachPillIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation: attachPillIn 0.24s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
     }
     .ai-attach-pill:nth-child(1) { animation-delay: 0.08s; }
     .ai-attach-pill:nth-child(2) { animation-delay: 0.04s; }
@@ -272,18 +290,27 @@
       100% { transform: scale(1); }
     }
     .floating-pill {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 60%, rgba(45, 212, 191, 0.08) 100%), rgba(255, 255, 255, 0.36);
-      backdrop-filter: blur(18px) saturate(185%);
-      -webkit-backdrop-filter: blur(18px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      border-top-color: rgba(255, 255, 255, 0.68);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(2, 8, 23, 0.16);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.24) 100%);
+      backdrop-filter: blur(3px) saturate(145%);
+      -webkit-backdrop-filter: blur(3px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      border-top-color: rgba(255, 255, 255, 0.92);
+      border-left-color: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.75), inset -1px -1px 0 rgba(255, 255, 255, 0.16), 0 8px 22px rgba(2, 8, 23, 0.12);
+      will-change: transform;
+      transform: translateZ(0);
     }
     html.dark .floating-pill {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 60%, rgba(45, 212, 191, 0.09) 100%), rgba(16, 26, 36, 0.60);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-top-color: rgba(255, 255, 255, 0.40);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 10px 26px rgba(0, 0, 0, 0.32);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.018) 55%, rgba(255, 255, 255, 0.05) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top-color: rgba(255, 255, 255, 0.38);
+      border-left-color: rgba(255, 255, 255, 0.24);
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.26), inset -1px -1px 0 rgba(0, 0, 0, 0.36), 0 10px 24px rgba(0, 0, 0, 0.38);
+    }
+    @supports (backdrop-filter: url(#mm-liquid-refract)) {
+      .floating-pill, .ai-floating-capsule, .ai-composer-capsule {
+        backdrop-filter: url(#mm-liquid-refract) blur(1.5px) saturate(135%);
+      }
     }
     .ai-floating-capsule {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(45, 212, 191, 0.14) 100%), rgba(31, 39, 45, 0.64);
@@ -628,6 +655,15 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:fixed;pointer-events:none;z-index:-1" aria-hidden="true">
+    <defs>
+      <filter id="mm-liquid-refract" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.022" numOctaves="2" seed="7" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="1.2" result="softNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
   <div id="mm-bg-fixed"><div class="lg-orb lg-orb-1"></div><div class="lg-orb lg-orb-2"></div></div>
   <div id="topbar-root"></div>
   <div id="ptr-fx"></div>
@@ -2242,13 +2278,13 @@
                   </div>`;
                 }).join('')}
                 ${state.aiLoading ? `
-                  <div class="w-full flex items-center gap-2.5 py-1">
-                    <div class="thinking-3d-orb" style="width:22px;height:22px">
-                      <div class="thinking-3d-ring r1"></div>
-                      <div class="thinking-3d-ring r2"></div>
-                      <div class="thinking-3d-core"></div>
+                  <div class="w-full flex items-center gap-2 py-2">
+                    <span class="w-5 h-5 inline-block shrink-0"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></span>
+                    <div class="flex items-center gap-1.5 px-1">
+                      <span class="ai-dot"></span>
+                      <span class="ai-dot"></span>
+                      <span class="ai-dot"></span>
                     </div>
-                    <span class="ai-think-text text-sm font-medium">${prefs.lang === 'bn' ? 'AI Mate চিন্তা করছে...' : 'AI Mate is thinking...'}</span>
                   </div>` : ''}
                 ${state.aiPendingTool ? `
                   <div class="floating-pill p-4 rounded-2xl border border-teal-400/40">
@@ -2261,9 +2297,25 @@
                   </div>` : ''}
               </div>
               ${state.aiAttachment ? `
-                <div class="flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full text-xs shrink-0 floating-pill">
-                  <span class="truncate font-semibold" style="color:var(--primary)">📎 ${escapeHtml(state.aiAttachment.name)}</span>
-                  <button type="button" data-action="ai-clear-file" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold hover:bg-slate-500/20">✕</button>
+                <div class="flex items-center gap-2.5 px-2.5 py-2 rounded-2xl text-xs shrink-0 floating-pill max-w-full">
+                  ${state.aiAttachment.imageBase64 ? `
+                    <button type="button" data-action="ai-preview-att" class="w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-white/25 active:scale-95 transition-transform">
+                      <img src="data:${state.aiAttachment.mimeType || 'image/jpeg'};base64,${state.aiAttachment.imageBase64}" alt="preview" class="w-full h-full object-cover" />
+                    </button>` : `
+                    <div class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center border border-white/20" style="background:rgba(45,212,191,0.12);color:var(--primary)">
+                      <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>`}
+                  <div class="flex-1 min-w-0">
+                    <div class="truncate font-semibold text-xs">${escapeHtml(state.aiAttachment.name)}</div>
+                    <div class="text-[11px] flex items-center gap-1.5 mt-0.5" style="color:${state.aiAttachment.uploadedFile ? 'var(--primary)' : 'var(--text-muted)'}">
+                      ${state.aiLoading
+                        ? `<span>${prefs.lang === 'bn' ? 'পাঠানো হচ্ছে...' : 'Sending...'}</span>`
+                        : (state.aiAttachment.uploadedFile
+                          ? `<span>${prefs.lang === 'bn' ? 'প্রস্তুত ✓' : 'Ready ✓'}</span>`
+                          : `<span>${prefs.lang === 'bn' ? 'আপলোড হচ্ছে...' : 'Uploading...'}</span>`)}
+                    </div>
+                  </div>
+                  <button type="button" data-action="ai-clear-file" aria-label="Remove attachment" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/10 shrink-0 font-bold">✕</button>
                 </div>` : ''}
               ${state.aiPlusOpen ? `
                 <div data-action="ai-close-plus" class="fixed inset-0 z-40" style="background:transparent"></div>
@@ -2445,7 +2497,7 @@
           ` : ''}
           ${state.quickMenuOpen ? `
             <div data-action="close-quick-menu" class="fixed inset-0 z-30" style="background:rgba(0,0,0,0.32)"></div>
-            <div class="liquid-menu-sheet fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[28px] p-3.5" style="bottom:calc(78px + env(safe-area-inset-bottom));background:linear-gradient(145deg,rgba(255,255,255,0.18),rgba(255,255,255,0.06));backdrop-filter:blur(24px) saturate(195%);-webkit-backdrop-filter:blur(24px) saturate(195%);border:1px solid rgba(255,255,255,0.26);border-top-color:rgba(255,255,255,0.54);box-shadow:0 22px 46px rgba(0,0,0,0.44)">
+            <div class="liquid-menu-sheet fixed left-3 right-3 z-40 max-w-xl mx-auto rounded-[28px] p-3.5" style="bottom:calc(78px + env(safe-area-inset-bottom));background:linear-gradient(145deg,rgba(255,255,255,0.18),rgba(255,255,255,0.06));backdrop-filter:blur(6px) saturate(150%);-webkit-backdrop-filter:blur(6px) saturate(150%);border:1px solid rgba(255,255,255,0.26);border-top-color:rgba(255,255,255,0.54);box-shadow:0 22px 46px rgba(0,0,0,0.44)">
               <div class="grid grid-cols-3 gap-2.5">
                 ${quickMenuItems.map(([r, ic, lbl, act]) => `
                   <button type="button" data-action="${act}" data-route="${r}" class="glass-card glass-press p-3 flex flex-col items-center justify-center gap-1.5 rounded-2xl active:scale-95 transition-transform">
@@ -3278,6 +3330,10 @@
         } else if (action === 'ai-sample') {
           state.aiPlusOpen = false;
           await sendWebAiMessage(el.dataset.text || '');
+        } else if (action === 'ai-preview-att') {
+          if (state.aiAttachment && state.aiAttachment.imageBase64) {
+            openModal(`<div class="space-y-2.5"><div class="font-bold text-sm truncate">${escapeHtml(state.aiAttachment.name)}</div><img src="data:${state.aiAttachment.mimeType || 'image/jpeg'};base64,${state.aiAttachment.imageBase64}" class="w-full max-h-[65vh] object-contain rounded-2xl border border-white/15" /><button type="button" data-action="close-modal" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">${prefs.lang === 'bn' ? 'বন্ধ করুন' : 'Close'}</button></div>`);
+          }
         } else if (action === 'ai-clear-file') {
           state.aiAttachment = null; render();
         } else if (action === 'ai-voice') {
@@ -4344,7 +4400,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.32';
+        const WEB_VER = '2.0.33';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
