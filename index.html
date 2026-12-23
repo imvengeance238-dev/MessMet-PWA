@@ -83,7 +83,11 @@
       transform: translateZ(0);
     }
     html.dark #mm-bg-fixed {
-      background: linear-gradient(135deg, #04131E 0%, #082834 48%, #0B162C 100%);
+      background:
+        radial-gradient(62% 45% at 18% 8%, rgba(45, 212, 191, 0.16) 0%, rgba(45, 212, 191, 0) 70%),
+        radial-gradient(55% 42% at 88% 22%, rgba(56, 189, 248, 0.12) 0%, rgba(56, 189, 248, 0) 70%),
+        radial-gradient(65% 50% at 50% 96%, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0) 70%),
+        linear-gradient(160deg, #05090E 0%, #07151A 52%, #070B12 100%);
     }
     .glass-card {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(45, 212, 191, 0.07) 100%), rgba(255, 255, 255, 0.30);
@@ -186,10 +190,81 @@
       78% { transform: translateY(2px) scale(0.985); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
+    @keyframes liquidMenuClose {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      30% { transform: translateY(-4px) scale(1.02); }
+      100% { opacity: 0; transform: translateY(20px) scale(0.76); }
+    }
     .liquid-menu-sheet {
       transform-origin: 88% 100%;
       animation: liquidMenuPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
+    .liquid-menu-sheet.closing {
+      animation: liquidMenuClose 0.24s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+    }
+    @keyframes attachPillIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.55); }
+      60% { opacity: 1; transform: translateY(-4px) scale(1.07); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes attachPillOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(14px) scale(0.6); }
+    }
+    .ai-attach-stack {
+      position: fixed;
+      left: 16px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .ai-attach-pill {
+      pointer-events: auto;
+      opacity: 0;
+      transform-origin: 20% 100%;
+      animation: attachPillIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .ai-attach-pill:nth-child(1) { animation-delay: 0.08s; }
+    .ai-attach-pill:nth-child(2) { animation-delay: 0.04s; }
+    .ai-attach-pill:nth-child(3) { animation-delay: 0s; }
+    .ai-attach-stack.closing .ai-attach-pill {
+      animation: attachPillOut 0.2s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+    }
+    .ai-md p { margin: 0 0 8px 0; }
+    .ai-md p:last-child { margin-bottom: 0; }
+    .ai-md ul { margin: 4px 0 8px 18px; list-style: disc; }
+    .ai-md li { margin-bottom: 4px; }
+    .ai-md strong { font-weight: 700; color: var(--text-primary); }
+    .ai-md code { background: rgba(45, 212, 191, 0.14); color: var(--primary); padding: 1px 6px; border-radius: 6px; font-size: 0.88em; }
+    @keyframes thinkShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .ai-think-text {
+      background: linear-gradient(90deg, var(--text-muted) 25%, var(--primary) 50%, var(--text-muted) 75%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: thinkShimmer 1.6s linear infinite;
+    }
+    .ai-action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s ease, background 0.18s ease;
+    }
+    .ai-action-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-primary); }
+    .ai-action-btn:active { transform: scale(0.84); }
+    .ai-action-btn.active-like { color: #2dd4bf; background: rgba(45, 212, 191, 0.16); }
+    .ai-action-btn.active-dislike { color: #fb7185; background: rgba(244, 63, 94, 0.16); }
     @keyframes capsuleGlossBounce {
       0% { transform: scale(1); }
       45% { transform: scale(1.028); }
@@ -316,13 +391,14 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 20px rgba(0, 0, 0, 0.16);
     }
     #app.app-has-topbar {
-      padding-top: calc(64px + env(safe-area-inset-top));
+      padding-top: calc(68px + env(safe-area-inset-top));
     }
     #chat-shell {
       position: fixed;
-      top: calc(58px + env(safe-area-inset-top));
+      top: 0;
       bottom: calc(86px + env(safe-area-inset-bottom));
-      height: calc(100dvh - 144px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      height: calc(100dvh - 86px - env(safe-area-inset-bottom));
+      padding-top: calc(62px + env(safe-area-inset-top)) !important;
       left: 0;
       right: 0;
       max-width: 42rem;
@@ -334,8 +410,10 @@
       z-index: 20;
     }
     #chat-shell.ai-fullscreen {
-      bottom: calc(10px + env(safe-area-inset-bottom));
-      height: calc(100dvh - 68px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      bottom: 0;
+      height: 100dvh;
+      padding-top: 0 !important;
+      padding-bottom: calc(14px + env(safe-area-inset-bottom)) !important;
     }
     #chat-scroll-box {
       flex: 1 1 0%;
@@ -694,6 +772,32 @@
       }
       function escapeHtml(str) {
         return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function formatAiMarkdown(raw) {
+        const lines = escapeHtml(String(raw ?? '').trim()).split(/\r?\n/);
+        let out = '';
+        let inList = false;
+        const inlineFmt = (s) => s
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        for (const ln of lines) {
+          const trimmed = ln.trim();
+          if (!trimmed) {
+            if (inList) { out += '</ul>'; inList = false; }
+            continue;
+          }
+          const m = trimmed.match(/^[-*•]\s+(.+)/);
+          if (m) {
+            if (!inList) { out += '<ul>'; inList = true; }
+            out += '<li>' + inlineFmt(m[1]) + '</li>';
+          } else {
+            if (inList) { out += '</ul>'; inList = false; }
+            out += '<p>' + inlineFmt(trimmed) + '</p>';
+          }
+        }
+        if (inList) out += '</ul>';
+        return out || '<p></p>';
       }
       const todayIso = localIsoDate();
       const currentMonth = todayIso.slice(0, 7);
@@ -2108,86 +2212,84 @@
           body += `
             <div id="chat-shell" class="ai-fullscreen">
               ${state.aiError ? `<div class="glass-card p-3 flex items-center justify-between gap-2 text-xs text-rose-400 shrink-0"><span>${state.aiError}</span><button type="button" data-action="ai-dismiss-err" class="chip text-[11px] shrink-0">ঠিক আছে</button></div>` : ''}
-              <div id="ai-chat-scroll" class="flex-1 overflow-y-auto overscroll-contain space-y-3 pr-1" style="min-height:0">
+              <div id="ai-chat-scroll" class="flex-1 overflow-y-auto overscroll-contain space-y-5 px-1" style="min-height:0;padding-top:calc(68px + env(safe-area-inset-top));padding-bottom:12px">
                 ${!state.aiMessages.length ? `
-                  <div class="space-y-2.5 pt-3">
-                    <div class="glass-card p-5 text-center space-y-2" style="border-color:rgba(45,212,191,0.24)">
-                      <div class="w-14 h-14 mx-auto rounded-full p-1" style="box-shadow:0 0 24px rgba(45,212,191,0.35)"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></div>
-                      <div class="text-base font-bold">AI Mate সহকারী</div>
-                      <div class="text-[11px]" style="color:var(--text-muted)">বাংলায় লিখুন অথবা PDF, ছবি, CSV/TXT ফাইল সংযুক্ত করুন</div>
+                  <div class="space-y-3 pt-6">
+                    <div class="text-center space-y-2 pb-2">
+                      <div class="w-14 h-14 mx-auto rounded-full p-1" style="box-shadow:0 0 28px rgba(45,212,191,0.38)"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></div>
+                      <div class="text-lg font-bold tracking-tight">AI Mate</div>
+                      <div class="text-xs" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'বাংলায় লিখুন অথবা ফাইল ও ছবি সংযুক্ত করুন' : 'Ask anything about your mess, or attach files'}</div>
                     </div>
-                    <div class="text-[11px] font-semibold px-1" style="color:var(--text-muted)">দ্রুত শুরু করতে নিচের যেকোনো একটিতে ট্যাপ করুন:</div>
-                    ${aiSamples.map(s => `<button type="button" data-action="ai-sample" data-text="${s.replace(/"/g, '&quot;')}" class="w-full text-left px-3.5 py-2.5 rounded-2xl text-xs glass-elevated flex items-center gap-2.5 active:scale-[0.98] transition-transform"><i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0 pointer-events-none" style="color:var(--primary)"></i><span class="flex-1 leading-snug pointer-events-none">${s}</span><i data-lucide="chevron-right" class="w-4 h-4 shrink-0 opacity-60 pointer-events-none"></i></button>`).join('')}
-                  </div>` : state.aiMessages.map(m => {
-                  const mine = m.isUser;
-                  if (mine) {
-                    return `<div class="flex justify-end"><div data-ai-msg-id="${m.id}" style="background:var(--primary-soft);border:1px solid rgba(45,212,191,0.38);border-radius:20px 20px 6px 20px" class="ai-msg-bubble px-3.5 py-2.5 max-w-[85%] text-sm leading-snug whitespace-pre-wrap select-none">${escapeHtml(m.text)}</div></div>`;
+                    ${aiSamples.map(s => `<button type="button" data-action="ai-sample" data-text="${s.replace(/"/g, '&quot;')}" class="w-full text-left px-4 py-3 rounded-2xl text-xs floating-pill flex items-center gap-2.5 active:scale-[0.98] transition-transform"><i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0 pointer-events-none" style="color:var(--primary)"></i><span class="flex-1 leading-snug pointer-events-none">${s}</span><i data-lucide="chevron-right" class="w-4 h-4 shrink-0 opacity-50 pointer-events-none"></i></button>`).join('')}
+                  </div>` : state.aiMessages.map((m) => {
+                  if (m.isUser) {
+                    return `<div class="flex justify-end"><div data-ai-msg-id="${m.id}" style="background:rgba(45,212,191,0.16);border:1px solid rgba(45,212,191,0.34);border-radius:22px 22px 6px 22px" class="px-4 py-2.5 max-w-[84%] text-[15px] leading-snug whitespace-pre-wrap">${escapeHtml(m.text)}</div></div>`;
                   }
-                  return `
-                    <div class="flex flex-col items-start gap-1.5">
-                      <div data-ai-msg-id="${m.id}" class="ai-msg-bubble glass-elevated px-4 py-3 max-w-[92%] text-sm leading-relaxed whitespace-pre-wrap select-none" style="border-radius:20px;border-color:rgba(45,212,191,0.22)">
-                        <div class="flex items-center gap-1.5 text-[11px] font-bold mb-1" style="color:var(--primary)"><span class="w-4 h-4 inline-block"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></span><span>AI Mate</span></div>
-                        ${escapeHtml(m.text)}
-                      </div>
-                      <div class="flex items-center gap-1.5 pl-1">
-                        <button type="button" data-action="ai-copy-msg" data-id="${m.id}" class="px-2.5 py-1 rounded-full text-[11px] font-medium glass-card flex items-center gap-1 opacity-80 hover:opacity-100"><i data-lucide="copy" class="w-3 h-3 pointer-events-none"></i><span class="pointer-events-none">কপি</span></button>
-                        <button type="button" data-action="ai-regen-msg" data-id="${m.id}" class="px-2.5 py-1 rounded-full text-[11px] font-medium glass-card flex items-center gap-1 opacity-80 hover:opacity-100"><i data-lucide="rotate-cw" class="w-3 h-3 pointer-events-none"></i><span class="pointer-events-none">আবার বলুন</span></button>
-                        <button type="button" data-action="ai-new-chat" class="px-2.5 py-1 rounded-full text-[11px] font-medium glass-card flex items-center gap-1 opacity-80 hover:opacity-100"><i data-lucide="plus" class="w-3 h-3 pointer-events-none"></i><span class="pointer-events-none">নতুন চ্যাট</span></button>
-                      </div>
-                    </div>`;
-                }).join('')}
-                ${(state.aiLoading || state.aiTranscribing || state.aiRecording) ? `
-                  <div class="flex justify-start">
-                    <div class="glass-elevated px-4 py-3 rounded-2xl thinking-3d-wrap" style="border-color:rgba(45,212,191,0.28)">
-                      <div class="thinking-3d-orb ${state.aiRecording ? 'rec' : ''}">
-                        <div class="thinking-3d-ring r1"></div>
-                        <div class="thinking-3d-ring r2"></div>
-                        <div class="thinking-3d-core"></div>
-                      </div>
-                      <span class="text-xs font-medium" style="color:${state.aiRecording ? '#fb7185' : 'var(--primary)'}">${state.aiRecording ? 'ভয়েস শোনা হচ্ছে... থামাতে আবার ট্যাপ করুন' : (state.aiTranscribing ? 'Whisper ভয়েস AI বাংলায় লিখছে...' : 'AI Mate চিন্তা করছে...')}</span>
+                  const liked = m.feedback === 'like';
+                  const disliked = m.feedback === 'dislike';
+                  return `<div class="w-full space-y-1.5" data-ai-msg-id="${m.id}">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="w-5 h-5 inline-block shrink-0"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></span>
+                      <span class="text-xs font-bold tracking-wide" style="color:var(--primary)">AI Mate</span>
                     </div>
+                    <div class="ai-md w-full text-[15px] leading-[1.65]" style="color:var(--text-primary)">${formatAiMarkdown(m.text)}</div>
+                    <div class="flex items-center gap-0.5 pt-0.5 -ml-1.5">
+                      <button type="button" data-action="ai-like-msg" data-id="${m.id}" aria-label="Like" class="ai-action-btn ${liked ? 'active-like' : ''}"><i data-lucide="thumbs-up" class="w-4 h-4 pointer-events-none"></i></button>
+                      <button type="button" data-action="ai-dislike-msg" data-id="${m.id}" aria-label="Dislike" class="ai-action-btn ${disliked ? 'active-dislike' : ''}"><i data-lucide="thumbs-down" class="w-4 h-4 pointer-events-none"></i></button>
+                      <button type="button" data-action="ai-regen-msg" data-id="${m.id}" aria-label="Retry" class="ai-action-btn"><i data-lucide="rotate-cw" class="w-4 h-4 pointer-events-none"></i></button>
+                      <button type="button" data-action="ai-copy-msg" data-id="${m.id}" aria-label="Copy" class="ai-action-btn"><i data-lucide="copy" class="w-4 h-4 pointer-events-none"></i></button>
+                    </div>
+                  </div>`;
+                }).join('')}
+                ${state.aiLoading ? `
+                  <div class="w-full flex items-center gap-2.5 py-1">
+                    <div class="thinking-3d-orb" style="width:22px;height:22px">
+                      <div class="thinking-3d-ring r1"></div>
+                      <div class="thinking-3d-ring r2"></div>
+                      <div class="thinking-3d-core"></div>
+                    </div>
+                    <span class="ai-think-text text-sm font-medium">${prefs.lang === 'bn' ? 'AI Mate চিন্তা করছে...' : 'AI Mate is thinking...'}</span>
                   </div>` : ''}
                 ${state.aiPendingTool ? `
-                  <div class="glass-elevated p-3.5 border border-teal-400/40">
-                    <div class="text-xs font-bold mb-1" style="color:var(--primary)">কাজটি নিশ্চিত করুন</div>
-                    <div class="text-sm mb-3 whitespace-pre-wrap">${state.aiPendingTool.confirmText}</div>
+                  <div class="floating-pill p-4 rounded-2xl border border-teal-400/40">
+                    <div class="text-xs font-bold mb-1" style="color:var(--primary)">${prefs.lang === 'bn' ? 'কাজটি নিশ্চিত করুন' : 'Confirm action'}</div>
+                    <div class="text-sm mb-3 whitespace-pre-wrap">${escapeHtml(state.aiPendingTool.confirmText)}</div>
                     <div class="flex gap-2">
-                      <button type="button" data-action="ai-tool-cancel" class="flex-1 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold" ${state.aiLoading ? 'disabled' : ''}>বাতিল</button>
-                      <button type="button" data-action="ai-tool-confirm" class="flex-1 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)" ${state.aiLoading ? 'disabled' : ''}>হ্যাঁ, নিশ্চিত করুন</button>
+                      <button type="button" data-action="ai-tool-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-500/15 text-xs font-semibold" ${state.aiLoading ? 'disabled' : ''}>${prefs.lang === 'bn' ? 'বাতিল' : 'Cancel'}</button>
+                      <button type="button" data-action="ai-tool-confirm" class="flex-1 py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)" ${state.aiLoading ? 'disabled' : ''}>${prefs.lang === 'bn' ? 'হ্যাঁ, নিশ্চিত করুন' : 'Confirm'}</button>
                     </div>
                   </div>` : ''}
               </div>
               ${state.aiAttachment ? `
-                <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-full text-xs shrink-0" style="background:rgba(45,212,191,0.14);border:1px solid rgba(45,212,191,0.34)">
+                <div class="flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full text-xs shrink-0 floating-pill">
                   <span class="truncate font-semibold" style="color:var(--primary)">📎 ${escapeHtml(state.aiAttachment.name)}</span>
                   <button type="button" data-action="ai-clear-file" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold hover:bg-slate-500/20">✕</button>
                 </div>` : ''}
               ${state.aiPlusOpen ? `
-                <div class="ai-plus-menu glass-elevated p-2.5 grid grid-cols-2 gap-2 shrink-0" style="border-color:rgba(45,212,191,0.30)">
-                  <label class="px-3 py-2 rounded-xl glass-card flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                    <i data-lucide="paperclip" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>ফাইল / ছবি</span>
-                    <input id="ai-file-input" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,application/pdf,image/*,text/plain,text/markdown,text/csv" class="hidden" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
+                <div data-action="ai-close-plus" class="fixed inset-0 z-40" style="background:transparent"></div>
+                <div id="ai-attach-stack" class="ai-attach-stack">
+                  <label class="ai-attach-pill floating-pill px-4 py-2.5 rounded-full flex items-center gap-2.5 text-xs font-semibold cursor-pointer active:scale-95">
+                    <i data-lucide="file-text" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>${prefs.lang === 'bn' ? 'ফাইল / ডকুমেন্ট' : 'File / Document'}</span>
+                    <input id="ai-file-input" type="file" accept=".pdf,.txt,.md,.csv,application/pdf,text/plain,text/markdown,text/csv" class="hidden" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
                   </label>
-                  <button type="button" data-action="ai-new-chat" class="px-3 py-2 rounded-xl glass-card flex items-center gap-2 text-xs font-semibold text-left">
-                    <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>নতুন চ্যাট</span>
-                  </button>
-                  <button type="button" data-action="ai-sample" data-text="এই মাসে আমার কয়টা মিল হয়েছে?" class="px-3 py-2 rounded-xl glass-card flex items-center gap-2 text-xs font-semibold text-left">
-                    <i data-lucide="utensils" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>আমার মিল হিসাব</span>
-                  </button>
-                  <button type="button" data-action="ai-sample" data-text="আজকের বাজার মোট কত হয়েছে?" class="px-3 py-2 rounded-xl glass-card flex items-center gap-2 text-xs font-semibold text-left">
-                    <i data-lucide="shopping-basket" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>আজকের বাজার</span>
-                  </button>
+                  <label class="ai-attach-pill floating-pill px-4 py-2.5 rounded-full flex items-center gap-2.5 text-xs font-semibold cursor-pointer active:scale-95">
+                    <i data-lucide="image" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>${prefs.lang === 'bn' ? 'ছবি / গ্যালারি' : 'Photo / Gallery'}</span>
+                    <input id="ai-img-input" type="file" accept="image/*" class="hidden" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
+                  </label>
+                  <label class="ai-attach-pill floating-pill px-4 py-2.5 rounded-full flex items-center gap-2.5 text-xs font-semibold cursor-pointer active:scale-95">
+                    <i data-lucide="camera" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span>${prefs.lang === 'bn' ? 'ক্যামেরা' : 'Camera'}</span>
+                    <input id="ai-cam-input" type="file" accept="image/*" capture="environment" class="hidden" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
+                  </label>
                 </div>` : ''}
               ${(() => {
-                const capsuleActive = !!(state.aiComposerExpanded || hasSendContent || state.aiPlusOpen || state.aiRecording);
+                const capsuleActive = !!(state.aiComposerExpanded || hasSendContent || state.aiPlusOpen);
                 return `
               <div class="flex items-center shrink-0 pt-1">
                 <button type="button" data-action="ai-toggle-plus" aria-label="Attach" class="ai-side-btn left ${capsuleActive ? 'visible' : ''} floating-pill h-11 rounded-full flex items-center justify-center shrink-0 active:scale-90" style="color:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}>
                   <i data-lucide="${state.aiPlusOpen ? 'x' : 'paperclip'}" class="w-4 h-4 pointer-events-none transition-transform duration-200"></i>
                 </button>
-                <div id="ai-composer-shell" class="ai-composer-capsule ${capsuleActive ? 'expanded' : ''} rounded-full px-3 py-1.5 flex-1 flex items-center gap-2 min-w-0">
-                  <input id="ai-chat-input" type="text" value="${(state.aiInput || '').replace(/"/g, '&quot;')}" placeholder="${prefs.lang === 'bn' ? 'AI Mate কে জিজ্ঞাসা করুন...' : 'Ask AI Mate...'}" class="glass-input !border-0 !bg-transparent !py-1.5 text-sm flex-1 min-w-0" ${state.aiLoading || state.aiTranscribing || state.aiPendingTool ? 'disabled' : ''} />
-                  <button type="button" data-action="ai-voice" aria-label="Voice input" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform" style="background:${state.aiRecording ? 'rgba(244,63,94,0.22)' : 'rgba(45,212,191,0.14)'};color:${state.aiRecording ? '#f43f5e' : 'var(--primary)'}" ${state.aiLoading || state.aiTranscribing || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="${state.aiRecording ? 'square' : 'mic'}" class="w-4 h-4 pointer-events-none"></i></button>
+                <div id="ai-composer-shell" class="ai-composer-capsule ${capsuleActive ? 'expanded' : ''} rounded-full px-4 py-1.5 flex-1 flex items-center min-w-0">
+                  <input id="ai-chat-input" type="text" value="${(state.aiInput || '').replace(/"/g, '&quot;')}" placeholder="${prefs.lang === 'bn' ? 'AI Mate কে জিজ্ঞাসা করুন...' : 'Ask AI Mate...'}" class="glass-input !border-0 !bg-transparent !py-1.5 text-[15px] flex-1 min-w-0" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''} />
                 </div>
                 <button id="ai-send-btn" type="button" data-action="ai-send" aria-label="Send" class="ai-side-btn right ai-send-btn ${capsuleActive ? 'visible' : ''} h-11 rounded-full flex items-center justify-center text-white shrink-0 active:scale-90" style="background:var(--primary)" ${state.aiLoading || state.aiPendingTool ? 'disabled' : ''}><i data-lucide="send" class="w-4 h-4 pointer-events-none"></i></button>
               </div>`;
@@ -2640,9 +2742,17 @@
           state.authMode = 'login';
           render();
         } else if (action === 'toggle-quick-menu') {
-          state.quickMenuOpen = !state.quickMenuOpen; render(true);
+          if (state.quickMenuOpen) {
+            const sh = document.querySelector('.liquid-menu-sheet');
+            if (sh) { sh.classList.add('closing'); setTimeout(() => { state.quickMenuOpen = false; render(true); }, 210); }
+            else { state.quickMenuOpen = false; render(true); }
+          } else {
+            state.quickMenuOpen = true; render(true);
+          }
         } else if (action === 'close-quick-menu') {
-          state.quickMenuOpen = false; render(true);
+          const sh = document.querySelector('.liquid-menu-sheet');
+          if (sh) { sh.classList.add('closing'); setTimeout(() => { state.quickMenuOpen = false; render(true); }, 210); }
+          else { state.quickMenuOpen = false; render(true); }
         } else if (action === 'quick-nav') {
           state.quickMenuOpen = false; navigateTo(el.dataset.route);
         } else if (action === 'open-cutoff-modal') {
@@ -3047,7 +3157,23 @@
           if (!dbOk(del, 'Could not delete message')) return;
           await loadMessData(); render(true);
         } else if (action === 'ai-toggle-plus') {
-          state.aiPlusOpen = !state.aiPlusOpen; render();
+          if (state.aiPlusOpen) {
+            const st = document.getElementById('ai-attach-stack');
+            if (st) { st.classList.add('closing'); setTimeout(() => { state.aiPlusOpen = false; render(true); }, 190); }
+            else { state.aiPlusOpen = false; render(true); }
+          } else {
+            state.aiPlusOpen = true; state.aiComposerExpanded = true; render(true);
+          }
+        } else if (action === 'ai-close-plus') {
+          const st = document.getElementById('ai-attach-stack');
+          if (st) { st.classList.add('closing'); setTimeout(() => { state.aiPlusOpen = false; render(true); }, 190); }
+          else { state.aiPlusOpen = false; render(true); }
+        } else if (action === 'ai-like-msg') {
+          const msg = state.aiMessages.find(m => m.id === el.dataset.id);
+          if (msg) { msg.feedback = msg.feedback === 'like' ? null : 'like'; render(true); }
+        } else if (action === 'ai-dislike-msg') {
+          const msg = state.aiMessages.find(m => m.id === el.dataset.id);
+          if (msg) { msg.feedback = msg.feedback === 'dislike' ? null : 'dislike'; render(true); }
         } else if (action === 'ai-copy-msg') {
           const msg = state.aiMessages.find(m => m.id === el.dataset.id);
           if (msg && navigator.clipboard) {
@@ -3056,9 +3182,20 @@
           closeModal();
         } else if (action === 'ai-regen-msg') {
           closeModal();
-          const lastUser = [...state.aiMessages].reverse().find(m => m.isUser);
-          if (lastUser && !state.aiLoading) {
-            await sendWebAiMessage(lastUser.text);
+          const idx = state.aiMessages.findIndex(m => m.id === el.dataset.id);
+          let targetUserText = null;
+          if (idx > 0) {
+            for (let i = idx - 1; i >= 0; i--) {
+              if (state.aiMessages[i].isUser) { targetUserText = state.aiMessages[i].text; break; }
+            }
+          }
+          if (!targetUserText) {
+            const lastUser = [...state.aiMessages].reverse().find(m => m.isUser);
+            targetUserText = lastUser?.text;
+          }
+          if (targetUserText && !state.aiLoading) {
+            if (idx >= 0) state.aiMessages.splice(idx, 1);
+            await sendWebAiMessage(targetUserText.replace(/^📎[^\n]*\n/, ''));
           }
         } else if (action === 'ai-resend-msg') {
           closeModal();
@@ -3710,7 +3847,7 @@
       }
 
       document.addEventListener('change', async (e) => {
-        if (!e.target || e.target.id !== 'ai-file-input') return;
+        if (!e.target || !['ai-file-input','ai-img-input','ai-cam-input'].includes(e.target.id)) return;
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
@@ -3895,6 +4032,8 @@
         state.aiMessages.push({ id: String(Date.now()) + Math.random(), isUser: true, text: displayText });
         state.aiApiHistory.push({ role: 'user', content: promptText });
         state.aiAttachment = null;
+        state.aiPlusOpen = false;
+        state.aiComposerExpanded = false;
         state.aiLoading = true;
         state.aiError = null;
         state.aiPendingTool = null;
@@ -4187,13 +4326,25 @@
           document.querySelectorAll('.ai-side-btn').forEach(b => b.classList.add('visible'));
         }
       });
+      document.addEventListener('focusout', (e) => {
+        if (e.target && e.target.id === 'ai-chat-input') {
+          setTimeout(() => {
+            if (!state.aiInput?.trim() && !state.aiAttachment && !state.aiPlusOpen) {
+              state.aiComposerExpanded = false;
+              const shell = document.getElementById('ai-composer-shell');
+              if (shell) shell.classList.remove('expanded');
+              document.querySelectorAll('.ai-side-btn').forEach(b => b.classList.remove('visible'));
+            }
+          }, 180);
+        }
+      });
 
       bootstrapSession();
     })();
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.31';
+        const WEB_VER = '2.0.32';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
