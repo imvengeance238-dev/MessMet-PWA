@@ -838,14 +838,31 @@
               <tbody>${blk.rows.map(r => `<tr>${r.map(c => `<td class="py-1.5 pr-3 border-b border-white/5 tabular-nums">${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>
             </table></div>`;
           }
-          if ((blk.type === 'bar_chart' || blk.type === 'chart') && Array.isArray(blk.items || blk.data)) {
-            const rows = blk.items || blk.data;
-            const maxVal = Math.max(1, ...rows.map(x => Number(x.value || 0)));
-            return `<div class="ai-uiblock-card space-y-2">${title}${rows.map(x => {
-              const v = Number(x.value || 0);
-              const pct = Math.max(4, Math.round((v / maxVal) * 100));
-              return `<div><div class="flex justify-between text-[11px] mb-1"><span>${escapeHtml(x.label || x.name || '')}</span><span class="font-bold tabular-nums">${escapeHtml(x.display || v)}</span></div><div class="ai-upload-track" style="height:7px"><div class="ai-upload-fill" style="width:${pct}%"></div></div></div>`;
-            }).join('')}</div>`;
+          if ((blk.type === 'bar_chart' || blk.type === 'chart')) {
+            const unit = blk.unit ? String(blk.unit) : '';
+            const rows = Array.isArray(blk.labels) && Array.isArray(blk.values)
+              ? blk.labels.map((lbl, i) => ({ label: lbl, value: Number(blk.values[i] || 0), display: `${unit}${blk.values[i] ?? 0}` }))
+              : (Array.isArray(blk.items || blk.data) ? (blk.items || blk.data) : []);
+            if (rows.length) {
+              const maxVal = Math.max(1, ...rows.map(x => Number(x.value || 0)));
+              return `<div class="ai-uiblock-card space-y-2">${title}${rows.map(x => {
+                const v = Number(x.value || 0);
+                const pct = Math.max(4, Math.round((v / maxVal) * 100));
+                return `<div><div class="flex justify-between text-[11px] mb-1"><span>${escapeHtml(x.label || x.name || '')}</span><span class="font-bold tabular-nums">${escapeHtml(x.display || (unit + v))}</span></div><div class="ai-upload-track" style="height:7px"><div class="ai-upload-fill" style="width:${pct}%"></div></div></div>`;
+              }).join('')}</div>`;
+            }
+          }
+          if (blk.type === 'checklist' && Array.isArray(blk.items)) {
+            return `<div class="ai-uiblock-card space-y-1.5">${title}${blk.items.map(it => `<label class="flex items-center gap-2 text-xs cursor-pointer"><input type="checkbox" class="accent-teal-400 rounded" /><span>${escapeHtml(typeof it === 'string' ? it : (it.label || it.text || ''))}</span></label>`).join('')}</div>`;
+          }
+          if (blk.type === 'flowchart' && Array.isArray(blk.steps)) {
+            return `<div class="ai-uiblock-card space-y-2">${title}${blk.steps.map((st, idx) => `<div class="flex gap-2.5"><div class="w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[10px] font-bold text-white" style="background:var(--primary)">${idx+1}</div><div class="flex-1 min-w-0"><div class="text-xs font-bold">${escapeHtml(st.title || '')}</div>${st.detail ? `<div class="text-[11px]" style="color:var(--text-muted)">${escapeHtml(st.detail)}</div>` : ''}</div></div>`).join('')}</div>`;
+          }
+          if (blk.type === 'timeline' && Array.isArray(blk.items)) {
+            return `<div class="ai-uiblock-card space-y-2">${title}${blk.items.map(it => `<div class="flex gap-2.5 text-xs"><span class="font-bold shrink-0 w-14" style="color:var(--primary)">${escapeHtml(it.time || '')}</span><div class="flex-1"><div class="font-semibold">${escapeHtml(it.title || '')}</div>${it.detail ? `<div class="text-[11px]" style="color:var(--text-muted)">${escapeHtml(it.detail)}</div>` : ''}</div></div>`).join('')}</div>`;
+          }
+          if (blk.type === 'accordion' && Array.isArray(blk.sections)) {
+            return `<div class="ai-uiblock-card space-y-1.5">${title}${blk.sections.map(sec => `<details class="rounded-xl px-3 py-2" style="background:rgba(255,255,255,0.04)"><summary class="text-xs font-semibold cursor-pointer">${escapeHtml(sec.title || '')}</summary><div class="text-xs mt-1.5 leading-relaxed" style="color:var(--text-muted)">${escapeHtml(sec.content || '')}</div></details>`).join('')}</div>`;
           }
           if (Array.isArray(blk.items)) {
             return `<div class="ai-uiblock-card space-y-1.5">${title}${blk.items.map(it => `<div class="flex justify-between text-xs"><span>${escapeHtml(it.label || it.name || String(it))}</span><span class="font-semibold tabular-nums">${escapeHtml(it.value ?? '')}</span></div>`).join('')}</div>`;
@@ -4480,7 +4497,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.34';
+        const WEB_VER = '2.0.35';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
