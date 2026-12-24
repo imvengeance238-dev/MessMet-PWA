@@ -369,7 +369,9 @@
       border-color: rgba(45, 212, 191, 0.52);
       border-top-color: rgba(255, 255, 255, 0.72);
       box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.38), 0 0 0 3px rgba(45, 212, 191, 0.14), 0 14px 34px rgba(0, 0, 0, 0.32);
-      animation: capsuleGlossBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ai-composer-capsule.bounce-once {
+      animation: capsuleGlossBounce 0.32s cubic-bezier(0.22, 1.35, 0.36, 1);
     }
     .ai-side-btn {
       width: 0 !important;
@@ -2293,29 +2295,73 @@
               ${b ? `<div class="glass-card p-4 text-xs space-y-1"><div class="font-bold text-sm mb-1">Monthly Bill</div><div>Meals (${b.weightedMeals}): ৳${b.mealCost.toFixed(2)}</div><div>Gas: ৳${b.gasCharge.toFixed(2)} • Rent: ৳${b.rentCharge.toFixed(2)}</div><div class="font-bold pt-1" style="color:var(--primary)">Due: ৳${b.remaining.toFixed(2)}</div></div>` : ''}`;
           }
         } else if (state.route === 'chat') {
-          const threadId = `${state.mess.id}_${isAdmin ? state.chatMemberUid : myUid}`;
-          const threadMsgs = state.messages.filter(m => m.conversation_id === threadId);
-          body += `
-            <div id="chat-shell">
-              ${isAdmin ? `<div class="glass-elevated p-2.5 flex gap-2 overflow-x-auto shrink-0">${state.members.filter(m => m.uid !== myUid).map(m => {
-                const tid = `${state.mess.id}_${m.uid}`;
-                const unreadM = state.messages.filter(msg => msg.conversation_id === tid && msg.sender_uid !== myUid && !msg.is_read).length;
-                return `<button data-action="select-chat" data-uid="${m.uid}" class="chip whitespace-nowrap inline-flex items-center gap-1.5 ${state.chatMemberUid === m.uid ? 'chip-active' : ''}">${unreadM > 0 ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>` : ''}<span>${m.full_name}</span>${unreadM > 0 ? `<span class="text-[10px] font-bold text-emerald-400">(${unreadM})</span>` : ''}</button>`;
-              }).join('')}</div>` : ''}
-              <div id="chat-scroll-box" class="flex-1 overflow-y-auto overscroll-contain space-y-2 pr-1">
-                ${threadMsgs.length ? threadMsgs.map(msg => {
-                  const mine = msg.sender_uid === myUid;
-                  const rad = mine ? '18px 18px 4px 18px' : '18px 18px 18px 4px';
-                  const bg = mine ? 'var(--primary-soft)' : 'var(--glass-elevated)';
-                  const timeTxt = msg.sent_at ? new Date(msg.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-                  return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div data-msg-id="${msg.id}" style="background:${bg};border:1px solid var(--glass-border-top);border-radius:${rad}" class="msg-bubble px-3.5 py-2 max-w-[82%]"><div class="text-sm leading-snug">${msg.text}</div><div class="flex items-center justify-end gap-1 mt-1 text-[10px]" style="color:var(--text-muted)"><span>${timeTxt}</span>${mine ? `<span style="color:${msg.is_read ? 'var(--primary)' : 'var(--text-muted)'}">${msg.is_read ? '✓✓' : '✓'}</span>` : ''}</div></div></div>`;
-                }).join('') : `<div class="h-full flex items-center justify-center text-xs opacity-60">No messages yet. Say hello!</div>`}
-              </div>
-              <div class="glass-elevated p-2 flex gap-2 items-center shrink-0">
-                <input id="chat-draft" type="text" placeholder="Write a private message..." class="glass-input !border-0 !bg-transparent" />
-                <button data-action="send-msg" class="px-4 py-2.5 rounded-xl text-white shrink-0" style="background:var(--primary)"><i data-lucide="send" class="w-4 h-4"></i></button>
-              </div>
-            </div>`;
+          const otherMembers = state.members.filter(m => m.uid !== myUid);
+          const showAdminList = isAdmin && !state.chatViewOpen;
+          if (showAdminList) {
+            const q = String(state.chatSearch || '').trim().toLowerCase();
+            const filtered = q ? otherMembers.filter(m => String(m.full_name || '').toLowerCase().includes(q)) : otherMembers;
+            body += `
+              <div class="space-y-2.5 pb-4">
+                <div class="floating-pill rounded-full px-3.5 py-2 flex items-center gap-2">
+                  <i data-lucide="search" class="w-4 h-4 opacity-60 shrink-0"></i>
+                  <input id="chat-search-input" type="text" value="${escapeHtml(state.chatSearch || '')}" placeholder="${prefs.lang === 'bn' ? 'মেম্বার খুঁজুন...' : 'Search members...'}" class="glass-input !border-0 !bg-transparent !py-0.5 text-sm flex-1 min-w-0" />
+                </div>
+                ${filtered.length ? filtered.map(m => {
+                  const tid = `${state.mess.id}_${m.uid}`;
+                  const msgs = state.messages.filter(msg => msg.conversation_id === tid);
+                  const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+                  const unreadM = msgs.filter(msg => msg.sender_uid !== myUid && !msg.is_read).length;
+                  const timeStr = lastMsg?.sent_at ? new Date(lastMsg.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+                  const preview = lastMsg ? (lastMsg.sender_uid === myUid ? (prefs.lang === 'bn' ? 'আপনি: ' : 'You: ') : '') + String(lastMsg.text || '') : (prefs.lang === 'bn' ? 'চ্যাট শুরু করতে ট্যাপ করুন' : 'Tap to start chatting');
+                  return `<button type="button" data-action="open-chat-thread" data-uid="${m.uid}" class="w-full glass-card p-3.5 flex items-center gap-3 text-left active:scale-[0.98] transition-transform">
+                    <div class="relative shrink-0">${avatarHtml(m.full_name, m.photo_url, 46)}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-[15px] truncate">${escapeHtml(m.full_name)}</span>
+                        <span class="text-[10px] shrink-0" style="color:${unreadM > 0 ? 'var(--primary)' : 'var(--text-muted)'}">${timeStr}</span>
+                      </div>
+                      <div class="flex items-center justify-between gap-2 mt-0.5">
+                        <span class="text-xs truncate" style="color:${unreadM > 0 ? 'var(--text-primary)' : 'var(--text-muted)'};font-weight:${unreadM > 0 ? '600' : '400'}">${escapeHtml(preview)}</span>
+                        ${unreadM > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center text-white shrink-0" style="background:var(--primary)">${unreadM}</span>` : ''}
+                      </div>
+                    </div>
+                  </button>`;
+                }).join('') : `<div class="glass-card p-6 text-center text-xs" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'কোনো মেম্বার পাওয়া যায়নি।' : 'No members found.'}</div>`}
+              </div>`;
+          } else {
+            const adminMem = state.members.find(m => m.uid === state.mess.current_admin_uid) || { uid: state.mess.current_admin_uid, full_name: 'Admin' };
+            const activeTargetUid = isAdmin ? (state.chatMemberUid || otherMembers[0]?.uid) : myUid;
+            const activePartner = isAdmin ? (state.members.find(m => m.uid === activeTargetUid) || otherMembers[0] || { full_name: 'Member' }) : adminMem;
+            const threadId = `${state.mess.id}_${activeTargetUid}`;
+            const threadMsgs = state.messages.filter(m => m.conversation_id === threadId);
+            body += `
+              <div id="chat-shell">
+                <div class="floating-pill rounded-full px-2.5 py-2 flex items-center gap-2.5 shrink-0">
+                  ${isAdmin ? `<button type="button" data-action="close-chat-thread" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 active:scale-90"><i data-lucide="arrow-left" class="w-4 h-4 pointer-events-none"></i></button>` : ''}
+                  ${avatarHtml(activePartner.full_name, activePartner.photo_url, 34)}
+                  <div class="flex-1 min-w-0">
+                    <div class="font-bold text-sm truncate leading-tight">${escapeHtml(activePartner.full_name)}</div>
+                    <div class="text-[10px] leading-tight" style="color:var(--primary)">${isAdmin ? (prefs.lang === 'bn' ? 'মেম্বার • প্রাইভেট চ্যাট' : 'Member • Private Chat') : (prefs.lang === 'bn' ? 'মেস অ্যাডমিন • সরাসরি চ্যাট' : 'Mess Admin • Direct Chat')}</div>
+                  </div>
+                </div>
+                <div id="chat-scroll-box" class="flex-1 overflow-y-auto overscroll-contain space-y-2 px-1 py-2">
+                  ${threadMsgs.length ? threadMsgs.map(msg => {
+                    const mine = msg.sender_uid === myUid;
+                    const rad = mine ? '20px 20px 4px 20px' : '20px 20px 20px 4px';
+                    const bg = mine ? 'rgba(45,212,191,0.18)' : 'rgba(255,255,255,0.07)';
+                    const brd = mine ? 'rgba(45,212,191,0.34)' : 'rgba(255,255,255,0.14)';
+                    const timeTxt = msg.sent_at ? new Date(msg.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+                    return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div data-msg-id="${msg.id}" style="background:${bg};border:1px solid ${brd};border-radius:${rad}" class="msg-bubble px-3.5 py-2 max-w-[82%]"><div class="text-[14px] leading-snug whitespace-pre-wrap">${escapeHtml(msg.text)}</div><div class="flex items-center justify-end gap-1 mt-0.5 text-[10px]" style="color:var(--text-muted)"><span>${timeTxt}</span>${mine ? `<span style="color:${msg.is_read ? '#2dd4bf' : 'var(--text-muted)'}">${msg.is_read ? '✓✓' : '✓'}</span>` : ''}</div></div></div>`;
+                  }).join('') : `<div class="h-full flex items-center justify-center text-xs" style="color:var(--text-muted)">${prefs.lang === 'bn' ? 'এখনো কোনো মেসেজ নেই। সালাম দিয়ে শুরু করুন!' : 'No messages yet. Say hello!'}</div>`}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="floating-pill rounded-full px-4 py-1.5 flex-1 flex items-center min-w-0">
+                    <input id="chat-draft" type="text" placeholder="${prefs.lang === 'bn' ? 'মেসেজ লিখুন...' : 'Type a message...'}" class="glass-input !border-0 !bg-transparent !py-1.5 text-[15px] flex-1 min-w-0" />
+                  </div>
+                  <button type="button" data-action="send-msg" aria-label="Send" class="w-11 h-11 rounded-full flex items-center justify-center text-white shrink-0 active:scale-90 transition-transform" style="background:var(--primary)"><i data-lucide="send" class="w-4 h-4 pointer-events-none"></i></button>
+                </div>
+              </div>`;
+          }
         } else if (state.route === 'ai') {
           const aiSamples = isAdmin
             ? ['আজকে ১ কেজি আলু ৬০ টাকায় কিনছি আমার নামে', 'এই মাসে আমার কয়টা মিল হয়েছে?', 'আজ দুপুরের আমার মিল বন্ধ করো', 'ডার্ক থিম চালু করো']
@@ -2335,7 +2381,11 @@
                     ${aiSamples.map(s => `<button type="button" data-action="ai-sample" data-text="${s.replace(/"/g, '&quot;')}" class="w-full text-left px-4 py-3 rounded-2xl text-xs floating-pill flex items-center gap-2.5 active:scale-[0.98] transition-transform"><i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0 pointer-events-none" style="color:var(--primary)"></i><span class="flex-1 leading-snug pointer-events-none">${s}</span><i data-lucide="chevron-right" class="w-4 h-4 shrink-0 opacity-50 pointer-events-none"></i></button>`).join('')}
                   </div>` : state.aiMessages.map((m) => {
                   if (m.isUser) {
-                    return `<div class="flex justify-end"><div data-ai-msg-id="${m.id}" style="background:rgba(45,212,191,0.16);border:1px solid rgba(45,212,191,0.34);border-radius:22px 22px 6px 22px" class="px-4 py-2.5 max-w-[84%] text-[15px] leading-snug whitespace-pre-wrap">${escapeHtml(m.text)}</div></div>`;
+                    const attCards = Array.isArray(m.attachments) && m.attachments.length ? `<div class="flex gap-2 justify-end flex-wrap mb-1.5">${m.attachments.map((a, ai) => a.imageBase64
+                      ? `<button type="button" data-action="ai-preview-sent-att" data-msg-id="${m.id}" data-att-idx="${ai}" class="w-28 h-28 rounded-2xl overflow-hidden border border-white/25 active:scale-95 transition-transform shadow-md"><img src="data:${a.mimeType || 'image/jpeg'};base64,${a.imageBase64}" alt="${escapeHtml(a.name || 'image')}" class="w-full h-full object-cover" /></button>`
+                      : `<div class="floating-pill px-3 py-2 rounded-2xl flex items-center gap-2 text-xs font-semibold max-w-[200px]"><i data-lucide="file-text" class="w-4 h-4 shrink-0" style="color:var(--primary)"></i><span class="truncate">${escapeHtml(a.name || 'file')}</span></div>`
+                    ).join('')}</div>` : '';
+                    return `<div class="flex flex-col items-end">${attCards}<div data-ai-msg-id="${m.id}" style="background:rgba(45,212,191,0.16);border:1px solid rgba(45,212,191,0.34);border-radius:22px 22px 6px 22px" class="px-4 py-2.5 max-w-[84%] text-[15px] leading-snug whitespace-pre-wrap">${escapeHtml(m.text)}</div></div>`;
                   }
                   const liked = m.feedback === 'like';
                   const disliked = m.feedback === 'dislike';
@@ -2387,8 +2437,8 @@
                       ${(() => {
                         const pct = state.aiAttachment.uploadedFile ? 100 : (state.aiAttachment.progress || 15);
                         const lbl = state.aiLoading ? 'পাঠানো হচ্ছে...' : (pct >= 100 ? 'প্রস্তুত ✓' : `আপলোড ${pct}%`);
-                        return `<div class="text-[10px] mt-0.5 tabular-nums" style="color:${pct >= 100 ? 'var(--primary)' : 'var(--text-muted)'}">${lbl}</div>
-                        <div class="ai-upload-track mt-1"><div class="ai-upload-fill" style="width:${pct}%"></div></div>`;
+                        return `<div id="ai-up-lbl" class="text-[10px] mt-0.5 tabular-nums" style="color:${pct >= 100 ? 'var(--primary)' : 'var(--text-muted)'}">${lbl}</div>
+                        <div class="ai-upload-track mt-1"><div id="ai-up-fill" class="ai-upload-fill" style="width:${pct}%"></div></div>`;
                       })()}
                     </div>
                     <button type="button" data-action="ai-clear-file" aria-label="Remove attachment" class="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white/10 shrink-0 text-[11px] font-bold">✕</button>
@@ -3242,8 +3292,10 @@
         } else if (action === 'remove-member') {
           await supabase.from('members').delete().eq('mess_id', state.mess.id).eq('uid', el.dataset.uid);
           await loadMessData(); navigateBack();
-        } else if (action === 'select-chat') {
-          state.chatMemberUid = el.dataset.uid; markActiveChatRead().then(() => render(true)); render();
+        } else if (action === 'select-chat' || action === 'open-chat-thread') {
+          state.chatMemberUid = el.dataset.uid; state.chatViewOpen = true; markActiveChatRead().then(() => render(true)); render();
+        } else if (action === 'close-chat-thread') {
+          state.chatViewOpen = false; render();
         } else if (action === 'send-msg') {
           const draftEl = document.getElementById('chat-draft'); const draft = draftEl.value.trim();
           if (!draft) return;
@@ -3407,6 +3459,12 @@
         } else if (action === 'ai-sample') {
           state.aiPlusOpen = false;
           await sendWebAiMessage(el.dataset.text || '');
+        } else if (action === 'ai-preview-sent-att') {
+          const msg = state.aiMessages.find(m => m.id === el.dataset.msgId);
+          const a = msg?.attachments?.[Number(el.dataset.attIdx || 0)];
+          if (a && a.imageBase64) {
+            openModal(`<div class="space-y-2.5"><div class="font-bold text-sm truncate">${escapeHtml(a.name || 'Image')}</div><img src="data:${a.mimeType || 'image/jpeg'};base64,${a.imageBase64}" class="w-full max-h-[68vh] object-contain rounded-2xl border border-white/15" /><button type="button" data-action="close-modal" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">${prefs.lang === 'bn' ? 'বন্ধ করুন' : 'Close'}</button></div>`);
+          }
         } else if (action === 'ai-preview-att') {
           if (state.aiAttachment && state.aiAttachment.imageBase64) {
             openModal(`<div class="space-y-2.5"><div class="font-bold text-sm truncate">${escapeHtml(state.aiAttachment.name)}</div><img src="data:${state.aiAttachment.mimeType || 'image/jpeg'};base64,${state.aiAttachment.imageBase64}" class="w-full max-h-[65vh] object-contain rounded-2xl border border-white/15" /><button type="button" data-action="close-modal" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background:var(--primary)">${prefs.lang === 'bn' ? 'বন্ধ করুন' : 'Close'}</button></div>`);
@@ -4007,7 +4065,9 @@
             showToast('ভিডিও ফাইল সাপোর্ট করে না — অন্য যেকোনো ফাইল বা ছবি দিন');
             return;
           }
-          if (mime.startsWith('image/') || /\.(png|jpe?g|webp)$/.test(lower)) {
+          state.aiPlusOpen = false;
+          state.aiComposerExpanded = true;
+          if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/.test(lower)) {
             const imgUrl = URL.createObjectURL(file);
             const img = new Image();
             img.onload = () => {
@@ -4021,20 +4081,60 @@
               const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
               URL.revokeObjectURL(imgUrl);
               const b64Img = dataUrl.split(',')[1];
-              state.aiAttachment = { name, mimeType: 'image/jpeg', textContent: null, imageBase64: b64Img, uploadedFile: null };
-              render();
-              uploadWebAiFile(name, 'image/jpeg', b64Img, (p) => { if (state.aiAttachment && state.aiAttachment.name === name) { state.aiAttachment.progress = p; render(true); } }).then(f => { if (state.aiAttachment && state.aiAttachment.name === name) { state.aiAttachment.uploadedFile = f || { localOnly: true }; state.aiAttachment.progress = 100; render(true); } });
+              state.aiAttachment = { name, mimeType: 'image/jpeg', textContent: null, imageBase64: b64Img, uploadedFile: null, progress: 25 };
+              render(true);
+              const updateBarDom = (p, done) => {
+                const fill = document.getElementById('ai-up-fill');
+                const lbl = document.getElementById('ai-up-lbl');
+                if (fill) fill.style.width = p + '%';
+                if (lbl) {
+                  lbl.textContent = done ? 'প্রস্তুত ✓' : ('আপলোড ' + p + '%');
+                  if (done) lbl.style.color = 'var(--primary)';
+                }
+              };
+              uploadWebAiFile(name, 'image/jpeg', b64Img, (p) => {
+                if (state.aiAttachment && state.aiAttachment.name === name) {
+                  state.aiAttachment.progress = p;
+                  updateBarDom(p, false);
+                }
+              }).then(f => {
+                if (state.aiAttachment && state.aiAttachment.name === name) {
+                  state.aiAttachment.uploadedFile = f || { localOnly: true };
+                  state.aiAttachment.progress = 100;
+                  updateBarDom(100, true);
+                }
+              });
             };
             img.onerror = () => { URL.revokeObjectURL(imgUrl); showToast('Could not read image'); };
             img.src = imgUrl;
           } else if (mime.startsWith('text/') || /\.(txt|md|csv|json)$/.test(lower)) {
             const text = (await file.text()).slice(0, 12000);
             const tMime = mime || 'text/plain';
-            state.aiAttachment = { name, mimeType: tMime, textContent: text, imageBase64: null, uploadedFile: null };
-            render();
+            state.aiAttachment = { name, mimeType: tMime, textContent: text, imageBase64: null, uploadedFile: null, progress: 35 };
+            render(true);
             if (file.size <= 6 * 1024 * 1024) {
               const b64Txt = btoa(unescape(encodeURIComponent(text)));
-              uploadWebAiFile(name, tMime, b64Txt).then(f => { if (f && state.aiAttachment && state.aiAttachment.name === name) { state.aiAttachment.uploadedFile = f; render(); } });
+              uploadWebAiFile(name, tMime, b64Txt, (p) => {
+                if (state.aiAttachment && state.aiAttachment.name === name) {
+                  state.aiAttachment.progress = p;
+                  const fill = document.getElementById('ai-up-fill');
+                  const lbl = document.getElementById('ai-up-lbl');
+                  if (fill) fill.style.width = p + '%';
+                  if (lbl) lbl.textContent = 'আপলোড ' + p + '%';
+                }
+              }).then(f => {
+                if (state.aiAttachment && state.aiAttachment.name === name) {
+                  state.aiAttachment.uploadedFile = f || { localOnly: true };
+                  state.aiAttachment.progress = 100;
+                  const fill = document.getElementById('ai-up-fill');
+                  const lbl = document.getElementById('ai-up-lbl');
+                  if (fill) fill.style.width = '100%';
+                  if (lbl) { lbl.textContent = 'প্রস্তুত ✓'; lbl.style.color = 'var(--primary)'; }
+                }
+              });
+            } else {
+              state.aiAttachment.uploadedFile = { localOnly: true };
+              state.aiAttachment.progress = 100;
             }
           } else if (mime === 'application/pdf' || lower.endsWith('.pdf')) {
             const buf = await file.arrayBuffer();
@@ -4181,8 +4281,8 @@
         const att = state.aiAttachment;
         if ((!clean && !att) || state.aiLoading) return;
         const promptText = clean || ('এই ফাইলটি বিশ্লেষণ করে সংক্ষেপে বলো: ' + att.name);
-        const displayText = att ? ('📎 ' + att.name + '\n' + promptText) : promptText;
-        state.aiMessages.push({ id: String(Date.now()) + Math.random(), isUser: true, text: displayText });
+        const sentAtts = att ? [{ name: att.name, mimeType: att.mimeType, imageBase64: att.imageBase64 || null, id: att.uploadedFile?.id || '' }] : [];
+        state.aiMessages.push({ id: String(Date.now()) + Math.random(), isUser: true, text: promptText, attachments: sentAtts });
         state.aiApiHistory.push({ role: 'user', content: promptText });
         state.aiAttachment = null;
         state.aiPlusOpen = false;
@@ -4471,11 +4571,23 @@
       }
 
 
+      document.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'chat-search-input') {
+          state.chatSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          render(true);
+          const inp = document.getElementById('chat-search-input');
+          if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (_) {} }
+        }
+      });
       document.addEventListener('focusin', (e) => {
         if (e.target && e.target.id === 'ai-chat-input' && !state.aiComposerExpanded) {
           state.aiComposerExpanded = true;
           const shell = document.getElementById('ai-composer-shell');
-          if (shell) shell.classList.add('expanded');
+          if (shell) {
+            shell.classList.add('expanded', 'bounce-once');
+            setTimeout(() => shell.classList.remove('bounce-once'), 360);
+          }
           document.querySelectorAll('.ai-side-btn').forEach(b => b.classList.add('visible'));
         }
       });
@@ -4497,7 +4609,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.35';
+        const WEB_VER = '2.0.36';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
