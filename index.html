@@ -4030,7 +4030,7 @@
         if (!uid) return;
         openModal(`<div class="font-bold text-base mb-1">ক্লাউড চ্যাট হিস্ট্রি</div><div class="text-xs opacity-70 mb-3">হিস্ট্রি লোড হচ্ছে...</div>`);
         try {
-          const res = await fetch(AI_WORKER_BASE + '/chats?userId=' + encodeURIComponent(uid), {
+          const res = await fetch(AI_WORKER_BASE + '/chats?userId=' + encodeURIComponent(uid) + '&t=' + Date.now(), {
             headers: { 'X-MessMate-Secret': AI_WORKER_SECRET },
             cache: 'no-store'
           });
@@ -4047,7 +4047,7 @@
                   <div class="text-[10px]" style="color:var(--text-muted)">${s.messageCount || 0} মেসেজ • ${s.updatedAt ? new Date(s.updatedAt).toLocaleDateString() : ''}</div>
                 </button>
                 <button type="button" data-action="ai-confirm-del-session" data-sid="${s.id}" data-title="${escapeHtml(s.title || 'চ্যাট')}" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 shrink-0"><i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i></button>
-              </div>`).join('')}</div>` : `<div class="text-xs opacity-70 py-4 text-center">এখনো কোনো সেভ করা চ্যাট নেই।</div>`}
+              </div>`).join('')}</div>` : `<div class="text-xs opacity-70 py-4 text-center">এখনো কোনো সেভ করা চ্যাট নেই।<div class="mt-2 text-[10px] opacity-60 font-mono break-all">Worker: ${escapeHtml(data.version || 'old')} | DB: ${data.hasDb ? 'ON' : 'OFF'} | KV: ${data.hasKv ? 'ON' : 'OFF'}${data.dbError ? ' | Err: ' + escapeHtml(data.dbError) : ''}</div></div>`}
             <button type="button" data-action="close-modal" class="w-full mt-3 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold">বন্ধ করুন</button>
           `);
         } catch (err) {
