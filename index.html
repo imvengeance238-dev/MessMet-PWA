@@ -4031,10 +4031,12 @@
         openModal(`<div class="font-bold text-base mb-1">ক্লাউড চ্যাট হিস্ট্রি</div><div class="text-xs opacity-70 mb-3">হিস্ট্রি লোড হচ্ছে...</div>`);
         try {
           const res = await fetch(AI_WORKER_BASE + '/chats?userId=' + encodeURIComponent(uid), {
-            headers: { 'X-MessMate-Secret': AI_WORKER_SECRET }
+            headers: { 'X-MessMate-Secret': AI_WORKER_SECRET },
+            cache: 'no-store'
           });
-          const data = await res.json();
-          const sessions = data.sessions || [];
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+          const sessions = Array.isArray(data.sessions) ? data.sessions : [];
           openModal(`
             <div class="font-bold text-base mb-1">ক্লাউড চ্যাট হিস্ট্রি</div>
             <div class="text-[11px] mb-3" style="color:var(--text-muted)">আপনার সব চ্যাট ও ফাইল ক্লাউডফ্লেয়ারে সংরক্ষিত আছে</div>
@@ -4609,7 +4611,7 @@
 
       // Show clean "What's New" card once when a new Web version loads
       (function checkWebChangelog() {
-        const WEB_VER = '2.0.36';
+        const WEB_VER = '2.0.37';
         try {
           const prev = localStorage.getItem('mm_web_ver');
           if (prev && prev !== WEB_VER) {
