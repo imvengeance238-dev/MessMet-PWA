@@ -84,8 +84,17 @@
     }
     html.dark #mm-bg-fixed {
       background:
-        radial-gradient(90% 48% at 50% -12%, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 72%),
-        linear-gradient(180deg, #08090C 0%, #0C0F14 55%, #07080A 100%);
+        radial-gradient(75% 42% at 18% 8%, rgba(112, 146, 214, 0.14) 0%, rgba(112, 146, 214, 0) 72%),
+        radial-gradient(65% 45% at 86% 24%, rgba(154, 132, 206, 0.10) 0%, rgba(154, 132, 206, 0) 70%),
+        radial-gradient(70% 48% at 50% 92%, rgba(56, 152, 148, 0.09) 0%, rgba(56, 152, 148, 0) 72%),
+        linear-gradient(160deg, #101624 0%, #161E30 52%, #0D121D 100%);
+    }
+    #mm-bg-fixed {
+      background:
+        radial-gradient(72% 44% at 14% 6%, rgba(130, 168, 232, 0.24) 0%, rgba(130, 168, 232, 0) 72%),
+        radial-gradient(64% 44% at 88% 22%, rgba(176, 158, 224, 0.18) 0%, rgba(176, 158, 224, 0) 70%),
+        radial-gradient(68% 46% at 52% 94%, rgba(72, 184, 172, 0.14) 0%, rgba(72, 184, 172, 0) 72%),
+        linear-gradient(160deg, #F1F4FA 0%, #E5ECF6 55%, #EEF2F9 100%);
     }
     .glass-card {
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.22) 100%);
@@ -749,6 +758,57 @@
     #tour-spot {
       border-radius: 18px !important;
       box-shadow: 0 0 0 9999px rgba(4, 6, 10, 0.72), 0 0 0 2.5px var(--primary), 0 0 0 6px rgba(48, 184, 164, 0.22) !important;
+    }
+
+    /* Clear 3D Liquid Glass Buttons & Specular Tap Ripple */
+    .glass-card, .glass-elevated {
+      position: relative;
+      overflow: hidden;
+    }
+    html.dark .glass-card {
+      background: linear-gradient(148deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.035) 54%, rgba(255, 255, 255, 0.065) 100%) !important;
+      backdrop-filter: blur(18px) saturate(155%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      border-top-color: rgba(255, 255, 255, 0.42) !important;
+      border-left-color: rgba(255, 255, 255, 0.28) !important;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(4, 8, 18, 0.36) !important;
+    }
+    button:not([class*="bg-rose"]):not([style*="background:var(--primary)"]):not([data-action="close-modal"]):active,
+    .liquid-tap:active {
+      transform: scale(0.95) !important;
+      transition: transform 0.12s cubic-bezier(0.22, 1.32, 0.36, 1) !important;
+    }
+    .mm-ripple {
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0) 78%);
+      animation: mmLiquidRipple 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 5;
+    }
+    @keyframes mmLiquidRipple {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.92; }
+      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+    }
+    /* Smooth Word-Rolling Fade-In for AI Responses */
+    .ai-word-roll {
+      display: inline;
+      opacity: 0;
+      animation: aiWordFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes aiWordFadeIn {
+      from { opacity: 0; filter: blur(2.5px); transform: translateY(3px); }
+      to { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+    .ai-block-fade {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: aiBlockSlideUp 0.42s cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
+    }
+    @keyframes aiBlockSlideUp {
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
@@ -2544,7 +2604,7 @@
                       <span class="w-5 h-5 inline-block shrink-0"><svg viewBox="0 0 48 48" class="w-full h-full" fill="none"><circle cx="23" cy="23" r="20" fill="#ffffff"/><path d="M32 38.6 C41.4 43.8 44.2 44.2 44.8 41.2 C43.2 32 39.8 31.8 38.6 32 Z" fill="#ffffff"/><path d="M15 13.5 Q16.4 16.4 19.3 17.8 Q16.4 19.2 15 22.1 Q13.6 19.2 10.7 17.8 Q13.6 16.4 15 13.5 Z" fill="#0A122A"/><rect x="20.6" y="14.6" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><rect x="11" y="24.8" width="14.8" height="6.2" rx="3.1" fill="#0A122A"/><path d="M31.2 23.6 Q32.6 26.5 35.5 27.9 Q32.6 29.3 31.2 32.2 Q29.8 29.3 26.9 27.9 Q29.8 26.5 31.2 23.6 Z" fill="#0A122A"/></svg></span>
                       <span class="text-xs font-bold tracking-wide" style="color:var(--primary)">AI Mate</span>
                     </div>
-                    <div class="ai-md w-full text-[15px] leading-[1.65]" style="color:var(--text-primary)">${formatAiMarkdown(m.text)}</div>
+                    <div class="ai-md ai-reply-body w-full text-[15px] leading-[1.65]" style="color:var(--text-primary)">${formatAiMarkdown(m.text)}</div>
                     <div class="flex items-center gap-0.5 pt-0.5 -ml-1.5">
                       <button type="button" data-action="ai-like-msg" data-id="${m.id}" aria-label="Like" class="ai-action-btn ${liked ? 'active-like' : ''}"><i data-lucide="thumbs-up" class="w-4 h-4 pointer-events-none"></i></button>
                       <button type="button" data-action="ai-dislike-msg" data-id="${m.id}" aria-label="Dislike" class="ai-action-btn ${disliked ? 'active-dislike' : ''}"><i data-lucide="thumbs-down" class="w-4 h-4 pointer-events-none"></i></button>
@@ -3588,7 +3648,7 @@
         } else if (action === 'ai-new-chat-drawer') {
           closeWebAiHistoryDrawer();
           state.aiSessionId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
-          state.aiMessages = []; state.aiApiHistory = []; state.aiPendingTool = null; state.aiError = null;
+          state.aiMessages = []; state.aiApiHistory = []; state.aiPendingTool = null; state.aiError = null; try { localStorage.removeItem(AI_ACTIVE_DRAFT_KEY); } catch (_) {}
           render();
         } else if (action === 'ai-load-session') {
           const sid = el.dataset.sid;
@@ -4507,7 +4567,8 @@
         state.aiError = null;
         state.aiPendingTool = null;
         render();
-        await callWebAiWorker(0, att);
+        saveAiDraft(true);
+        await callWebAiWorker(0, att, state.aiSessionId);
       }
 
       async function fetchAiWithRetry(payloadObj) {
@@ -4532,20 +4593,126 @@
         throw lastErr;
       }
 
-      async function callWebAiWorker(toolDepth = 0, attachment = null) {
-        state.aiLoading = true;
-        render();
+      const AI_ACTIVE_DRAFT_KEY = 'messmate_ai_active_v1';
+      function saveAiDraft(inFlight = false) {
         try {
-          const payload = { messages: state.aiApiHistory, context: buildWebAiContext() };
+          const safeMsgs = (state.aiMessages || []).slice(-40).map(m => ({
+            id: m.id, isUser: !!m.isUser, text: String(m.text || ''),
+            attachments: (m.attachments || []).map(a => ({ name: a.name, mimeType: a.mimeType, id: a.id || '' }))
+          }));
+          localStorage.setItem(AI_ACTIVE_DRAFT_KEY, JSON.stringify({
+            sessionId: state.aiSessionId,
+            messages: safeMsgs,
+            apiHistory: (state.aiApiHistory || []).slice(-16),
+            inFlight: !!inFlight,
+            updatedAt: Date.now()
+          }));
+        } catch (_) {}
+      }
+      function restoreAiDraftIfEmpty() {
+        try {
+          if ((state.aiMessages || []).length > 0) return;
+          const raw = localStorage.getItem(AI_ACTIVE_DRAFT_KEY);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          if (!d || !Array.isArray(d.messages) || !d.messages.length) return;
+          if (Date.now() - Number(d.updatedAt || 0) > 1000 * 60 * 60 * 24) return;
+          state.aiSessionId = d.sessionId || state.aiSessionId;
+          state.aiMessages = d.messages;
+          state.aiApiHistory = Array.isArray(d.apiHistory) ? d.apiHistory : [];
+          if (d.inFlight) {
+            state.aiError = 'আগের রিকোয়েস্টটি শেষ হওয়ার আগেই পেজ বন্ধ হয়ে গিয়েছিল। চাইলে আবার পাঠিয়ে চেষ্টা করুন।';
+          }
+        } catch (_) {}
+      }
+      restoreAiDraftIfEmpty();
+
+      function triggerWordRollForLatestAi() {
+        const container = document.getElementById('ai-chat-scroll');
+        if (!container) return;
+        const nodes = container.querySelectorAll('.ai-reply-body');
+        const target = nodes.length ? nodes[nodes.length - 1] : null;
+        if (!target || target.dataset.rolled === '1') return;
+        target.dataset.rolled = '1';
+        let wordIdx = 0;
+        const walk = (el) => {
+          Array.from(el.childNodes).forEach(node => {
+            if (node.nodeType === 3) {
+              const txt = node.nodeValue || '';
+              if (!txt.trim()) return;
+              const frag = document.createDocumentFragment();
+              const parts = txt.split(/(\s+)/);
+              parts.forEach(p => {
+                if (!p) return;
+                if (/^\s+$/.test(p)) {
+                  frag.appendChild(document.createTextNode(p));
+                } else {
+                  const sp = document.createElement('span');
+                  sp.className = 'ai-word-roll';
+                  sp.style.animationDelay = Math.min(wordIdx * 24, 1400) + 'ms';
+                  sp.textContent = p;
+                  wordIdx++;
+                  frag.appendChild(sp);
+                }
+              });
+              node.parentNode.replaceChild(frag, node);
+            } else if (node.nodeType === 1) {
+              const tag = node.tagName.toLowerCase();
+              if (tag === 'table' || tag === 'svg' || node.classList.contains('glass-card')) {
+                node.classList.add('ai-block-fade');
+                node.style.animationDelay = Math.min(wordIdx * 22 + 120, 1200) + 'ms';
+              } else {
+                walk(node);
+              }
+            }
+          });
+        };
+        walk(target);
+      }
+
+      // Global coordinate-based Liquid Glass Tap Ripple (zero layout thrash)
+      document.addEventListener('pointerdown', (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('button, .liquid-tap, .ai-hist-item') : null;
+        if (!btn) return;
+        const rect = btn.getBoundingClientRect();
+        if (rect.width < 12 || rect.height < 12) return;
+        const cs = getComputedStyle(btn);
+        if (cs.position === 'static') btn.style.position = 'relative';
+        if (cs.overflow === 'visible') btn.style.overflow = 'hidden';
+        const rip = document.createElement('span');
+        rip.className = 'mm-ripple';
+        const size = Math.max(rect.width, rect.height) * 0.72;
+        rip.style.width = size + 'px';
+        rip.style.height = size + 'px';
+        rip.style.left = (ev.clientX - rect.left) + 'px';
+        rip.style.top = (ev.clientY - rect.top) + 'px';
+        btn.appendChild(rip);
+        setTimeout(() => rip.remove(), 600);
+      }, { passive: true });
+
+      async function callWebAiWorker(toolDepth = 0, attachment = null, reqSessionId = null) {
+        const activeSid = reqSessionId || state.aiSessionId;
+        const ctxPayload = buildWebAiContext();
+        ctxPayload.sessionId = activeSid;
+        const apiHistSnapshot = state.aiApiHistory.slice();
+        state.aiLoading = true;
+        saveAiDraft(true);
+        if (state.route === 'ai') render();
+        let shouldRoll = false;
+        try {
+          const payload = { messages: apiHistSnapshot, context: ctxPayload };
           if (toolDepth === 0 && attachment) payload.attachment = attachment;
           const res = await fetchAiWithRetry(payload);
           const data = await res.json();
           if (!res.ok) throw new Error(data.text || data.error || 'AI server error');
+          // Guard: if user switched or started a new chat while waiting, ignore stale UI overwrite
+          if (state.aiSessionId !== activeSid) return;
           if (data.type === 'tool_call') {
             if ((data.tool === 'analyze_meals' || data.tool === 'get_account_summary') && toolDepth < 2) {
               const toolOut = await executeWebAiTool(data.tool, data.args || {});
+              if (state.aiSessionId !== activeSid) return;
               state.aiApiHistory.push({ role: 'user', content: toolOut });
-              await callWebAiWorker(toolDepth + 1);
+              await callWebAiWorker(toolDepth + 1, null, activeSid);
               return;
             }
             if (toolDepth >= 2) throw new Error('AI উত্তর তৈরি করতে বেশি সময় নিচ্ছে, আবার চেষ্টা করুন।');
@@ -4562,22 +4729,27 @@
               state.aiPendingTool = { tool: data.tool, args: data.args || {}, confirmText: data.confirmText || 'নিশ্চিত করতে চান?' };
             }
             state.aiLoading = false;
+            saveAiDraft(false);
           } else {
             const reply = data.text || 'আমি ঠিক বুঝতে পারিনি।';
             state.aiApiHistory.push({ role: 'assistant', content: reply });
-            state.aiMessages.push({ id: String(Date.now()) + Math.random(), isUser: false, text: reply });
+            state.aiMessages.push({ id: String(Date.now()) + Math.random(), isUser: false, text: reply, isFresh: true });
             state.aiLoading = false;
+            shouldRoll = true;
+            saveAiDraft(false);
           }
         } catch (err) {
-          if (state.aiApiHistory.length && state.aiApiHistory[state.aiApiHistory.length - 1].role === 'user') {
-            state.aiApiHistory.pop();
-          }
+          if (state.aiSessionId !== activeSid) return;
           state.aiLoading = false;
           state.aiError = err.name === 'AbortError' ? 'নেটওয়ার্ক ধীরগতির কারণে AI সার্ভার থেকে উত্তর আসতে দেরি হচ্ছে।' : (err.message || 'AI সার্ভারে সংযোগ করা যায়নি।');
+          saveAiDraft(false);
         }
-        render();
-        const box = document.getElementById('ai-chat-scroll');
-        if (box) box.scrollTop = box.scrollHeight;
+        if (state.route === 'ai') {
+          render();
+          if (shouldRoll) requestAnimationFrame(triggerWordRollForLatestAi);
+          const box = document.getElementById('ai-chat-scroll');
+          if (box) box.scrollTop = box.scrollHeight;
+        }
       }
 
       async function executeWebAiTool(tool, args) {
