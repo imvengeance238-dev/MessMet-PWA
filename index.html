@@ -1949,7 +1949,7 @@
       function avatarHtml(name, photoUrl, sizePx) {
         const initial = (name || 'M').trim().charAt(0).toUpperCase();
         if (photoUrl) {
-          return `<img src="${photoUrl}" alt="${name}" style="width:${sizePx}px;height:${sizePx}px" class="rounded-full object-cover shrink-0 border border-white/30" />`;
+          return `<img loading="lazy" src="${photoUrl}" alt="${name}" style="width:${sizePx}px;height:${sizePx}px" class="rounded-full object-cover shrink-0 border border-white/30" />`;
         }
         return `<div style="width:${sizePx}px;height:${sizePx}px;background:var(--primary-soft);color:var(--primary)" class="rounded-full flex items-center justify-center font-bold shrink-0">${initial}</div>`;
       }
@@ -3376,45 +3376,155 @@
         } else if (action === 'share-receipt-png') {
           const summary = calculateMonthlySummary();
           const isClosed = !!state.closedSnapshots[state.monthKey];
-          const showRate = isClosed || (isAdminRole() && state.previewMealRate);
-          const canvas = document.createElement('canvas');
-          const rowH = 92;
-          canvas.width = 1080;
-          canvas.height = Math.max(900, 440 + summary.bills.length * rowH + 140);
-          const ctx = canvas.getContext('2d');
-          const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-          grad.addColorStop(0, '#09151E'); grad.addColorStop(1, '#0F222E');
-          ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = '#2DD4BF'; ctx.font = 'bold 42px sans-serif'; ctx.fillText('MessMate AI — মাসিক রসিদ', 60, 96);
-          ctx.fillStyle = '#94A3B8'; ctx.font = '28px sans-serif'; ctx.fillText(`মাস: ${state.monthKey} • মিল রেট: ${showRate ? '৳' + summary.displayRate.toFixed(2) : 'মাস শেষে'}`, 60, 148);
-          ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(`মোট মিল: ${summary.totalMeals}   |   মোট বাজার: ৳${summary.totalMarket.toFixed(2)}`, 60, 210);
-          ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.moveTo(60, 244); ctx.lineTo(1020, 244); ctx.stroke();
-          let y = 310;
-          summary.bills.forEach(b => {
-            ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(`${b.name} (${b.weightedMeals} মিল)`, 60, y);
-            const due = b.remaining;
-            ctx.fillStyle = due > 0.01 ? '#FBBF24' : '#34D399';
-            ctx.fillText(due > 0.01 ? `বাকি ৳${due.toFixed(0)}` : (due < -0.01 ? `ফেরত ৳${(-due).toFixed(0)}` : 'পরিশোধিত'), 740, y);
-            ctx.fillStyle = '#94A3B8'; ctx.font = '24px sans-serif';
-            ctx.fillText(`মোট বিল: ৳${b.totalCharges.toFixed(0)}  •  জমা+বাজার: ৳${(b.paidTotal + b.marketCredit).toFixed(0)}`, 60, y + 36);
-            y += rowH;
-          });
-          if (prefs.adminPaymentNumber) {
-            ctx.fillStyle = '#2DD4BF'; ctx.font = 'bold 28px sans-serif';
-            ctx.fillText(`বিকাশ/নগদ (অ্যাডমিন): ${prefs.adminPaymentNumber}`, 60, y + 40);
-          }
+          const isAdm = isAdminRole();
+          const showRate = isClosed || (isAdm && state.previewMealRate);
+          const myUid = state.authUser?.id || '';
+          const eligible = isAdm ? summary.bills : summary.bills.filter(b => b.uid === myUid);
+          if (!eligible.length) { showToast('কোনো বিল ডাটা পাওয়া যায়নি'); return; }
+          window.__drawFixedReceiptCard = (bill) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1080;
+            canvas.height = 1440;
+            const ctx = canvas.getContext('2d');
+            const rr = (x, y, w, h2, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h2, r); else ctx.rect(x, y, w, h2); };
+            const bg = ctx.createLinearGradient(0, 0, 1080, 1440);
+            bg.addColorStop(0, '#0D1420'); bg.addColorStop(0.55, '#131D2E'); bg.addColorStop(1, '#090D16');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1440);
+            const glow = ctx.createRadialGradient(220, 140, 20, 220, 140, 620);
+            glow.addColorStop(0, 'rgba(48, 184, 164, 0.16)'); glow.addColorStop(1, 'rgba(48, 184, 164, 0)');
+            ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, 700);
+            rr(48, 48, 984, 1344, 44);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.045)'; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)'; ctx.stroke();
+            ctx.fillStyle = '#30B8A4'; ctx.font = 'bold 34px sans-serif'; ctx.fillText('MESSMATE', 96, 128);
+            ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = '600 24px sans-serif'; ctx.fillText(state.mess?.name || 'Mess Receipt', 96, 168);
+            rr(760, 96, 224, 58, 29); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
+            ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(state.monthKey, 872, 134); ctx.textAlign = 'left';
+            ctx.beginPath(); ctx.arc(140, 274, 48, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(48, 184, 164, 0.22)'; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(48, 184, 164, 0.55)'; ctx.stroke();
+            ctx.fillStyle = '#E6FFFA'; ctx.font = 'bold 38px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText((bill.name || 'M').slice(0, 1).toUpperCase(), 140, 288); ctx.textAlign = 'left';
+            ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 42px sans-serif'; ctx.fillText(bill.name || 'Member', 214, 266);
+            ctx.fillStyle = '#94A3B8'; ctx.font = '500 24px sans-serif';
+            ctx.fillText(isClosed ? 'চূড়ান্ত মাসিক রসিদ • Final Statement' : 'চলতি মাসের বিবরণী • Live Statement', 214, 306);
+            const due = Number(bill.remaining || 0);
+            const isDue = due > 0.01;
+            const isRef = due < -0.01;
+            const heroBg = isDue ? 'rgba(251, 191, 36, 0.14)' : 'rgba(52, 211, 153, 0.14)';
+            const heroStroke = isDue ? 'rgba(251, 191, 36, 0.45)' : 'rgba(52, 211, 153, 0.45)';
+            const heroCol = isDue ? '#FCD34D' : '#34D399';
+            rr(92, 364, 896, 174, 30); ctx.fillStyle = heroBg; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = heroStroke; ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '600 24px sans-serif';
+            ctx.fillText(isDue ? 'পরিশোধযোগ্য বাকি (Net Payable)' : (isRef ? 'ফেরত পাবেন (Refundable)' : 'হিসাব সম্পন্ন (Settled)'), 132, 418);
+            ctx.fillStyle = heroCol; ctx.font = 'bold 68px sans-serif';
+            ctx.fillText(isDue ? `৳${due.toFixed(0)}` : (isRef ? `৳${(-due).toFixed(0)}` : '৳0'), 132, 500);
+            const kpis = [
+              ['মোট মিল (Meals)', String(bill.weightedMeals || 0)],
+              ['মিল রেট (Rate)', showRate ? `৳${summary.mealRate.toFixed(2)}` : 'মাস শেষে'],
+              ['মোট বিল (Total Bill)', `৳${Number(bill.totalCharges || 0).toFixed(0)}`],
+              ['জমা + বাজার ক্রেডিট', `৳${(Number(bill.paidTotal || 0) + Number(bill.marketCredit || 0)).toFixed(0)}`]
+            ];
+            kpis.forEach(([lbl, val], idx) => {
+              const col = idx % 2, row = Math.floor(idx / 2);
+              const kx = 92 + col * 462, ky = 574 + row * 144;
+              rr(kx, ky, 434, 122, 24);
+              ctx.fillStyle = 'rgba(255,255,255,0.055)'; ctx.fill();
+              ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.font = '500 22px sans-serif'; ctx.fillText(lbl, kx + 28, ky + 44);
+              ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 38px sans-serif'; ctx.fillText(val, kx + 28, ky + 96);
+            });
+            ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('খরচের বিভাজন (Cost Breakdown)', 96, 922);
+            const mealCost = Number(bill.mealCost || 0);
+            const gas = Number(bill.gasCharge || 0);
+            const rent = Number(bill.rentCharge || 0);
+            const other = Number(bill.otherShare || 0);
+            const maxC = Math.max(1, mealCost, gas, rent, other, Number(bill.totalCharges || 0));
+            const bars = [
+              ['মিল খরচ (Meal Cost)', mealCost, '#30B8A4'],
+              ['গ্যাস বিল (Gas)', gas, '#60A5FA'],
+              ['রুম ভাড়া (Rent)', rent, '#A78BFA'],
+              ['অন্যান্য খরচ (Other Shared)', other, '#F59E0B']
+            ];
+            bars.forEach(([lbl, amt, color], idx) => {
+              const by = 964 + idx * 72;
+              ctx.fillStyle = '#CBD5E1'; ctx.font = '500 23px sans-serif'; ctx.fillText(lbl, 96, by);
+              ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'right';
+              ctx.fillText(`৳${amt.toFixed(0)}`, 984, by); ctx.textAlign = 'left';
+              rr(96, by + 16, 888, 12, 6); ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill();
+              if (amt > 0) {
+                rr(96, by + 16, Math.max(18, Math.round((amt / maxC) * 888)), 12, 6);
+                ctx.fillStyle = color; ctx.fill();
+              }
+            });
+            rr(92, 1258, 896, 68, 20);
+            ctx.fillStyle = 'rgba(48, 184, 164, 0.10)'; ctx.fill();
+            ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(48, 184, 164, 0.30)'; ctx.stroke();
+            ctx.fillStyle = '#5EEAD4'; ctx.font = 'bold 24px sans-serif';
+            ctx.fillText(prefs.adminPaymentNumber ? `বিকাশ / নগদ (Admin): ${prefs.adminPaymentNumber}` : 'MessMate Verified Digital Statement', 124, 1301);
+            ctx.fillStyle = 'rgba(148,163,184,0.75)'; ctx.font = '500 20px sans-serif';
+            ctx.fillText(`Generated: ${new Date().toLocaleDateString()} • 1080×1440 HD Card`, 96, 1362);
+            ctx.textAlign = 'right'; ctx.fillText('messmate.ai', 984, 1362); ctx.textAlign = 'left';
+            return canvas;
+          };
+          openModal(`
+            <div class="font-bold text-base mb-1">রসিদ কার্ড (1080×1440 HD)</div>
+            <div class="text-[11px] mb-3" style="color:var(--text-muted)">${isAdm ? 'কোন মেম্বারের রসিদ কার্ড ডাউনলোড বা মেসেজে পাঠাবেন তা বেছে নিন:' : 'আপনার চলতি মাসের পূর্ণাঙ্গ রসিদ কার্ড তৈরি করুন:'}</div>
+            <div class="space-y-2 max-h-[52vh] overflow-y-auto pr-1 mb-3">
+              ${eligible.map(b => `
+                <div class="glass-card p-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate">${escapeHtml(b.name || 'Member')}</div>
+                    <div class="text-[10px]" style="color:var(--text-muted)">${b.weightedMeals} মিল • বিল ৳${b.totalCharges.toFixed(0)} • ${b.remaining > 0.01 ? 'বাকি ৳' + b.remaining.toFixed(0) : (b.remaining < -0.01 ? 'ফেরত ৳' + (-b.remaining).toFixed(0) : 'পরিশোধিত')}</div>
+                  </div>
+                  <div class="flex gap-1.5 shrink-0">
+                    ${isAdm && b.uid !== myUid ? `<button type="button" data-action="receipt-send-chat" data-uid="${b.uid}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-500/15 liquid-tap">মেসেজ</button>` : ''}
+                    <button type="button" data-action="receipt-dl-one" data-uid="${b.uid}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-white liquid-tap" style="background:var(--primary)">PNG</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+            <button type="button" data-action="close-modal" class="w-full py-2.5 rounded-xl bg-slate-500/15 text-xs font-semibold">বন্ধ করুন</button>
+          `);
+        } else if (action === 'receipt-dl-one') {
+          const targetUid = el.dataset.uid;
+          const summary = calculateMonthlySummary();
+          const bill = summary.bills.find(b => b.uid === targetUid);
+          if (!bill || !window.__drawFixedReceiptCard) return;
+          const canvas = window.__drawFixedReceiptCard(bill);
           canvas.toBlob(async (blob) => {
             if (!blob) return;
-            const file = new File([blob], `MessMate_Receipt_${state.monthKey}.png`, { type: 'image/png' });
+            const safeName = String(bill.name || 'Member').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const fname = `MessMate_${safeName}_${state.monthKey}.png`;
+            const file = new File([blob], fname, { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              try { await navigator.share({ title: `MessMate Receipt (${state.monthKey})`, files: [file] }); return; } catch (_) {}
+              try { await navigator.share({ title: `${bill.name} — MessMate Receipt (${state.monthKey})`, files: [file] }); return; } catch (_) {}
             }
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `MessMate_Receipt_${state.monthKey}.png`;
+            a.download = fname;
             a.click();
-            showToast('রসিদ কার্ড ডাউনলোড হয়েছে');
+            showToast('HD রসিদ কার্ড ডাউনলোড হয়েছে');
           }, 'image/png');
+        } else if (action === 'receipt-send-chat') {
+          const targetUid = el.dataset.uid;
+          const summary = calculateMonthlySummary();
+          const bill = summary.bills.find(b => b.uid === targetUid);
+          if (!bill || !state.mess) return;
+          const due = Number(bill.remaining || 0);
+          const statusLine = due > 0.01 ? `বাকি: ৳${due.toFixed(0)}` : (due < -0.01 ? `ফেরত পাবেন: ৳${(-due).toFixed(0)}` : 'হিসাব সম্পন্ন (Settled)');
+          const msgText = `MessMate রসিদ (${state.monthKey})\nনাম: ${bill.name}\nমোট মিল: ${bill.weightedMeals}\nমোট বিল: ৳${bill.totalCharges.toFixed(0)}\nজমা + বাজার ক্রেডিট: ৳${(bill.paidTotal + bill.marketCredit).toFixed(0)}\n${statusLine}${prefs.adminPaymentNumber ? `\nbKash/Nagad: ${prefs.adminPaymentNumber}` : ''}`;
+          await supabase.from('messages').insert({
+            mess_id: state.mess.id,
+            sender_uid: state.authUser.id,
+            recipient_uid: targetUid,
+            sender_name: state.userProfile?.full_name || 'Admin',
+            body: msgText
+          });
+          triggerRemotePush(targetUid, `মাসিক রসিদ (${state.monthKey})`, `${bill.name}: ${statusLine}`);
+          closeModal();
+          showToast(`${bill.name}-এর মেসেজে রসিদ পাঠানো হয়েছে`);
         } else if (action === 'submit-meal-req') {
           const period = document.getElementById('req-period').value;
           const reason = document.getElementById('req-reason').value.trim() || 'Meal off';
